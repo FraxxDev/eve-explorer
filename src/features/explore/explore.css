@@ -1,0 +1,73 @@
+/* Sezione Esplora: mappa a tutto schermo con finestre sovrapposte. */
+@layer features {
+  .explore { position: relative; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 60% 40%, #0e1519 0, var(--bg) 65%); }
+
+  .map { position: absolute; inset: 0; }
+  .map canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .map canvas:active { cursor: grabbing; }
+  .map canvas.pointing { cursor: pointer; }
+  .map canvas:focus-visible { outline-offset: -2px; }
+
+  .tooltip { position: absolute; z-index: 5; min-width: 220px; padding: var(--gap-2) var(--gap-3); background: rgb(4 5 6 / 94%); border: 1px solid var(--line-strong); pointer-events: none; }
+  .tooltip strong { font-weight: 500; color: var(--text-bright); }
+
+  .map-toolbar { position: absolute; z-index: 4; top: var(--gap-2); left: calc(320px + var(--gap-2) * 2); right: calc(340px + var(--gap-2) * 2); display: flex; justify-content: center; gap: var(--gap-2); pointer-events: none; }
+  .map-toolbar > * { pointer-events: auto; }
+  .map-toolbar > .search { max-width: 220px; }
+  .map-toolbar > select { width: 170px; }
+
+  .dock { position: absolute; z-index: 3; top: var(--gap-2); bottom: var(--gap-2); display: flex; flex-direction: column; gap: var(--gap-2); pointer-events: none; }
+  .dock > * { pointer-events: auto; }
+  .dock.left { left: var(--gap-2); width: 320px; }
+  .dock.right { right: var(--gap-2); width: 340px; }
+
+  .planner { max-height: 100%; }
+  .planner > .body { flex: none; overflow: visible; }
+  .tours { border-top: 1px solid var(--line); padding: 2px 0; overflow: auto; }
+  .tour { min-height: 48px; line-height: 1.35; }
+
+  .system { flex: 0 1 auto; max-height: 100%; }
+  .dock.right:has(.route) .system { max-height: 58%; }
+  .system h3 { font-size: var(--size-s); color: var(--text-dim); margin-bottom: var(--gap-1); }
+  .system-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-1); }
+  .system-actions .btn { justify-content: flex-start; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 0; }
+  .stats > div { padding: 6px; background: var(--row); text-align: center; }
+  .stats dt { font-size: 10px; color: var(--text-dim); }
+  .stats dd { margin: 0; font-size: var(--size-l); color: var(--text-bright); }
+
+  .reasons li { display: flex; gap: var(--gap-2); padding: 3px 0; border-bottom: 1px solid #1a1f22; }
+  .reasons a { text-decoration: none; }
+  .reasons a:hover { text-decoration: underline; }
+
+  .pilots { display: flex; align-items: center; gap: var(--gap-2); }
+  .pilots .input { width: 58px; min-height: 24px; padding: 0 4px; text-align: center; }
+  .item .pilots .input { width: 40px; }
+
+  .route { flex: 1 1 0; min-height: 200px; }
+  .route > footer { padding: var(--gap-2) var(--gap-3); border-top: 1px solid var(--line); }
+  .route > footer .btn { width: 100%; }
+  .next { display: flex; flex-direction: column; gap: 2px; padding: var(--gap-2) var(--gap-3); text-align: left; cursor: pointer; color: var(--text); background: rgb(95 196 139 / 8%); border: 0; border-left: 3px solid var(--good); }
+  .next.caution { background: rgb(226 179 64 / 10%); border-color: var(--warn); }
+  .next.danger { background: rgb(227 93 79 / 14%); border-color: var(--bad); }
+
+  .steps .item { padding-right: var(--gap-2); min-height: 28px; }
+  .steps .past { opacity: 0.45; }
+  .steps .stop { background: #221c12; }
+  .steps .here { opacity: 0; }
+  .steps .item:hover .here, .steps .here:focus-visible { opacity: 1; }
+  .step { display: flex; align-items: center; gap: var(--gap-2); padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+  .step .mark { width: 16px; color: var(--route); font-weight: 600; text-align: center; }
+
+  @media (max-width: 960px) {
+    .explore { overflow: auto; display: flex; flex-direction: column; gap: var(--gap-2); padding: 0 var(--gap-2) var(--gap-2); }
+    .map { position: relative; inset: auto; flex: none; height: 56vh; margin: 0 calc(var(--gap-2) * -1); }
+    .map-toolbar { left: var(--gap-2); right: var(--gap-2); }
+    .dock { position: static; width: auto !important; }
+    .dock.right { order: -1; }
+    .map { order: -2; }
+    .route { flex: none; max-height: 70vh; }
+    .system { max-height: none !important; }
+  }
+}

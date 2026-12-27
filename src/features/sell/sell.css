@@ -1,0 +1,11 @@
+/* Sezione Vendi. */
+@layer features {
+  .sell-page { grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .buyer { border-left: 2px solid transparent; }
+  .buyer.first { border-color: var(--good); }
+  .buyer .item { min-height: 52px; line-height: 1.35; }
+  .buyer .amount { font-size: var(--size-l); font-weight: 500; }
+  .buyer .detail { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-2); padding: var(--gap-2) var(--gap-3) var(--gap-3); background: var(--surface-2); }
+
+  @media (max-width: 860px) { .sell-page { grid-template: none / minmax(0, 1fr); } }
+}

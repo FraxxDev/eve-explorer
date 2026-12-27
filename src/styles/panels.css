@@ -1,0 +1,37 @@
+/* Finestre, elenchi e tabelle in stile client di gioco. */
+.panel { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border: 1px solid var(--line); }
+.panel > header {
+  display: flex; align-items: center; gap: var(--gap-2);
+  min-height: 34px; padding: 0 var(--gap-3); flex: none;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--accent-soft), transparent 55%);
+}
+.panel > header h2 { font-size: var(--size-m); }
+.panel > .body { padding: var(--gap-3); overflow: auto; min-height: 0; flex: 1; }
+.panel > .body.flush { padding: 0; }
+
+/* Riga con barra ciano a sinistra, come i menu del gioco. */
+.list { display: flex; flex-direction: column; gap: 2px; }
+.item {
+  position: relative; display: flex; align-items: center; gap: var(--gap-2);
+  width: 100%; min-height: 30px; padding: 3px var(--gap-3);
+  background: var(--row); border: 0; text-align: left; color: var(--text);
+  transition: background var(--ease);
+}
+button.item, .item.click { cursor: pointer; }
+.item::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity var(--ease); }
+button.item:hover, .item.click:hover, .item.on { background: var(--row-hover); color: var(--text-bright); }
+button.item:hover::before, .item.click:hover::before, .item.on::before { opacity: 1; box-shadow: 0 0 8px var(--accent); }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { padding: 6px var(--gap-2); text-align: left; font-weight: 400; font-size: var(--size-s); color: var(--text-dim); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface-2); }
+.table th.num { text-align: right; }
+.table td { padding: 5px var(--gap-2); border-bottom: 1px solid #1a1f22; }
+.table tr:hover td { background: var(--row); }
+
+.note { padding: var(--gap-2) var(--gap-3); background: var(--accent-soft); border-left: 2px solid var(--accent); }
+.note.warn { background: rgb(226 179 64 / 10%); border-color: var(--warn); color: var(--text); }
+.note.bad { background: rgb(227 93 79 / 12%); border-color: var(--bad); color: var(--text); }
+
+.page { height: 100%; display: grid; gap: var(--gap-2); padding: var(--gap-2); overflow: auto; align-content: start; grid-auto-rows: max-content; }
+.empty { padding: var(--gap-4); text-align: center; color: var(--text-dim); }

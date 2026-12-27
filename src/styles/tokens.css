@@ -1,0 +1,43 @@
+/* Colori, spazi e caratteri. Per cambiare l'aspetto generale basta questo file. */
+:root {
+  --bg: #07090b;
+  --surface: rgb(13 16 18 / 94%);
+  --surface-2: #15191c;
+  --row: #1b1f22;
+  --row-hover: #283036;
+  --line: #2b3338;
+  --line-strong: #46535a;
+
+  --text: #d3dadd;
+  --text-dim: #8d999f;
+  --text-bright: #f4f8f9;
+
+  --accent: #66c3dd;
+  --accent-deep: #1f4d5b;
+  --accent-soft: rgb(102 195 221 / 14%);
+  --route: #e0a03c;
+
+  --good: #5fc48b;
+  --warn: #e2b340;
+  --bad: #e35d4f;
+
+  --cpu: #4aa39a;
+  --power: #a8402f;
+  --calibration: #8b949a;
+
+  --font: 'Eve Sans Neue', 'EVE Sans', Shentox, Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+  --size-s: 11px;
+  --size-m: 13px;
+  --size-l: 16px;
+  --size-xl: 22px;
+
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 20px;
+
+  --neocom: 60px;
+  --topbar: 40px;
+  --cut: 9px;
+  --ease: 140ms ease-out;
+}

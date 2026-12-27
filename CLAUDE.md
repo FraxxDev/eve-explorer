@@ -1,0 +1,35 @@
+# EVE Explorer: guida alle modifiche
+
+TypeScript + Svelte 5 (runes) + Vite. App statica, nessun server proprio. Testi dell'interfaccia in italiano.
+Leggi solo i file della riga che ti serve.
+
+| Per cambiare | Apri |
+| --- | --- |
+| Colori, spazi, font | `src/styles/tokens.css` |
+| Pulsanti, campi, liste, pannelli | `src/styles/controls.css`, `panels.css` |
+| Barra laterale, barra in alto | `src/app/` |
+| Aspetto di una sezione | `src/features/<sezione>/<sezione>.css` |
+| Mappa: stelle / rotta ed etichette / zoom | `src/features/explore/map-stars.ts` / `map-overlay.ts` / `map-camera.ts` |
+| Punteggio di sicurezza | `src/lib/domain/risk.ts` |
+| Scelta del giro | `src/lib/domain/planner.ts` |
+| Fit predefinito | `src/lib/fitting/default-fit.ts` |
+| Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
+| Dove vendere | `src/features/sell/find-buyers.ts`, `src/lib/domain/market.ts` |
+| Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
+| Login e permessi | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte` |
+| Hub, navi consigliate, indirizzi API | `src/lib/config.ts` |
+| Avvio (Windows / Linux e Mac) | `launcher/avvia.bat` / `avvia.sh` |
+| Aggiornamento via git, server locale | `launcher/update.py`, `launcher/server.py` |
+| Cosa finisce agli utenti, pubblicazione | `scripts/bundle.py`, `.github/workflows/publish.yml` |
+
+## Regole
+- `lib/domain` è logica pura, senza rete né Svelte: ogni modifica ha un test in `tests/`.
+- Le chiamate di rete stanno solo in `lib/api`, `lib/auth`, `lib/data`. Un nuovo dominio va aggiunto anche a `POLICY` in `vite.config.ts`.
+- Un file CSS per sezione, dentro `@layer features`; valori ripetuti solo in `tokens.css`.
+- Nuova sezione: cartella in `features/`, voce in `router.svelte.ts`, `Neocom.svelte`, `App.svelte`.
+- I dati dell'utente stanno solo in IndexedDB (`lib/db.ts`), mai nei file del progetto.
+- Rispetta i limiti: zKillboard cache di 1 ora, R2Z2 almeno 6 s dopo un 404 (i 404 in console sono normali).
+- `public/data` è generato: non modificarlo a mano.
+- Python passa sempre da uv (`pyproject.toml`, `uv.lock`, `.venv`). Le dipendenze di `update.py` stanno anche nella sua intestazione, usata alla prima installazione: un test controlla che coincidano.
+- `avvia.bat` e `avvia.sh` non si aggiornano da soli sui PC degli utenti: tienili minimi, la logica va in `update.py`. `avvia.bat` solo ASCII.
+- Prima di chiudere: `npm run bundle` e `uv run python -m unittest discover tests`. Un push su `main` arriva agli utenti se le prove su GitHub passano.

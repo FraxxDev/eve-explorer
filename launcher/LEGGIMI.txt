@@ -1,0 +1,13 @@
+EVE EXPLORER
+
+Questa cartella e' gestita dal file di avvio (avvia.bat o avvia.sh):
+a ogni apertura scarica gli aggiornamenti e sostituisce i file modificati.
+Per disinstallare basta cancellarla.
+
+L'app si apre su http://localhost:8377/
+Lascia aperta la finestra del terminale mentre la usi.
+
+Login, preset e preferenze restano nel tuo browser, mai in questa cartella.
+Per cancellarli: Profilo, "Azzera tutto".
+
+Strumento gratuito non ufficiale. EVE Online e' un marchio di CCP hf.

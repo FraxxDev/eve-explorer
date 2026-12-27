@@ -1,0 +1,45 @@
+/* Struttura generale: Neocom, barra superiore, contenuto. */
+@layer features {
+  .shell { display: grid; grid-template: var(--topbar) minmax(0, 1fr) / var(--neocom) minmax(0, 1fr); height: 100%; }
+
+  .neocom { grid-row: 1 / -1; display: flex; flex-direction: column; background: #0a0d0f; border-right: 1px solid var(--line); }
+  .neocom a {
+    position: relative; display: grid; place-items: center; gap: 2px; height: 58px;
+    color: var(--text-dim); font-size: 10px; text-decoration: none; transition: color var(--ease), background var(--ease);
+  }
+  .neocom a::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); opacity: 0; }
+  .neocom a:hover { color: var(--text-bright); background: var(--row); }
+  .neocom a.on { color: var(--accent); background: var(--accent-soft); }
+  .neocom a.on::before { opacity: 1; box-shadow: 0 0 10px var(--accent); }
+  .neocom a > span { align-self: start; }
+  .neocom a > svg { align-self: end; }
+  .neocom .bottom { margin-top: auto; }
+  .neocom .alert::after { content: ''; position: absolute; top: 8px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+
+  .topbar { display: flex; align-items: center; gap: var(--gap-4); padding: 0 var(--gap-3); background: #0a0d0f; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+  .topbar strong { font-weight: 500; color: var(--text-bright); }
+  .topbar .live { display: flex; align-items: center; gap: 6px; }
+  .topbar .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
+  .topbar .live.on::before { background: var(--good); box-shadow: 0 0 8px var(--good); }
+
+  .content { min-width: 0; min-height: 0; overflow: hidden; }
+
+  .boot { height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--gap-3); color: var(--text-dim); }
+  .boot svg { color: var(--accent); }
+
+  .notices { position: fixed; right: var(--gap-3); bottom: var(--gap-3); z-index: 50; display: flex; flex-direction: column; gap: var(--gap-2); max-width: 380px; }
+  .notice { padding: var(--gap-2) var(--gap-3); background: #0a0c0e; border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); text-align: left; cursor: pointer; animation: notice-in 180ms ease-out; }
+  .notice.good { border-left-color: var(--good); color: var(--text); }
+  .notice.warn { border-left-color: var(--warn); color: var(--text); }
+  .notice.bad { border-left-color: var(--bad); color: var(--text); }
+  @keyframes notice-in { from { transform: translateX(16px); opacity: 0; } }
+
+  @media (max-width: 760px) {
+    .shell { grid-template: var(--topbar) minmax(0, 1fr) 54px / minmax(0, 1fr); }
+    .neocom { grid-row: 3; flex-direction: row; border-right: 0; border-top: 1px solid var(--line); }
+    .neocom a { flex: 1; height: 53px; }
+    .neocom .bottom { margin: 0; }
+    .topbar { gap: var(--gap-3); }
+    .topbar .optional { display: none; }
+  }
+}

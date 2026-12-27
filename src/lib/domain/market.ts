@@ -1,0 +1,89 @@
+/** Prezzi: cargo incollato, vendita agli ordini d'acquisto e tasse. */
+import { BASE_SALES_TAX } from '../config.ts';
+
+export interface Order {
+  price: number;
+  volume: number;
+  minVolume: number;
+  station: number;
+  systemId: number;
+  /** "station", "solarsystem", "region" oppure numero di salti. */
+  range: string;
+}
+
+export interface CargoLine {
+  typeId: number;
+  name: string;
+  quantity: number;
+}
+
+export const salesTax = (accounting: number): number => BASE_SALES_TAX * (1 - 0.11 * accounting);
+
+/** Interpreta le quantità copiate dal gioco: "1,234", "1.234", "1 234". */
+function parseQuantity(text: string | undefined): number {
+  const digits = (text ?? '').replace(/[\s.,'\u00a0\u202f]/g, '');
+  return /^\d+$/.test(digits) ? Number(digits) : 1;
+}
+
+export interface ParsedCargo {
+  lines: CargoLine[];
+  unknown: string[];
+}
+
+/** Accetta il testo copiato dall'inventario (Ctrl+A, Ctrl+C) o righe "Nome x10". */
+export function parseCargo(text: string, idOf: (name: string) => number | undefined): ParsedCargo {
+  const found = new Map<number, CargoLine>();
+  const unknown: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    if (!raw.trim()) continue;
+    const columns = raw.split('\t');
+    let name = columns[0].trim().replace(/\*$/, '');
+    let quantity = parseQuantity(columns[1]);
+    if (columns.length === 1 && idOf(name) === undefined) {
+      const match = /^(.*?)\s+x?\s*([\d.,\u00a0\u202f]+)$/i.exec(name);
+      if (match) [name, quantity] = [match[1].trim(), parseQuantity(match[2])];
+    }
+    const typeId = idOf(name);
+    if (typeId === undefined) {
+      unknown.push(name);
+      continue;
+    }
+    const line = found.get(typeId);
+    if (line) line.quantity += quantity;
+    else found.set(typeId, { typeId, name, quantity });
+  }
+  return { lines: [...found.values()], unknown };
+}
+
+/** Vero se l'ordine d'acquisto accetta merce nella stazione indicata. */
+export function acceptsAt(order: Order, station: number, systemId: number, jumpsTo: (systemId: number) => number): boolean {
+  if (order.station === station || order.range === 'region') return true;
+  if (order.range === 'station') return false;
+  if (order.systemId === systemId) return true;
+  const range = Number(order.range);
+  return Number.isFinite(range) && jumpsTo(order.systemId) <= range;
+}
+
+export interface Sale {
+  total: number;
+  sold: number;
+  best: number;
+}
+
+/** Vende agli ordini migliori finché c'è domanda. */
+export function sellInto(orders: Order[], quantity: number): Sale {
+  let left = quantity;
+  let total = 0;
+  const sorted = [...orders].sort((a, b) => b.price - a.price);
+  for (const o of sorted) {
+    if (left <= 0) break;
+    if (left < o.minVolume) continue;
+    const amount = Math.min(left, o.volume);
+    total += amount * o.price;
+    left -= amount;
+  }
+  return { total, sold: quantity - left, best: sorted[0]?.price ?? 0 };
+}
+
+/** Un'offerta sotto la metà del prezzo medio è quasi sempre una trappola. */
+export const isLowball = (price: number, reference: number): boolean => reference > 0 && price < reference * 0.5;

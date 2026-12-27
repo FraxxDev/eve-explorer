@@ -1,0 +1,16 @@
+<script lang="ts">
+  import type { StarSystem } from '../../lib/domain/graph.ts';
+  import { intel } from '../../lib/state/intel.svelte.ts';
+  import Score from '../../lib/ui/Score.svelte';
+  import Sec from '../../lib/ui/Sec.svelte';
+
+  const { system, x, y }: { system: StarSystem; x: number; y: number } = $props();
+  const activity = $derived((void intel.version, intel.activityOf(system.id)));
+  const risk = $derived(intel.riskOf(system));
+</script>
+
+<div class="tooltip" style:left="{x + 16}px" style:top="{y + 12}px" role="tooltip">
+  <div class="row"><Sec value={system.security} /><strong class="grow">{system.name}</strong><Score score={risk.score} /></div>
+  <p class="dim">{system.region}{system.pirate ? ` · ${system.pirate}` : ''}</p>
+  <p>{activity.jumps} salti · {activity.shipKills} navi perse <span class="dim">nell'ultima ora</span></p>
+</div>

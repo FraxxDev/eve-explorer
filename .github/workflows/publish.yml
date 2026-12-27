@@ -1,0 +1,90 @@
+# A ogni push su main: controlla, compila, prova l'avvio su tre sistemi e pubblica.
+# candidate = versione in prova, stable = quella che ricevono gli utenti.
+name: Pubblica
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.candidate.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: npm ci
+      - run: uv run --frozen python -m unittest discover tests
+      - run: npm run bundle
+      - name: Carica la versione in prova
+        id: candidate
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin stable; then
+            git worktree add --detach ../out FETCH_HEAD
+          else
+            git worktree add --detach ../out
+            git -C ../out checkout --orphan first
+          fi
+          git -C ../out rm -rfq --ignore-unmatch .
+          cp -a bundle/. ../out/
+          cd ../out
+          git add -A
+          git commit -qm "Versione da ${GITHUB_SHA::7}" || echo "Nessuna differenza"
+          git push -f origin HEAD:refs/heads/candidate
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  try:
+    needs: build
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      EVE_BRANCH: candidate
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            launcher
+            scripts
+      - name: Avvia due volte, come farebbe un utente
+        shell: bash
+        run: |
+          python=$(command -v python3 || command -v python)
+          "$python" scripts/try_launcher.py "$RUNNER_TEMP/cartella di prova"
+
+  release:
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ needs.build.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Passa la versione provata agli utenti
+        run: |
+          git fetch --unshallow origin candidate || git fetch origin candidate
+          git push origin "$COMMIT:refs/heads/stable"
+      - name: Aggiorna i file di avvio da scaricare
+        run: |
+          gh release view avvio >/dev/null 2>&1 || gh release create avvio --title "EVE Explorer" --notes "Scarica solo il file per il tuo sistema: avvia.bat (Windows) o avvia.sh (Linux e Mac). Installa e aggiorna tutto da solo."
+          gh release upload avvio launcher/avvia.bat launcher/avvia.sh --clobber

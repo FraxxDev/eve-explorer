@@ -1,0 +1,35 @@
+/** Formattazione di numeri, ISK, tempi e sicurezza. */
+import { displaySecurity } from '../domain/graph.ts';
+
+const integer = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
+const decimal = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
+const precise = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export const int = (n: number) => integer.format(n);
+export const dec = (n: number) => decimal.format(n);
+
+export function isk(n: number): string {
+  const size = Math.abs(n);
+  if (size >= 1e9) return `${precise.format(n / 1e9)} B`;
+  if (size >= 1e6) return `${precise.format(n / 1e6)} M`;
+  if (size >= 1e4) return `${integer.format(n / 1e3)} k`;
+  return integer.format(n);
+}
+
+export function ago(time: number, now = Date.now()): string {
+  const minutes = Math.max(0, Math.round((now - time) / 60_000));
+  if (minutes < 1) return 'adesso';
+  if (minutes < 60) return `${minutes} min fa`;
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min fa`;
+}
+
+const SECURITY_COLORS = ['#8d3264', '#8a2a2a', '#c22a2a', '#d1480f', '#dc6c06', '#efee7f', '#71e554', '#61daa6', '#4ecef8', '#3a9aeb', '#2e74df'];
+
+export const securityColor = (raw: number) => SECURITY_COLORS[Math.max(0, Math.round(displaySecurity(raw) * 10))];
+export const securityText = (raw: number) => displaySecurity(raw).toFixed(1);
+
+/** Rosso → ambra → verde per il punteggio 0-100. */
+export function riskColor(score: number): string {
+  const hue = score < 50 ? (score / 50) * 38 : 38 + ((score - 50) / 50) * 112;
+  return `hsl(${hue.toFixed(0)} 62% 54%)`;
+}

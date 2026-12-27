@@ -1,0 +1,36 @@
+/** Preferenze dell'utente, salvate automaticamente. */
+import { db } from '../db.ts';
+
+export type SkillMode = 'none' | 'alpha' | 'all5' | 'pilot';
+
+const DEFAULTS = {
+  clientId: '',
+  startSystem: 30000142,
+  maxJumps: 25,
+  stops: 6,
+  minScore: 70,
+  useWormholes: false,
+  liveKills: true,
+  avoid: [] as number[],
+  skillMode: 'alpha' as SkillMode,
+  accounting: 0,
+  allowLowsecSale: false,
+  defaultFit: '',
+};
+
+export type Settings = typeof DEFAULTS;
+
+export const settings = $state<Settings>(structuredClone(DEFAULTS));
+
+export async function loadSettings(): Promise<void> {
+  Object.assign(settings, await db.get<Partial<Settings>>('settings', 'main'));
+}
+
+/** Da chiamare una volta in un componente: salva a ogni modifica. */
+export function autosaveSettings(): void {
+  $effect(() => {
+    const copy = $state.snapshot(settings);
+    const timer = setTimeout(() => void db.set('settings', 'main', copy), 300);
+    return () => clearTimeout(timer);
+  });
+}

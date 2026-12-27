@@ -1,0 +1,118 @@
+/** Informazioni in tempo reale sui sistemi e punteggio di rischio. */
+import { incursionSystems, playerSovereignty, systemActivity } from '../api/esi.ts';
+import { hubConnections } from '../api/evescout.ts';
+import { followLiveKills, regionKills } from '../api/zkill.ts';
+import type { StarSystem, Wormhole } from '../domain/graph.ts';
+import { assess, type Activity, type Kill, type Risk } from '../domain/risk.ts';
+import { game } from './game.svelte.ts';
+
+const DAY = 86_400_000;
+const QUIET: Activity = { jumps: 0, shipKills: 0, podKills: 0, npcKills: 0 };
+
+class Intel {
+  /** Cresce a ogni aggiornamento: chi legge i rischi dipende da questo valore. */
+  version = $state(0);
+  updated = $state(0);
+  live = $state(false);
+  pilots = $state<Record<number, number>>({});
+  wormholes = $state.raw<Wormhole[]>([]);
+
+  private activity: Record<number, Activity> = {};
+  private owners: Record<number, number> = {};
+  private incursions = new Set<number>();
+  private kills = new Map<number, Map<number, Kill>>();
+  private loadedRegions = new Set<number>();
+  private risks = new Map<number, Risk>();
+  private listeners = new Set<(kill: Kill) => void>();
+
+  async refresh(): Promise<void> {
+    const [activity, owners, incursions] = await Promise.all([
+      systemActivity(),
+      playerSovereignty().catch(() => this.owners),
+      incursionSystems().catch(() => [...this.incursions]),
+    ]);
+    this.activity = activity.systems;
+    this.updated = activity.updated;
+    this.owners = owners;
+    this.incursions = new Set(incursions);
+    this.changed();
+  }
+
+  async refreshWormholes(): Promise<void> {
+    const { graph } = game;
+    this.wormholes = (await hubConnections()).flatMap((c): Wormhole[] => {
+      const from = graph.get(c.systemId);
+      const to = graph.get(c.hubId);
+      return from && to ? [{ from: from.index, to: to.index, signature: c.signature, hoursLeft: c.hoursLeft, maxShip: c.maxShip }] : [];
+    });
+  }
+
+  hasRegion = (id: number): boolean => this.loadedRegions.has(id);
+
+  async loadRegion(id: number): Promise<void> {
+    const kills = await regionKills(id);
+    this.loadedRegions.add(id);
+    kills.forEach((k) => this.store(k));
+    this.changed();
+  }
+
+  /** Attiva il feed live; restituisce la funzione per spegnerlo. */
+  startLive(): () => void {
+    const controller = new AbortController();
+    void followLiveKills((kill) => {
+      this.store(kill);
+      this.changed();
+      if (!kill.npc) this.listeners.forEach((l) => l(kill));
+    }, (live) => (this.live = live), controller.signal);
+    return () => {
+      controller.abort();
+      this.live = false;
+    };
+  }
+
+  onKill(listener: (kill: Kill) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  setPilots(systemId: number, count: number | undefined): void {
+    if (count === undefined) delete this.pilots[systemId];
+    else this.pilots[systemId] = count;
+    this.changed();
+  }
+
+  activityOf = (id: number): Activity => this.activity[id] ?? QUIET;
+  ownerOf = (id: number): number | undefined => this.owners[id];
+  killsIn = (id: number): Kill[] => [...(this.kills.get(id)?.values() ?? [])].sort((a, b) => b.time - a.time);
+
+  riskOf(system: StarSystem): Risk {
+    void this.version;
+    let risk = this.risks.get(system.index);
+    if (!risk) {
+      risk = assess({
+        band: system.band,
+        activity: this.activityOf(system.id), kills: this.killsIn(system.id), killsLoaded: this.loadedRegions.has(system.regionId),
+        gates: game.graph.neighbours[system.index].length, playerSov: system.id in this.owners,
+        incursion: this.incursions.has(system.id), pilots: this.pilots[system.id], now: Date.now(),
+      });
+      this.risks.set(system.index, risk);
+    }
+    return risk;
+  }
+
+  scoreOf = (index: number): number => this.riskOf(game.graph.systems[index]).score;
+
+  private store(kill: Kill): void {
+    if (Date.now() - kill.time > DAY) return;
+    let list = this.kills.get(kill.systemId);
+    if (!list) this.kills.set(kill.systemId, (list = new Map()));
+    list.set(kill.id, kill);
+  }
+
+  private changed(): void {
+    this.risks.clear();
+    this.version++;
+  }
+}
+
+export const intel = new Intel();

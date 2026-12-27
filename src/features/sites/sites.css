@@ -1,0 +1,13 @@
+/* Sezione Siti. */
+@layer features {
+  .sites-page { grid-template-columns: minmax(300px, 2fr) 3fr; grid-template-rows: minmax(0, 1fr); }
+  .site, .site-row { --tone: var(--text-dim); }
+  .site.go, .site-row.go { --tone: var(--good); }
+  .site.care, .site-row.care { --tone: var(--warn); }
+  .site.avoid, .site-row.avoid { --tone: var(--bad); }
+  .site { padding: var(--gap-2) var(--gap-3); background: color-mix(in srgb, var(--tone) 9%, var(--surface-2)); border-left: 3px solid var(--tone); }
+  .verdict { color: var(--tone); font-weight: 600; margin-right: 4px; }
+  .tips { list-style: decimal; padding: var(--gap-3) var(--gap-3) var(--gap-3) 30px; display: grid; gap: var(--gap-2); max-width: 70ch; }
+
+  @media (max-width: 860px) { .sites-page { grid-template: none / minmax(0, 1fr); } }
+}
