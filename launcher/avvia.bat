@@ -29,8 +29,15 @@ if not exist "%APP%\launcher\update.py" goto install
 goto start
 
 :install
-"%UV%" run --quiet --no-project "https://raw.githubusercontent.com/%REPO%/%EVE_BRANCH%/launcher/update.py" "%APP%"
+rem curl riconosce gli errori del server e riprova; uv eseguirebbe anche una pagina di errore.
+curl.exe -fsSL --retry 5 -o "%APP%\install.py" "https://raw.githubusercontent.com/%REPO%/%EVE_BRANCH%/launcher/update.py"
+if errorlevel 1 (
+  echo GitHub non risponde: riprova tra poco.
+  goto failed
+)
+"%UV%" run --quiet --no-project "%APP%\install.py" "%APP%"
 if errorlevel 1 goto failed
+del "%APP%\install.py"
 
 :start
 "%UV%" run --quiet --project "%APP%" --frozen python "%APP%\launcher\server.py" %*

@@ -2,6 +2,7 @@
 # EVE Explorer per Linux e macOS: installa, aggiorna e avvia. Basta questo file.
 # Crea la cartella EVE-Explorer qui accanto; per disinstallare, cancellala.
 REPO="FraxxDev/eve-explorer"
+RAW="${EVE_RAW:-https://raw.githubusercontent.com}"
 export EVE_BRANCH="${EVE_BRANCH:-stable}"
 
 here=$(cd "$(dirname "$0")" && pwd) || exit 1
@@ -24,6 +25,10 @@ fi
 if [ -f "$app/launcher/update.py" ]; then
   "$uv" run --quiet --project "$app" --frozen python "$app/launcher/update.py" "$app"
 else
-  "$uv" run --quiet --no-project "https://raw.githubusercontent.com/$REPO/$EVE_BRANCH/launcher/update.py" "$app" || exit 1
+  # curl riconosce gli errori del server e riprova; uv eseguirebbe anche una pagina di errore.
+  curl -fsSL --retry 5 -o "$app/install.py" "$RAW/$REPO/$EVE_BRANCH/launcher/update.py" ||
+    { echo "GitHub non risponde: riprova tra poco."; exit 1; }
+  "$uv" run --quiet --no-project "$app/install.py" "$app" || exit 1
+  rm -f "$app/install.py"
 fi
 exec "$uv" run --quiet --project "$app" --frozen python "$app/launcher/server.py" "$@"
