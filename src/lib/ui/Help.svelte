@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HELP, type HelpKey } from './help-texts.ts';
+  import { t, type HelpKey } from '../i18n/index.ts';
 
   const { about }: { about: HelpKey } = $props();
   const MARGIN = 8;
@@ -36,6 +36,6 @@
 
 <svelte:window onpointerdown={open ? away : undefined} onresize={() => (open = false)} />
 
-<button class="help" type="button" bind:this={button} aria-label="Spiegazione" aria-expanded={open} aria-describedby={open ? uid : undefined}
+<button class="help" type="button" bind:this={button} aria-label={t.ui.explanation} aria-expanded={open} aria-describedby={open ? uid : undefined}
   onpointerenter={hover(true)} onpointerleave={hover(false)} onclick={press} onblur={() => (open = false)} onkeydown={key}>?</button>
-{#if open}<div class="help-bubble" id={uid} role="tooltip" popover="manual" {@attach place}>{HELP[about]}</div>{/if}
+{#if open}<div class="help-bubble" id={uid} role="tooltip" popover="manual" {@attach place}>{t.help[about]}</div>{/if}

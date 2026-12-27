@@ -8,6 +8,8 @@
   .buyer .wide td { white-space: nowrap; }
   .buyer .sale-detail { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-2); padding: var(--gap-2) var(--gap-3) var(--gap-3); background: var(--surface-2); }
 
+  .note:is(.split, .stale) { margin: var(--gap-2) var(--gap-3); }
+
   .left-out { width: 100%; }
   .left-out summary { cursor: pointer; }
   .left-out p { margin-top: var(--gap-2); }

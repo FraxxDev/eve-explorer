@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import Help from '../../lib/ui/Help.svelte';
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
@@ -11,7 +12,7 @@
   }
 </script>
 
-<label class="pilots" title={compact ? 'Piloti visti sulla mappa in gioco (30 min)' : undefined}>
-  {#if !compact}<span class="grow">Piloti visti sulla mappa in gioco <span class="dim small">(30 min)</span> <Help about="pilots" /></span>{/if}
-  <input class="input" type="number" min="0" max="999" placeholder="–" value={intel.pilots[system.id] ?? ''} onchange={change} onclick={(e) => e.stopPropagation()} aria-label="Piloti in {system.name} negli ultimi 30 minuti" />
+<label class="pilots" title={compact ? t.explore.pilots.title : undefined}>
+  {#if !compact}<span class="grow">{t.explore.pilots.label} <span class="dim small">{t.explore.pilots.window}</span> <Help about="pilots" /></span>{/if}
+  <input class="input" type="number" min="0" max="999" placeholder="–" value={intel.pilots[system.id] ?? ''} onchange={change} onclick={(e) => e.stopPropagation()} aria-label={t.explore.pilots.aria(system.name)} />
 </label>

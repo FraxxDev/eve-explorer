@@ -4,6 +4,7 @@
   import Icon from '../../lib/ui/Icon.svelte';
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
   import { editor } from './editor.svelte.ts';
+  import { t } from '../../lib/i18n/index.ts';
 
   const ref = $derived(editor.slot);
   const item = $derived(ref && editor.itemAt(ref.kind, ref.index));
@@ -18,16 +19,16 @@
     <TypeIcon id={module.id} name={module.name} size={36} />
     <div class="grow"><b class="bright">{module.name}</b><br /><span class="dim small">CPU {module.cpu} · Power {module.power}</span></div>
     {#if charges.length}
-      <select class="input" aria-label="Carica" value={item.charge?.type_id ?? 0} onchange={(e) => editor.setCharge(ref, Number(e.currentTarget.value) || undefined)}>
-        <option value={0}>Senza carica</option>
+      <select class="input" aria-label={t.fit.slot.charge} value={item.charge?.type_id ?? 0} onchange={(e) => editor.setCharge(ref, Number(e.currentTarget.value) || undefined)}>
+        <option value={0}>{t.fit.slot.noCharge}</option>
         {#each charges as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
       </select>
     {/if}
     {#if ref.kind === 'high' || ref.kind === 'medium'}
-      <button class={['btn', { on: item.state === 'active' }]} onclick={() => editor.setState(ref, item.state === 'active' ? 'online' : 'active')}>{item.state === 'active' ? 'Acceso' : 'Spento'}</button><Help about="active" />
+      <button class={['btn', { on: item.state === 'active' }]} onclick={() => editor.setState(ref, item.state === 'active' ? 'online' : 'active')}>{item.state === 'active' ? t.fit.slot.on : t.fit.slot.off}</button><Help about="active" />
     {/if}
-    <button class="btn icon danger" aria-label="Smonta {module.name}" title="Smonta" onclick={() => editor.removeSlot(ref)}><Icon name="trash" /></button>
+    <button class="btn icon danger" aria-label={t.fit.slot.unfit(module.name)} title={t.fit.slot.unfitTitle} onclick={() => editor.removeSlot(ref)}><Icon name="trash" /></button>
   {:else}
-    <p class="dim">{ref ? 'Slot vuoto: scegli un modulo dall\'elenco.' : 'Clicca uno slot per modificarlo, trascina i moduli dall\'elenco. Tasto destro per smontare.'}</p>
+    <p class="dim">{ref ? t.fit.slot.empty : t.fit.slot.hint}</p>
   {/if}
 </div>

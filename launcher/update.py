@@ -7,6 +7,7 @@
 Uso: update.py <cartella dell'app>
 La prima volta il file di avvio lo esegue direttamente da GitHub (dipendenze qui sopra),
 poi dalla cartella dell'app con il venv descritto in pyproject.toml.
+I messaggi sono in italiano e in inglese: qui la lingua scelta nell'app non si conosce.
 """
 import os
 import pathlib
@@ -33,7 +34,7 @@ def open_repo(home: pathlib.Path) -> Repo:
         return repo
     repo = Repo(str(home))
     if not (home / ".git" / MARKER).exists() and REF not in repo.refs.follow(b"HEAD")[0]:
-        raise RuntimeError(f"{home} contiene un altro progetto git: non lo tocco")
+        raise RuntimeError(f"{home} contiene un altro progetto git: non lo tocco / holds another git project: left untouched")
     return repo
 
 
@@ -45,7 +46,7 @@ def update(home: pathlib.Path) -> bool:
 
         def wanted(refs, depth=None):
             if REF not in refs:
-                raise RuntimeError(f"la versione «{BRANCH}» non esiste")
+                raise RuntimeError(f"la versione «{BRANCH}» non esiste / version not found")
             return [] if refs[REF] == installed else [refs[REF]]
 
         config = ConfigDict()
@@ -63,16 +64,16 @@ def update(home: pathlib.Path) -> bool:
 def main() -> None:
     home = pathlib.Path(sys.argv[1]).resolve()
     first = not (home / "app" / "index.html").exists()
-    print("Scarico EVE Explorer…" if first else "Controllo gli aggiornamenti…", flush=True)
+    print("Scarico EVE Explorer… / Downloading…" if first else "Controllo gli aggiornamenti… / Checking for updates…", flush=True)
     try:
         changed = update(home)
     except Exception as error:  # Senza rete si usa la versione già installata.
         if first:
-            sys.exit(f"Installazione non riuscita: {error}")
-        print(f"Aggiornamento saltato ({type(error).__name__}): uso la versione già installata.")
+            sys.exit(f"Installazione non riuscita / Installation failed: {error}")
+        print(f"Aggiornamento saltato, uso la versione già installata / Update skipped, using the installed version ({type(error).__name__})")
         return
     if not first:
-        print("Aggiornato all'ultima versione." if changed else "Hai già l'ultima versione.")
+        print("Aggiornato all'ultima versione. / Updated." if changed else "Hai già l'ultima versione. / Already up to date.")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ import { FIT_DATA_MAJOR, FIT_DATA_PKG, SDE_BASE } from '../config.ts';
 import { convertAll, SDE_FILES, type SdeFile } from './convert.ts';
 import type { GameData } from './types.ts';
 import { fromTarball, jsonLines, RemoteZip } from './zip.ts';
+import { t, useLanguage, type Language } from '../i18n/index.ts';
 
 export type UpdateMessage =
   | { type: 'progress'; percent: number }
@@ -14,9 +15,9 @@ const send = (message: UpdateMessage, transfer: Transferable[] = []) => (self as
 async function fetchEngineData(build: number): Promise<ArrayBuffer> {
   const { versions } = await (await fetch(FIT_DATA_PKG)).json();
   const matching = Object.keys(versions).filter((v) => v.startsWith(`${FIT_DATA_MAJOR}.${build}.`));
-  if (!matching.length) throw new Error('I dati dei fit per questa versione non sono ancora pronti: riprova tra qualche ora');
+  if (!matching.length) throw new Error(t.data.fitDataNotReady);
   const response = await fetch(versions[matching.at(-1)!].dist.tarball);
-  if (!response.ok || !response.body) throw new Error('Download dei dati fit non riuscito');
+  if (!response.ok || !response.body) throw new Error(t.data.fitDataFailed);
   return fromTarball(response.body, 'package/dist/sde.dat');
 }
 
@@ -37,6 +38,7 @@ async function update(build: number): Promise<void> {
   send({ type: 'done', data, engine }, [engine]);
 }
 
-self.onmessage = (event: MessageEvent<{ build: number }>) => {
+self.onmessage = (event: MessageEvent<{ build: number; language: Language }>) => {
+  useLanguage(event.data.language);
   update(event.data.build).catch((error: Error) => send({ type: 'error', message: error.message }));
 };

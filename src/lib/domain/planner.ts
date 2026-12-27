@@ -9,6 +9,8 @@ export interface PlannerOptions {
   stops: number;
   minScore: number;
   avoid: Set<number>;
+  /** Sistemi già esplorati da poco: si attraversano, ma non sono tappe. */
+  skip?: ReadonlySet<number>;
   wormholes: Wormhole[];
   /** Aggiunge la strada per tornare alla partenza. */
   returnTrip?: boolean;
@@ -60,7 +62,7 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
   const costOf = (i: number) => (avoid.has(i) ? Infinity : travelCost(scoreOf(i), graph.systems[i].band));
   const isTarget = (i: number) => {
     const s = graph.systems[i];
-    return s.band === 'null' && s.pirate !== '' && !avoid.has(i) && scoreOf(i) >= minScore;
+    return s.band === 'null' && s.pirate !== '' && !avoid.has(i) && !options.skip?.has(i) && scoreOf(i) >= minScore;
   };
 
   const tree = graph.explore(start, { costOf, wormholes });

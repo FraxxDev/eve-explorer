@@ -1,40 +1,43 @@
 /** Invio della rotta al gioco. */
+import { t } from '../i18n/index.ts';
 import { sendRoute } from '../api/character.ts';
-import { firstLeg } from '../domain/homing.ts';
+import { clearOf, nextLeg } from '../domain/homing.ts';
 import { game } from './game.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
 import { pilot } from './pilot.svelte.ts';
 import { route } from './route.svelte.ts';
+import { settings } from './settings.svelte.ts';
 
 class Courier {
   sending = $state(false);
   /** Ultima rotta inviata, per non ripeterla. */
   sent = $state.raw<number[] | undefined>();
 
-  /** Punto della rotta fino a cui il gioco ha i waypoint. */
-  private upTo = $state(Infinity);
+  /** Salti in fondo alla rotta che il gioco non ha ancora: contati dalla fine, perché l'inizio cambia se l'autopilota passa da un'altra strada. */
+  private left = $state(0);
 
   /** Il pilota ha finito il tratto inviato, ma la rotta continua. */
   get needsMore(): boolean {
-    return this.sent === route.path && route.progress >= this.upTo && route.remaining.length > 1;
+    return this.left > 0 && this.sent === route.trip && route.remaining.length - 1 <= this.left;
   }
 
   async send(): Promise<void> {
     if (!pilot.access || this.sending) return;
     this.sending = true;
-    this.sent = route.path;
-    this.upTo = Infinity;
+    this.sent = route.trip;
+    this.left = 0;
     const { systems } = game.graph;
-    const leg = firstLeg(route.remaining);
-    const end = route.progress + leg.length;
-    const partial = leg.length < route.remaining.length - 1;
+    const { auto, remaining } = route;
+    const { waypoints, jumps } = nextLeg(remaining, auto && { ...auto, clear: clearOf(game.graph, route.avoided(), settings.autopilot) });
+    const left = remaining.length - 1 - jumps;
+    const end = systems[remaining[jumps]];
     try {
-      // Ogni sistema è un waypoint: il gioco segue esattamente questo percorso.
-      await sendRoute(pilot.access, pilot.systemId ?? systems[route.remaining[0]].id, leg.map((i) => systems[i].id));
-      if (partial) this.upTo = end;
-      notify(partial ? `Rotta impostata fino a ${systems[leg.at(-1)!].name}. Il resto parte da solo quando ci arrivi, con l'app aperta` : 'Rotta impostata nel gioco', 'good');
+      await sendRoute(pilot.access, pilot.systemId ?? systems[remaining[0]].id, waypoints.map((i) => systems[i].id));
+      this.left = left;
+      const border = auto?.joined(remaining[jumps - 1], remaining[jumps]) ? t.route.border(systems[remaining[jumps + 1]]?.band === 'low' ? 'lowsec' : 'nullsec') : '';
+      notify(left ? t.route.sentPartial(end.name, border) : t.route.sent, 'good');
     } catch (error) {
-      notifyError(error, 'Invio della rotta');
+      notifyError(error, t.route.sendingRoute);
     } finally {
       this.sending = false;
     }

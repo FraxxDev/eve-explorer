@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import Help from '../../lib/ui/Help.svelte';
   import { courier } from '../../lib/state/courier.svelte.ts';
   import { game } from '../../lib/state/game.svelte.ts';
@@ -41,27 +42,28 @@
 
   async function copy() {
     await navigator.clipboard.writeText(route.path.map((i) => systems[i].name).join('\n'));
-    notify('Elenco dei sistemi copiato', 'good');
+    notify(t.explore.routePanel.copied, 'good');
   }
 </script>
 
 <section class="panel route">
   <header>
-    <h2 class="grow">Rotta <span class="dim">{route.progress}/{route.path.length - 1} salti</span> <Help about="route" /></h2>
-    <button class="btn icon quiet" title="Copia l'elenco" aria-label="Copia l'elenco dei sistemi" onclick={copy}><Icon name="copy" /></button>
-    <button class="btn icon quiet" title="Ricalcola con i rischi attuali" aria-label="Ricalcola la rotta" onclick={() => route.recheck()}><Icon name="refresh" /></button>
-    <button class="btn icon quiet" title="Cancella la rotta" aria-label="Cancella la rotta" onclick={() => route.clear()}><Icon name="trash" /></button>
+    <h2 class="grow">{t.explore.routePanel.title} <span class="dim">{t.explore.routePanel.progress(route.progress, route.path.length - 1)}</span> <Help about="route" /></h2>
+    <button class="btn icon quiet" title={t.explore.routePanel.copy} aria-label={t.explore.routePanel.copyAria} onclick={copy}><Icon name="copy" /></button>
+    <button class="btn icon quiet" title={t.explore.routePanel.recheck} aria-label={t.explore.routePanel.recheckAria} onclick={() => route.recheck()}><Icon name="refresh" /></button>
+    <button class="btn icon quiet" title={t.explore.routePanel.clear} aria-label={t.explore.routePanel.clear} onclick={() => route.clear()}><Icon name="trash" /></button>
   </header>
-  {#if next && nextRisk}
+  <!-- Mentre si chiede conferma il resto lascia il posto: su schermi bassi i pulsanti finirebbero fuori. -->
+  {#if next && nextRisk && !asking}
     <button class="next {nextRisk.level}" onclick={() => { view.selected = next.index; view.focus([next.index]); }}>
-      <span class="dim small">Prossimo salto</span>
+      <span class="dim small">{t.explore.routePanel.nextJump}</span>
       <span class="row"><Sec value={next.security} /><b class="grow bright">{next.name}</b><Score score={nextRisk.score} /></span>
       {#if nextRisk.level !== 'safe'}<span class="small">{nextRisk.reasons[0]?.text}</span>{/if}
     </button>
   {/if}
-  {#if bubbleGates.length}
-    <button class="item small" title="Apri la mappa interna del primo" onclick={() => (view.selected = view.inside = bubbleGates[0])}>
-      <Icon name="orbit" size={15} /><span class="grow">Gate con possibili bolle: {bubbleGates.length}</span><span class="dim">controllali</span>
+  {#if bubbleGates.length && !asking}
+    <button class="item small" title={t.explore.routePanel.openFirst} onclick={() => (view.selected = view.inside = bubbleGates[0])}>
+      <Icon name="orbit" size={15} /><span class="grow">{t.explore.routePanel.bubbleGates(bubbleGates.length)}</span><span class="dim">{t.explore.routePanel.checkThem}</span>
     </button>
   {/if}
   <ol class="body flush list steps">
@@ -70,7 +72,7 @@
       <!-- Al ritorno si può ripassare da una tappa: conta solo la prima volta. -->
       {const stop = $derived(route.path.indexOf(index) === i ? route.stops.indexOf(index) : -1)}
       {const risk = $derived(intel.riskOf(system))}
-      {#if i === route.turn + 1}<li class="turn">Ritorno · {route.path.length - 1 - route.turn} salti</li>{/if}
+      {#if i === route.turn + 1}<li class="turn">{t.explore.routePanel.returnLeg(route.path.length - 1 - route.turn)}</li>{/if}
       <li class={['item click', { past: i < route.progress, on: i === route.progress, stop: stop >= 0 }]}>
         <button class="step grow" onclick={() => (view.selected = index)} ondblclick={() => view.focus([index])}>
           <span class="mark">{stop >= 0 ? (route.done.has(index) ? '✓' : stop + 1) : ''}</span>
@@ -78,9 +80,9 @@
         </button>
         {#if stop >= 0}
           <PilotsInput {system} compact />
-          <button class={['btn icon quiet', { on: route.done.has(index) }]} title="Segna come esplorato" aria-label="Segna {system.name} come esplorato" onclick={() => route.toggleDone(index)}><Icon name="check" size={15} /></button>
+          <button class={['btn icon quiet', { on: route.done.has(index) }]} title={t.explore.routePanel.markDone} aria-label={t.explore.routePanel.markDoneAria(system.name)} onclick={() => route.toggleDone(index)}><Icon name="check" size={15} /></button>
         {:else if i !== route.progress}
-          <button class="btn icon quiet here" title="Sono qui" aria-label="Sono in {system.name}" onclick={() => (route.progress = i)}><Icon name="flag" size={14} /></button>
+          <button class="btn icon quiet here" title={t.explore.routePanel.here} aria-label={t.explore.routePanel.hereAria(system.name)} onclick={() => route.moveTo(i)}><Icon name="flag" size={14} /></button>
         {/if}
         <Score score={risk.score} />
       </li>
@@ -88,15 +90,25 @@
   </ol>
   <footer>
     {#if pilot.session && asking}
-      <div class="note warn stack" role="alertdialog" aria-label="Conferma l'invio al gioco">
-        <p><b class="bright">La rotta che hai in EVE verrà cancellata</b> e sostituita con questa{asking === 'always' ? ', ogni volta che questa cambia, senza chiederlo di nuovo' : ''}. Non si può recuperare.</p>
-        <div class="row"><button class="btn grow" onclick={() => (asking = undefined)}>Annulla</button><button class="btn primary grow" onclick={confirmSend}>{asking === 'always' ? 'Attiva' : 'Cancella e imposta'}</button></div>
+      <div class="note warn stack" role="alertdialog" aria-label={t.explore.routePanel.confirmAria}>
+        <p><b class="bright">{t.explore.routePanel.willErase}</b>{t.explore.routePanel.replaced}{asking === 'always' ? t.explore.routePanel.everyTime : ''}{t.explore.routePanel.irreversible}</p>
+        {#if settings.autopilot !== 'none'}<p>{t.explore.routePanel.preferBefore} <b class="bright">Prefer Safer</b>{t.explore.routePanel.preferAfter}</p>{/if}
+        <div class="row"><button class="btn grow" onclick={() => (asking = undefined)}>{t.explore.cancel}</button><button class="btn primary grow" onclick={confirmSend}>{asking === 'always' ? t.explore.routePanel.enable : t.explore.routePanel.replace}</button></div>
       </div>
     {:else if pilot.session}
-      <button class="btn primary" onclick={() => (asking = 'once')} disabled={courier.sending || route.remaining.length < 2}><Icon name="send" />{courier.sending ? 'Invio…' : 'Imposta nel gioco'}</button>
-      <div class="row auto"><label class="switch"><input type="checkbox" checked={settings.autoSend} onchange={toggleAuto} /> Invia da sola quando cambia</label><Help about="autoSend" /></div>
+      <button class="btn primary" onclick={() => (asking = 'once')} disabled={courier.sending || route.remaining.length < 2}><Icon name="send" />{courier.sending ? t.explore.routePanel.sending : t.explore.routePanel.send}</button>
+      <div class="row auto"><label class="switch"><input type="checkbox" checked={settings.autoSend} onchange={toggleAuto} /> {t.explore.routePanel.autoSend}</label><Help about="autoSend" /></div>
+      <div class="field auto">
+        <span>{t.explore.routePanel.autopilot} <Help about="autopilot" /></span>
+        <select class="input" aria-label={t.explore.routePanel.autopilotAria} bind:value={settings.autopilot}>
+          <option value="high">{t.explore.routePanel.autopilotHigh}</option>
+          <option value="null">{t.explore.routePanel.autopilotNull}</option>
+          <option value="none">{t.explore.routePanel.autopilotNone}</option>
+        </select>
+        {#if settings.autopilot === 'null'}<p class="note bad small">{t.explore.routePanel.autopilotRisk}</p>{/if}
+      </div>
     {:else}
-      <p class="dim small">Con il <a href="#/profile">login EVE</a> la rotta va nel gioco e la posizione si aggiorna da sola.</p>
+      <p class="dim small">{t.explore.routePanel.withBefore} <a href="#/profile">{t.explore.routePanel.eveLogin}</a> {t.explore.routePanel.withAfter}</p>
     {/if}
   </footer>
 </section>

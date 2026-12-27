@@ -1,4 +1,5 @@
 /** Scheda oggetto del Mercato: prezzi nei vari hub, ordini aperti e storico. */
+import { t } from '../../lib/i18n/index.ts';
 import { go } from '../../app/router.svelte.ts';
 import { ordersFor, priceHistory, regionOrders } from '../../lib/api/esi.ts';
 import { pool } from '../../lib/api/http.ts';
@@ -24,7 +25,7 @@ export interface Quote {
 }
 
 /** Il PLEX ha un mercato solo: un unico "hub" valido ovunque. */
-const GLOBAL: Hub = { name: 'Tutta New Eden', station: 0, system: 0, region: PLEX_REGION };
+const GLOBAL: Hub = { name: t.market.allNewEden, station: 0, system: 0, region: PLEX_REGION };
 export const hubsFor = (type: number): Hub[] => (type === PLEX ? [GLOBAL] : HUBS);
 const favourite = (type: number): Hub => hubsFor(type).find((h) => h.name === settings.marketHub) ?? hubsFor(type)[0];
 

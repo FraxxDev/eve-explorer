@@ -1,38 +1,42 @@
 # EVE Explorer
 
-App locale per esplorare New Eden a basso rischio: giro di sistemi nullsec sicuri, mappa con rotta in tempo reale, fit economici con prezzi veri, vendita del bottino.
+[Italiano](README.it.md)
 
-## Installazione
+A local app for exploring New Eden at low risk: trips through quiet nullsec systems, a map with your route in real time, cheap fits with real prices, and help selling your loot. In English and Italian.
 
-Serve un solo file. Mettilo nella cartella che preferisci: al primo avvio installa tutto lì accanto, poi si aggiorna da solo a ogni apertura.
+## Install
 
-**Windows:** scarica [avvia.bat](https://github.com/FraxxDev/eve-explorer/releases/latest/download/avvia.bat) e fai doppio clic. Se compare un avviso: "Ulteriori informazioni", poi "Esegui comunque".
+You need a single file. Put it in any folder: the first run installs everything next to it, then it updates itself every time you open it.
 
-**Linux e Mac:** apri il terminale nella cartella scelta e incolla:
+**Windows:** download [avvia.bat](https://github.com/FraxxDev/eve-explorer/releases/latest/download/avvia.bat) and double-click it. If a warning appears: "More info", then "Run anyway".
+
+**Linux and Mac:** open a terminal in the folder you chose and paste:
 
 ```sh
 curl -fsSLO https://github.com/FraxxDev/eve-explorer/releases/latest/download/avvia.sh && sh avvia.sh
 ```
 
-Le volte dopo basta `sh avvia.sh`. Per disinstallare, cancella la cartella `EVE-Explorer`.
+After that, `sh avvia.sh` is enough. To uninstall, delete the `EVE-Explorer` folder.
 
-Login, preset e preferenze restano nel tuo browser.
+Login, presets and preferences stay in your browser.
 
-## Sviluppo
+## Development
 
-Servono Node 26 e [uv](https://docs.astral.sh/uv/).
+You need Node 26 and [uv](https://docs.astral.sh/uv/).
 
-| Comando | Cosa fa |
+| Command | What it does |
 | --- | --- |
-| `npm ci` | Installa le dipendenze |
-| `npm run dev` | App in sviluppo su http://localhost:8377/ |
-| `npm run check` / `npm test` | Controllo dei tipi / test della logica |
-| `uv run python -m unittest discover tests` | Test dell'aggiornamento |
-| `npm run bundle` | Controlli, build e file da pubblicare in `bundle/` |
-| `npm run data -- <cartella SDE>` | Rigenera `public/data` dall'archivio JSONL di CCP estratto |
+| `npm ci` | Installs the dependencies |
+| `npm run dev` | Development app at http://localhost:8377/ |
+| `npm run check` / `npm test` | Type check / logic tests |
+| `uv run python -m unittest discover tests` | Update tests |
+| `npm run bundle` | Checks, build and files to publish in `bundle/` |
+| `npm run data -- <SDE folder>` | Regenerates `public/data` from CCP's extracted JSONL archive |
 
-Un push su `main` pubblica: GitHub compila, prova il file di avvio su Windows e Linux e, se funziona, aggiorna il ramo `stable` che ricevono gli utenti. La prova su Mac parte dopo e non blocca.
+A push to `main` publishes: GitHub builds the app, tries the start file on Windows and Linux and, if it works, updates the `stable` branch that users receive. The Mac test runs afterwards and does not block.
 
-## Note
+Texts live in `src/lib/i18n`, one folder per language. Code comments are in Italian.
 
-Strumento gratuito non ufficiale. EVE Online e i relativi marchi e dati sono di proprietà di CCP hf. Calcolo dei fit: [EVEShip.fit](https://eveship.fit) (MIT). Dati: CCP ESI e SDE, zKillboard, EVE-Scout.
+## Notes
+
+Free, unofficial tool. EVE Online and its trademarks and data belong to CCP hf. Fit calculations: [EVEShip.fit](https://eveship.fit) (MIT). Data: CCP ESI and SDE, zKillboard, EVE-Scout.

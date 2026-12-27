@@ -87,5 +87,5 @@ jobs:
           git push origin "$COMMIT:refs/heads/stable"
       - name: Aggiorna i file di avvio da scaricare
         run: |
-          gh release view avvio >/dev/null 2>&1 || gh release create avvio --title "EVE Explorer" --notes "Scarica solo il file per il tuo sistema: avvia.bat (Windows) o avvia.sh (Linux e Mac). Installa e aggiorna tutto da solo."
+          gh release view avvio >/dev/null 2>&1 || gh release create avvio --title "EVE Explorer" --notes "Scarica solo il file per il tuo sistema: avvia.bat (Windows) o avvia.sh (Linux e Mac). Installa e aggiorna tutto da solo. / Download only the file for your system: avvia.bat (Windows) or avvia.sh (Linux and Mac). It installs and updates everything by itself."
           gh release upload avvio launcher/avvia.bat launcher/avvia.sh --clobber

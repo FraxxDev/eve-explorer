@@ -1,5 +1,5 @@
-/** Spiegazioni mostrate dai "?" dell'app. Per chiarire una voce basta modificare il testo qui. */
-export const HELP = {
+/** Spiegazioni mostrate dai "?" dell'app. */
+export const help = {
   // Tutte le pagine
   panels: 'Trascina una scheda dal titolo: le barre azzurre sono gli slot in cui inserirla, altrove resta libera e si aggancia ai bordi vicini. Per cambiare misura trascina lo spazio tra due schede, o i bordi di una libera; un doppio clic tra due schede rimette la misura automatica. Il trattino in alto a destra la nasconde, da qui la riaccendi. Ogni pagina ricorda la sua disposizione.',
   // Esplora
@@ -10,6 +10,7 @@ export const HELP = {
   minScore: 'Scarta le tappe sotto questo punteggio. I sistemi che attraversi per arrivarci possono essere più rischiosi: li vedi nella rotta.',
   wormholes: 'Thera e Turnur sono collegati a tutta la mappa da passaggi temporanei, segnalati dai volontari di EVE-Scout. Accorciano molto il viaggio, ma devi trovarli con le sonde e possono chiudersi mentre sei via.',
   returnTrip: 'Aggiunge la strada più sicura per tornare alla partenza e la conta nel confronto tra i giri. Usa solo i gate, perché un wormhole può chiudersi mentre esplori.',
+  visits: 'Serve a non ricevere sempre lo stesso giro. "Li segna l\'app" vuol dire che una tappa si ricorda quando ci arrivi, o quando premi la spunta nella rotta; ogni sistema nullsec si può segnare anche dalla sua scheda. I sistemi segnati si possono ancora attraversare, ma non sono tappe. La durata è una scelta tua: un sito svuotato ricompare di solito altrove, e nessuno sa dire quando in quel sistema ne nascerà un altro.',
   home: 'Calcola la strada più sicura verso casa, usando solo i gate. Con "Tienilo pronto" l\'app segue la tua posizione: se finisci fuori rotta, per esempio con un filamento, prepara subito il ritorno; se sei ancora vicino al giro, lo riprende. Cambia strada da sola se ne trova una molto più sicura. Per mandarla ogni volta nel gioco attiva anche "Invia da sola quando cambia", sotto la rotta.',
   tours: 'Il numero è la sicurezza media delle tappe. La fazione decide che bottino trovi. Il triangolo rosso avvisa che lungo il viaggio attraversi almeno un sistema sotto 50.',
   score: 'Si parte da 100 e si tolgono punti per ogni segnale di pericolo elencato sotto, comprese le kill fino a 3 salti di distanza: chi caccia si sposta. Tra gli NPC contano solo le incursioni Sansha. Se dei pirati NPC hanno appena ucciso qualcuno a un gate trovi un avviso, ma non toglie punti: di solito muore chi vola distratto, in navetta o in capsula. Da 75 in su è tranquillo, da 50 a 74 serve attenzione, sotto 50 è pericoloso. È una stima: in nullsec guarda sempre la local.',
@@ -20,11 +21,12 @@ export const HELP = {
   perch: 'Servono al ritorno, quando hai la stiva piena: l\'ultimo gate spesso è troppo lontano da tutto per controllarlo. CCP non mostra i tuoi segnalibri alle app: per questo metti tu la spunta, che resta salvata per i prossimi giri.',
   bubbles: 'Prima di andare a un gate in nullsec si controlla con lo scanner direzionale che non ci siano navi o bolle. Lo scanner arriva a 14,3 AU: oltre, non vedere niente non vuol dire libero. L\'app conosce le distanze, non se una bolla c\'è adesso.',
   autoSend: 'Ogni volta che scegli un giro, aggiungi una tappa o ricalcoli, la nuova rotta arriva subito nel gioco e cancella quella impostata lì, anche se l\'avevi messa a mano. La conferma viene chiesta solo quando attivi questa opzione. I salti li fai sempre tu.',
+  autopilot: 'Decide dove il gioco riceve una destinazione sola, così l\'autopilota non si ferma a ogni salto. "Solo in highsec" finisce all\'ultimo sistema highsec, "fino al nullsec" all\'ultimo lowsec: da lì ogni sistema è un waypoint e guidi tu. Al ritorno vale lo stesso, al contrario. L\'autopilota va riacceso a mano a ogni tratto. La strada la sceglie EVE: tieni "Prefer Safer" nelle sue impostazioni. Se passa da altri sistemi, l\'app si adatta. I sistemi che hai scelto di evitare possono aggiungere una fermata. Con un carico di valore guida a mano: l\'autopilota ti lascia lontano dai gate. Se cambi questa scelta, vale dal prossimo invio.',
   interior: 'Il sistema visto dall\'alto, con la stella al centro: rombi per i gate, quadrati per le stazioni, cerchi per i pianeti. Le distanze sul disegno sono compresse, quelle in AU sono vere. Il rosso segna dove sono morte navi nelle 24 ore. In evidenza ciò che lo scanner direzionale vede dal punto scelto (14,3 AU). Se hai fatto il login, la mappa ti segue quando salti; CCP non comunica però il punto esatto in cui sei. In nullsec il tratteggio è la strada consigliata verso il gate.',
   route: 'I numeri arancioni sono le tappe da esplorare. In highsec va quasi per la via più corta, perché lì si muore di rado; da lowsec in poi preferisce allungare pur di aggirare i sistemi pericolosi. Il gioco non accetta due volte lo stesso sistema: un giro con ritorno viene inviato a tratti, e il successivo parte quando arrivi in fondo al primo. Accanto trovi la casella per i piloti visti in gioco, la spunta "già esplorato" e la sicurezza. Senza login, passa su un sistema e premi la bandierina per dire "sono qui".',
   owner: 'Alleanza di giocatori che controlla il sistema. Chi non ne fa parte di solito viene attaccato a vista, e gli abitanti si avvisano tra loro. Senza questa scritta il nullsec è controllato da NPC: può entrarci chiunque.',
   kills: 'Navi di giocatori distrutte da altri giocatori, prese da zKillboard. Compaiono solo le kill segnalate al sito, quindi ce ne possono essere altre. Cliccane una per vedere chi c\'era e con quali navi.',
-  traffic: 'Salti e navi perse arrivano da CCP una volta all\'ora. Le kill in diretta arrivano invece da zKillboard, appena vengono registrate.',
+  traffic: 'Salti e navi perse arrivano da CCP una volta all\'ora. Le kill in diretta arrivano invece da zKillboard, appena vengono registrate. "Diretta spenta" vuol dire che zKillboard non risponde o ci ha chiesto una pausa: l\'app riprova da sola, e i punteggi usano intanto le kill delle ultime 24 ore, aggiornate ogni ora.',
 
   // Fit
   presets: 'I preset sono copie salvate su questo PC: cambiano solo se li modifichi e premi Salva, o se rileggi quelli del gioco. "Dal gioco" prende i fit salvati nella finestra Fitting del personaggio, anche molto vecchi: non sono la nave che stai usando adesso, e potresti non averla più. La data dice quando sono stati salvati o letti qui, non quando li hai creati nel gioco.',
@@ -52,7 +54,7 @@ export const HELP = {
   lowsec: 'Aggiunge altri compratori, ma lungo la strada e fuori dalla stazione possono attaccarti.',
   selling: '"Vendi subito" va a chi sta già comprando, un prezzo alla volta partendo dal più alto. Il gioco vende tutto al prezzo che scrivi tu: se lo abbassi per vendere più pezzi in un colpo, anche chi offriva di più paga il prezzo basso. Quindi nel gioco vendi prima i pezzi della prima riga al loro prezzo, poi passa alla successiva. "Tuo ordine" vuol dire metterli in vendita e aspettare un compratore. Quello che nessuno compra, o solo a meno di metà del prezzo normale, è da tenere. "Consigliato" bilancia guadagno, salti (500 mila ISK l\'uno) e rischio; in highsec il rischio non conta.',
   saleWait: 'A zero conta solo chi compra adesso: soldi certi. Più aspetti, più pezzi puoi mettere in vendita con un tuo ordine, a un prezzo di solito più alto. È una stima: usa gli scambi degli ultimi 14 giorni in tutta la regione e suppone che tu riesca a prenderne il 20%. Se qualcuno mette un prezzo più basso del tuo aspetterai di più, e cambiare prezzo costa un\'altra commissione. Gli ordini si stimano solo negli hub e per i 12 oggetti di maggior valore.',
-  saleStops: 'Con un carico grande la richiesta migliore di un mercato può finire: conviene vendere il resto altrove invece che scendere di prezzo. Il giro diviso compare solo se il guadagno in più vale i salti in più, contati 500 mila ISK l\'uno: circa 30 milioni per ogni ora di viaggio.',
+  saleStops: 'Con un carico grande la richiesta migliore di un mercato può finire: conviene vendere il resto altrove invece che scendere di prezzo. Il giro diviso compare in cima, con le tappe in ordine, solo se il guadagno in più vale i salti in più, contati 500 mila ISK l\'uno: circa 30 milioni per ogni ora di viaggio.',
   broker: 'Commissione che paghi per mettere un tuo ordine: 3% senza skill, 0,3 punti in meno per livello, minimo 100 ISK. Vale nelle stazioni NPC e cala ancora se hai buone standing con chi le possiede, che qui non si contano. Se ritiri l\'ordine non ti torna indietro. Con il login la skill viene letta da sola.',
   precious: 'In highsec la polizia (CONCORD) distrugge chi ti attacca, ma dopo: se il carico vale più delle navi perse, per qualcuno conviene lo stesso. La soglia di 100 milioni è indicativa: conta anche quanto è resistente la nave. Non usare il pilota automatico, che ti lascia fermo lontano dai gate.',
 
@@ -71,6 +73,5 @@ export const HELP = {
 
   // Siti
   siteKinds: 'I siti Relic si aprono con il Relic Analyzer, i Data con il Data Analyzer. Il nome completo si vede solo quando la scansione arriva abbastanza in alto.',
-} as const;
+};
 
-export type HelpKey = keyof typeof HELP;

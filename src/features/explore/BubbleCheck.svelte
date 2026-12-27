@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
+  import Rich from '../../lib/ui/Rich.svelte';
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { DSCAN_AU } from '../../lib/domain/orbit.ts';
   import { hasPerch, setPerch } from '../../lib/state/perches.ts';
@@ -28,24 +30,24 @@
 {#if bubbles ? from || to : to?.band === 'null'}
   <div class="note bubbles">
     {#if !bubbles}
-      <p>Ultimo sistema prima del nullsec: di là le bolle funzionano.</p>
+      <p>{t.explore.bubbles.lastBeforeNull}</p>
     {:else}
       {#if entering}
-        <h3>Primo sistema nullsec <Help about="perch" /></h3>
-        <p>Prepara qui i due punti per il ritorno: uno a 500 km dal gate, uno entro 14 AU.</p>
-        <label class="switch"><input type="checkbox" checked={hasPerch(system, entering)} onchange={(e) => setPerch(system, entering, e.currentTarget.checked)} /> Punti di uscita salvati nel gioco</label>
+        <h3>{t.explore.bubbles.firstNull} <Help about="perch" /></h3>
+        <p>{t.explore.bubbles.preparePoints}</p>
+        <label class="switch"><input type="checkbox" checked={hasPerch(system, entering)} onchange={(e) => setPerch(system, entering, e.currentTarget.checked)} /> {t.explore.bubbles.pointsSaved}</label>
       {/if}
       {#if to}
-        <h3>Gate per {to.name} <Help about="bubbles" /></h3>
+        <h3>{t.explore.bubbles.gateTo(to.name)} <Help about="bubbles" /></h3>
         {#if prepared}
-          <p>Controllalo dal tuo punto entro 14 AU. Se vedi qualcosa, passa a quello a 500 km.</p>
+          <p>{t.explore.bubbles.checkFromPoint}</p>
         {:else if distance !== undefined && distance <= DSCAN_AU}
-          <p>A {dec(distance)} AU: lo scanner lo vede <b class="bright">già da dove arrivi</b>.</p>
+          <p><Rich text={t.explore.bubbles.alreadyVisible(dec(distance))} /></p>
         {:else}
-          <p>{distance === undefined ? '' : `A ${dec(distance)} AU, fuori dalla portata dello scanner. `}{#if lookout}Lo vedi da <b class="bright">{lookout.name.split(',')[0]}</b>.{:else}Nessun pianeta è abbastanza vicino per controllarlo{leaving ? ': senza un tuo punto ci arrivi alla cieca. Se in local c\'è qualcuno, valuta un\'altra uscita' : ''}.{/if}</p>
+          <p>{distance === undefined ? '' : t.explore.bubbles.outOfRange(dec(distance))}{#if lookout}<Rich text={t.explore.bubbles.seeFrom(lookout.name.split(',')[0])} />{:else}{t.explore.bubbles.noPlanet}{leaving ? t.explore.bubbles.noPlanetLeaving : ''}.{/if}</p>
         {/if}
       {/if}
     {/if}
-    <a href="#/guide">Come si fa: guida al nullsec</a>
+    <a href="#/guide">{t.explore.bubbles.guide}</a>
   </div>
 {/if}

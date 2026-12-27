@@ -1,8 +1,10 @@
 <script lang="ts">
   import Help from '../lib/ui/Help.svelte';
+  import { language, LANGUAGES, t, type Language } from '../lib/i18n/index.ts';
   import { game } from '../lib/state/game.svelte.ts';
   import { intel } from '../lib/state/intel.svelte.ts';
   import { pilot } from '../lib/state/pilot.svelte.ts';
+  import { changeLanguage } from '../lib/state/settings.svelte.ts';
   import { ago, isk } from '../lib/ui/format.ts';
   import Sec from '../lib/ui/Sec.svelte';
   import PanelMenu from './PanelMenu.svelte';
@@ -17,17 +19,20 @@
 </script>
 
 <header class="topbar">
-  <strong>EVE Explorer</strong>
-  <span title="Ora di gioco">{eveTime} <span class="dim">EVE</span></span>
-  <span class={['live', { on: intel.live }]} title="Kill in tempo reale da zKillboard"><span class="optional">{intel.live ? 'Kill in diretta' : 'Diretta spenta'}</span></span>
-  <span class="dim optional">Traffico CCP: {intel.updated ? ago(intel.updated, now) : 'in arrivo…'} <Help about="traffic" /></span>
+  <strong class="optional">EVE Explorer</strong>
+  <span title={t.app.gameTime}>{eveTime} <span class="dim">EVE</span></span>
+  <span class={['live', { on: intel.live }]} title={t.app.liveHint}><span class="optional">{intel.live ? t.app.liveOn : t.app.liveOff}</span></span>
+  <span class="dim optional">{t.app.traffic(intel.updated ? ago(intel.updated, now) : t.app.trafficLoading)} <Help about="traffic" /></span>
   <span class="grow"></span>
+  <select class="language" title={t.app.language} aria-label={t.app.language} value={language} onchange={(e) => changeLanguage(e.currentTarget.value as Language)}>
+    {#each Object.entries(LANGUAGES) as [code, { name }] (code)}<option value={code} title={name}>{code.toUpperCase()}</option>{/each}
+  </select>
   <PanelMenu />
   {#if pilot.session}
     {#if here}<span><Sec value={here.security} /> {here.name}</span>{/if}
     {#if pilot.wallet !== undefined}<span class="optional">{isk(pilot.wallet)} ISK</span>{/if}
     <strong>{pilot.session.name}</strong>
   {:else}
-    <a href="#/profile">Collega il personaggio</a>
+    <a href="#/profile">{t.app.connect}</a>
   {/if}
 </header>

@@ -1,16 +1,12 @@
 /** Stato visivo della mappa: selezione, colori e inquadratura. */
+import { t } from '../../lib/i18n/index.ts';
 import { game } from '../../lib/state/game.svelte.ts';
 import { intel } from '../../lib/state/intel.svelte.ts';
 import type { StarSystem } from '../../lib/domain/graph.ts';
 import type { Pose } from './map-camera.ts';
 import { riskColor, SECURITY_COLORS, securityColor } from '../../lib/ui/format.ts';
 
-export const COLOR_MODES = {
-  risk: 'Sicurezza stimata',
-  security: 'Security status',
-  jumps: 'Salti (ultima ora)',
-  kills: 'Kill PvP recenti',
-} as const;
+export const COLOR_MODES = t.explore.colorModes;
 export type ColorMode = keyof typeof COLOR_MODES;
 
 class View {
@@ -38,22 +34,10 @@ const HEAT = [0, 0.5, 1].map(heatColor);
 
 /** Scala dei colori di ogni modalità, spiegata nella legenda. */
 export const SCALES: Record<ColorMode, { colors: string[]; from: string; to: string; note: string }> = {
-  risk: {
-    colors: [0, 25, 50, 75, 100].map(riskColor), from: '0 pericoloso', to: '100 tranquillo',
-    note: 'Stima su traffico e kill dell\'ultima ora, nel sistema e fino a 3 salti di distanza. Dove pianifichi un giro o apri un sistema conta anche le ultime 24 ore. I punti sotto 50 sono più grandi.',
-  },
-  security: {
-    colors: SECURITY_COLORS, from: '0.0 nullsec', to: '1.0 highsec',
-    note: 'Il valore fisso del gioco: da 0.5 in su è highsec, da 0.1 a 0.4 lowsec, da 0.0 in giù nullsec.',
-  },
-  jumps: {
-    colors: HEAT, from: 'pochi salti', to: `${BUSY_JUMPS} o più`,
-    note: 'Navi passate nell\'ultima ora. Più il punto è grande e rosso, più c\'è traffico. Grigio: nessuno.',
-  },
-  kills: {
-    colors: HEAT, from: 'poche navi perse', to: 'molte',
-    note: 'Navi distrutte di recente. Più il punto è grande e rosso, più si combatte. Grigio: nessuna.',
-  },
+  risk: { colors: [0, 25, 50, 75, 100].map(riskColor), ...t.explore.scales.risk },
+  security: { colors: SECURITY_COLORS, ...t.explore.scales.security },
+  jumps: { colors: HEAT, ...t.explore.scales.jumps, to: t.explore.scales.jumps.to(BUSY_JUMPS) },
+  kills: { colors: HEAT, ...t.explore.scales.kills },
 };
 
 export interface Dot {

@@ -3,6 +3,7 @@ import init, { calculate, import_fit, load_sde, save_eft, save_esi_fitting, type
 import wasmUrl from '@eveshipfit/dogma-engine/esf_dogma_engine_bg.wasm?url';
 import { loadEngineData } from '../data/static.ts';
 import { game } from '../state/game.svelte.ts';
+import { t } from '../i18n/index.ts';
 
 let ready: Promise<void> | undefined;
 
@@ -86,19 +87,17 @@ function explain(fit: Fit, result: Calculation): Pick<FitStats, 'problems' | 'mi
   return { problems: [...problems], missingSkills: [...skills].map(([id, level]) => ({ id, level })) };
 }
 
-const RESOURCES: Record<string, string> = { cpu: 'CPU', powergrid: 'Power Grid', calibration: 'calibrazione', cargo_bay: 'spazio nella stiva', charge_capacity: 'spazio per le cariche', drone_bay: 'spazio droni' };
-
 function describe(rule: Rule): string {
   switch (rule.type) {
-    case 'resource': return `${RESOURCES[rule.resource] ?? rule.resource} insufficiente (${rule.used.toFixed(1)} su ${rule.available.toFixed(1)})`;
-    case 'slots': return `troppi moduli per gli slot ${rule.slot} (${rule.used} su ${rule.available})`;
-    case 'rig_size': return 'misura del rig non adatta alla nave';
-    case 'ship_restricted': return 'non si può montare su questa nave';
+    case 'resource': return t.fit.engine.insufficient(t.fit.engine.resources[rule.resource] ?? rule.resource, rule.used.toFixed(1), rule.available.toFixed(1));
+    case 'slots': return t.fit.engine.tooManyModules(rule.slot, rule.used, rule.available);
+    case 'rig_size': return t.fit.engine.rigSize;
+    case 'ship_restricted': return t.fit.engine.shipRestricted;
     case 'charge_group':
-    case 'charge_size': return 'carica non compatibile';
+    case 'charge_size': return t.fit.engine.badCharge;
     case 'max_group':
-    case 'max_type': return `massimo ${rule.allowed} di questo tipo`;
-    default: return `non valido (${rule.type})`;
+    case 'max_type': return t.fit.engine.maxOfType(rule.allowed);
+    default: return t.fit.engine.invalid(rule.type);
   }
 }
 

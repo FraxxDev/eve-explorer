@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import { untrack } from 'svelte';
   import { averagePrices } from '../../lib/api/esi.ts';
   import { buildCatalogue, byName, groupsAbove, nameMatcher, visibleRows, type CatalogueItem } from '../../lib/domain/catalogue.ts';
@@ -26,14 +27,14 @@
   const filtering = $derived(filters.text.trim() !== '' || filters.tier !== '' || filters.price !== '');
   const tree = $derived.by(() => {
     const matches = nameMatcher(filters.text);
-    const tier = TIERS.find((t) => t.name === filters.tier);
+    const tier = TIERS.find((tier) => tier.name === filters.tier);
     const range = PRICES.find((p) => p.name === filters.price);
     const worth = averages;
     const accept = (item: CatalogueItem) => matches(item.name)
       && (!tier || (item.meta !== undefined && tier.metas.includes(item.meta)))
       && (!range || (!!worth[item.id] && worth[item.id] >= range.from && worth[item.id] < range.to));
-    const direction = filters.order === 'Dal più caro' ? -1 : 1;
-    const order = filters.order === 'Nome' ? byName
+    const direction = filters.order === 'dearest' ? -1 : 1;
+    const order = filters.order === 'name' ? byName
       : (a: CatalogueItem, b: CatalogueItem) => direction * ((worth[a.id] ?? 0) - (worth[b.id] ?? 0)) || byName(a, b);
     return buildCatalogue(game.groups, game.items, accept, order);
   });
@@ -57,21 +58,21 @@
 
 <section class="panel catalogue">
   <header>
-    <h2 class="grow">Catalogo <Help about="catalogue" /></h2>
-    <span class="dim small">{int(total)} {total === 1 ? 'oggetto' : 'oggetti'}</span>
-    <button class="btn icon quiet" title="Chiudi tutte le categorie" aria-label="Chiudi tutte le categorie" onclick={() => { open = new Set(); closed = new Set(game.groups.map(([id]) => id)); }}><Icon name="refresh" size={15} /></button>
+    <h2 class="grow">{t.market.panels.catalogue} <Help about="catalogue" /></h2>
+    <span class="dim small">{int(total)} {t.market.catalogue.count(total)}</span>
+    <button class="btn icon quiet" title={t.market.catalogue.collapseAll} aria-label={t.market.catalogue.collapseAll} onclick={() => { open = new Set(); closed = new Set(game.groups.map(([id]) => id)); }}><Icon name="refresh" size={15} /></button>
   </header>
   <div class="filters">
-    <input class="input" type="search" placeholder="Cerca un oggetto (nome inglese)" aria-label="Cerca nel catalogo" spellcheck="false" bind:value={filters.text} oninput={() => (closed = new Set())} />
+    <input class="input" type="search" placeholder={t.market.catalogue.searchPlaceholder} aria-label={t.market.catalogue.searchLabel} spellcheck="false" bind:value={filters.text} oninput={() => (closed = new Set())} />
     <div class="pair">
-      <select class="input" aria-label="Livello" bind:value={filters.tier}><option value="">Tutti i livelli</option>{#each TIERS as t (t.name)}<option>{t.name}</option>{/each}</select>
-      <select class="input" aria-label="Prezzo medio" bind:value={filters.price} disabled={failed}><option value="">Ogni prezzo</option>{#each PRICES as p (p.name)}<option>{p.name}</option>{/each}</select>
+      <select class="input" aria-label={t.market.catalogue.tier} bind:value={filters.tier}><option value="">{t.market.catalogue.allTiers}</option>{#each TIERS as tier (tier.name)}<option value={tier.name}>{tier.label}</option>{/each}</select>
+      <select class="input" aria-label={t.market.catalogue.averagePrice} bind:value={filters.price} disabled={failed}><option value="">{t.market.catalogue.anyPrice}</option>{#each PRICES as p (p.name)}<option value={p.name}>{p.label}</option>{/each}</select>
     </div>
     <div class="row">
-      <select class="input grow" aria-label="Ordina gli oggetti" bind:value={filters.order} disabled={failed}>{#each ORDERS as o (o)}<option>{o}</option>{/each}</select>
-      {#if filtering}<button class="btn" onclick={() => { Object.assign(filters, NO_FILTERS); closed = new Set(); }}><Icon name="close" size={15} />Togli filtri</button>{/if}
+      <select class="input grow" aria-label={t.market.catalogue.sortLabel} bind:value={filters.order} disabled={failed}>{#each ORDERS as o (o.id)}<option value={o.id}>{o.label}</option>{/each}</select>
+      {#if filtering}<button class="btn" onclick={() => { Object.assign(filters, NO_FILTERS); closed = new Set(); }}><Icon name="close" size={15} />{t.market.catalogue.clear}</button>{/if}
     </div>
-    {#if failed}<p class="dim small">Prezzi medi non disponibili: filtro e ordine per prezzo sono spenti.</p>{/if}
+    {#if failed}<p class="dim small">{t.market.catalogue.noAverages}</p>{/if}
   </div>
   <div class="body flush list">
     {#each rows as row (row.key)}
@@ -83,10 +84,10 @@
         <button class={['item', { on: market.item === row.item.id }]} style:--depth={row.depth} title={row.item.name} onclick={() => (market.item = row.item.id)}>
           <TypeIcon id={row.item.id} name={row.item.name} size={22} />
           <span class="grow ellipsis">{row.item.name}</span>
-          {#if isWatched(row.item.id)}<span class="watched" title="Osservato">★</span>{/if}
+          {#if isWatched(row.item.id)}<span class="watched" title={t.market.watched}>★</span>{/if}
           <span class="dim small num">{averages[row.item.id] ? price(averages[row.item.id]) : '–'}</span>
         </button>
       {/if}
-    {:else}<p class="empty">Nessun oggetto con questi filtri</p>{/each}
+    {:else}<p class="empty">{t.market.catalogue.empty}</p>{/each}
   </div>
 </section>

@@ -6,9 +6,9 @@
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
   import { editor } from './editor.svelte.ts';
   import { arc, point, RACKS, slotAngle } from './ring-geometry.ts';
+  import { t } from '../../lib/i18n/index.ts';
 
   const { stats }: { stats?: FitStats } = $props();
-  const LABELS: Record<SlotKind, string> = { high: 'alto', medium: 'medio', low: 'basso', rig: 'rig' };
 
   const slots = $derived((Object.keys(RACKS) as SlotKind[]).flatMap((kind) =>
     Array.from({ length: 8 }, (_, index) => ({ kind, index })).filter(({ kind: k, index }) => index < (k === 'rig' ? 3 : 8))
@@ -33,7 +33,7 @@
   }
 </script>
 
-<div class="ring" role="group" aria-label="Slot della nave" ondragover={(e) => e.preventDefault()} ondrop={dropHull}>
+<div class="ring" role="group" aria-label={t.fit.ring.label} ondragover={(e) => e.preventDefault()} ondrop={dropHull}>
   <div class="hull"><TypeIcon id={editor.hull.id} name={editor.hull.name} kind="render" size={512} /></div>
   <svg viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="47.6" class="rim" />
@@ -50,7 +50,7 @@
     {/each}
   </svg>
   {#each slots.filter((s) => s.exists) as s (s.kind + s.index)}
-    {const name = $derived(s.item ? game.typeName(s.item.type_id) : `Slot ${LABELS[s.kind]} ${s.index + 1} vuoto`)}
+    {const name = $derived(s.item ? game.typeName(s.item.type_id) : t.fit.ring.emptySlot(s.kind, s.index + 1))}
     <button class={[`slot ${s.kind}`, { filled: s.item, on: editor.slot?.kind === s.kind && editor.slot.index === s.index, off: s.item?.state === 'offline', active: s.item?.state === 'active' }]}
       style:left="{s.x}%" style:top="{s.y}%" style:--turn="{s.angle}deg" title={name} aria-label={name} draggable={!!s.item}
       ondragstart={(e) => e.dataTransfer?.setData('text/plain', `slot:${s.kind}:${s.index}`)}
@@ -66,8 +66,8 @@
       <span class="dim">Power Grid</span><b class={{ bad: stats.power[0] > stats.power[1] }}>{stats.power[0].toFixed(1)}/{stats.power[1].toFixed(1)}</b>
     </div>
     <div class="corner left">
-      <span class="dim">Calibrazione</span><b class={{ bad: stats.calibration[0] > stats.calibration[1] }}>{stats.calibration[0]}/{stats.calibration[1]}</b>
-      <span class="dim">Stiva</span><b class={{ bad: stats.cargo[0] > stats.cargo[1] }}>{stats.cargo[0].toFixed(1)}/{stats.cargo[1].toFixed(0)} m³</b>
+      <span class="dim">{t.fit.ring.calibration}</span><b class={{ bad: stats.calibration[0] > stats.calibration[1] }}>{stats.calibration[0]}/{stats.calibration[1]}</b>
+      <span class="dim">{t.fit.ring.cargo}</span><b class={{ bad: stats.cargo[0] > stats.cargo[1] }}>{stats.cargo[0].toFixed(1)}/{stats.cargo[1].toFixed(0)} m³</b>
     </div>
   {/if}
 </div>

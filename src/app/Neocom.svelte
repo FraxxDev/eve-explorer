@@ -1,23 +1,16 @@
 <script lang="ts">
+  import { t } from '../lib/i18n/index.ts';
   import { game } from '../lib/state/game.svelte.ts';
   import Icon, { type IconName } from '../lib/ui/Icon.svelte';
   import { router, type Section } from './router.svelte.ts';
 
-  const LINKS: { section: Section & IconName; label: string }[] = [
-    { section: 'explore', label: 'Esplora' },
-    { section: 'fit', label: 'Fit' },
-    { section: 'sell', label: 'Vendi' },
-    { section: 'market', label: 'Mercato' },
-    { section: 'sites', label: 'Siti' },
-    { section: 'guide', label: 'Guida' },
-    { section: 'profile', label: 'Profilo' },
-  ];
+  const LINKS: (Section & IconName)[] = ['explore', 'fit', 'sell', 'market', 'sites', 'guide', 'profile'];
 </script>
 
-<nav class="neocom" aria-label="Sezioni">
-  {#each LINKS as { section, label } (section)}
+<nav class="neocom" aria-label={t.app.sectionList}>
+  {#each LINKS as section (section)}
     <a class={{ on: router.section === section, bottom: section === 'profile', alert: section === 'profile' && game.outdated }} href="#/{section}" aria-current={router.section === section ? 'page' : undefined}>
-      <Icon name={section} size={22} /><span>{label}</span>
+      <Icon name={section} size={22} /><span>{t.app.sections[section]}</span>
     </a>
   {/each}
 </nav>

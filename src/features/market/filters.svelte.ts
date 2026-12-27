@@ -1,4 +1,6 @@
 /** Filtri del catalogo. Restano impostati passando da una sezione all'altra. */
+import { t } from '../../lib/i18n/index.ts';
+
 const MILLION = 1e6;
 
 /** Livelli tecnologici: i codici sono i metaGroupID di CCP. */
@@ -12,19 +14,23 @@ export const TIERS = [
   { name: 'Officer', metas: [5] },
   { name: 'Abyssal', metas: [15] },
   { name: 'Premium', metas: [17] },
-  { name: 'A tempo limitato', metas: [19] },
-];
+  { name: 'Limited time', metas: [19] },
+].map((tier) => ({ ...tier, label: tier.name === 'Limited time' ? t.market.limitedTime : tier.name }));
 
 /** Fasce di prezzo medio, estremo superiore escluso. */
 export const PRICES = [
-  { name: 'Fino a 1 M', from: 0, to: MILLION },
-  { name: 'Da 1 a 10 M', from: MILLION, to: 10 * MILLION },
-  { name: 'Da 10 a 100 M', from: 10 * MILLION, to: 100 * MILLION },
-  { name: 'Da 100 M a 1 B', from: 100 * MILLION, to: 1000 * MILLION },
-  { name: 'Oltre 1 B', from: 1000 * MILLION, to: Infinity },
+  { name: 'upTo1M', label: t.market.prices.upTo1M, from: 0, to: MILLION },
+  { name: 'to10M', label: t.market.prices.to10M, from: MILLION, to: 10 * MILLION },
+  { name: 'to100M', label: t.market.prices.to100M, from: 10 * MILLION, to: 100 * MILLION },
+  { name: 'to1B', label: t.market.prices.to1B, from: 100 * MILLION, to: 1000 * MILLION },
+  { name: 'over1B', label: t.market.prices.over1B, from: 1000 * MILLION, to: Infinity },
 ];
 
-export const ORDERS = ['Nome', 'Dal più caro', 'Dal più economico'];
+export const ORDERS = [
+  { id: 'name', label: t.market.orders.name },
+  { id: 'dearest', label: t.market.orders.dearest },
+  { id: 'cheapest', label: t.market.orders.cheapest },
+];
 
 export const NO_FILTERS = { text: '', tier: '', price: '' };
-export const filters = $state({ ...NO_FILTERS, order: ORDERS[0] });
+export const filters = $state({ ...NO_FILTERS, order: ORDERS[0].id });

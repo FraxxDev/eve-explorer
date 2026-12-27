@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { NEWS, unseen } from '../src/app/news.ts';
 import { buildCatalogue, byName, groupsAbove, nameMatcher, visibleRows, type CatalogueItem, type GroupRow } from '../src/lib/domain/catalogue.ts';
 import { bandOf, displaySecurity, StarGraph } from '../src/lib/domain/graph.ts';
-import { afterMove, firstLeg, worthSwitching } from '../src/lib/domain/homing.ts';
+import { afterMove, autopilotGoal, clearOf, gameCost, joinedBy, nextLeg, worthSwitching, type Autopilot } from '../src/lib/domain/homing.ts';
 import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, weeklyChange, type Order } from '../src/lib/domain/market.ts';
+import { blocked, edgeWait, nextRequest } from '../src/lib/domain/live-feed.ts';
 import { arrange, distanceAu, findLookout, type Spot } from '../src/lib/domain/orbit.ts';
 import { planTours, travelCost } from '../src/lib/domain/planner.ts';
 import { ambushes, assess, hasPirates, isCamped, killHeat, spreadHeat, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
-import { brokerFee, groupsOf, listingFrom, orderings, planSale, type Offer } from '../src/lib/domain/selling.ts';
+import { brokerFee, changesSince, groupsOf, listingFrom, orderings, planSale, type Offer } from '../src/lib/domain/selling.ts';
 import { classifySite, parseSignatures } from '../src/lib/domain/sites.ts';
+import { recent, withoutVisit, withVisit } from '../src/lib/domain/visits.ts';
 
 const graph = new StarGraph(JSON.parse(readFileSync(new URL('../public/data/map.json', import.meta.url), 'utf8')));
 const at = (name: string) => graph.find(name)!.index;
@@ -197,15 +200,117 @@ test('cambio di sistema: segue la rotta, la riprende da vicino, altrimenti torna
 });
 
 test('waypoint: mai due volte lo stesso sistema nello stesso invio', () => {
-  assert.deepEqual(firstLeg([1, 2, 3, 4, 3, 2, 1]), [2, 3, 4]);
-  assert.deepEqual(firstLeg([4, 3, 2, 1]), [3, 2, 1]);
-  assert.deepEqual(firstLeg([1, 2, 1]), [2]);
-  assert.deepEqual(firstLeg([1]), []);
+  assert.deepEqual(nextLeg([1, 2, 3, 4, 3, 2, 1]), { waypoints: [2, 3, 4], jumps: 3 });
+  assert.deepEqual(nextLeg([4, 3, 2, 1]), { waypoints: [3, 2, 1], jumps: 3 });
+  assert.deepEqual(nextLeg([1, 2, 1]), { waypoints: [2], jumps: 1 });
+  assert.deepEqual(nextLeg([1]), { waypoints: [], jumps: 0 });
+});
+
+/** Sistemi finti: da 1 a 9 highsec, da 10 a 19 lowsec, da 20 nullsec. */
+const zones = { joined: (a: number, b: number) => a < 10 && b < 10, stops: new Set<number>() };
+const zonesLow = { ...zones, joined: (a: number, b: number) => a < 20 && b < 20 };
+
+test('highsec: una destinazione sola fino all\'ultimo sistema prima del lowsec', () => {
+  assert.deepEqual(nextLeg([1, 2, 3, 4, 10, 20], zones), { waypoints: [4], jumps: 3 });
+  assert.deepEqual(nextLeg([4, 10, 20, 21], zones), { waypoints: [10, 20, 21], jumps: 3 }, 'dal confine un waypoint per sistema');
+  assert.deepEqual(nextLeg([20, 10, 4, 3, 2, 1], zones), { waypoints: [10, 4, 1], jumps: 5 }, 'al ritorno: primo highsec, poi casa');
+  assert.deepEqual(nextLeg([20, 10, 4, 3, 11, 5], zones), { waypoints: [10, 4, 3], jumps: 3 }, 'si ferma di nuovo se la strada riesce dall\'highsec');
+  assert.deepEqual(nextLeg([1, 2, 3, 4], { ...zones, stops: new Set([2]) }).waypoints, [2, 4], 'una tappa resta un waypoint');
+  assert.deepEqual(nextLeg([1, 2, 20, 2, 1], zones), { waypoints: [2], jumps: 1 });
+  assert.deepEqual(nextLeg([2, 20, 2, 1], zones), { waypoints: [20], jumps: 1 });
+  assert.deepEqual(nextLeg([1, 2], zones), { waypoints: [2], jumps: 1 });
+});
+
+test('autopilota anche in lowsec: una destinazione sola fino all\'ultimo sistema prima del nullsec', () => {
+  assert.deepEqual(nextLeg([1, 2, 10, 11, 20, 21], zonesLow), { waypoints: [11], jumps: 3 });
+  assert.deepEqual(nextLeg([11, 20, 21], zonesLow), { waypoints: [20, 21], jumps: 2 });
+  assert.deepEqual(nextLeg([21, 20, 11, 10, 2, 1], zonesLow), { waypoints: [20, 11, 1], jumps: 5 });
+});
+
+test('autopilota: non attraversa i wormhole né zone non scelte', () => {
+  const [jita, perimeter, turnur, amarr] = ['Jita', 'Perimeter', 'Turnur', 'Amarr'].map(at);
+  assert.ok(joinedBy(graph, 'high')(jita, perimeter));
+  assert.ok(!joinedBy(graph, 'high')(jita, amarr), 'non confinano');
+  assert.ok(!joinedBy(graph, 'null')(perimeter, turnur), 'collegati solo da un wormhole');
+  const near = graph.neighbours[turnur][0];
+  assert.ok(joinedBy(graph, 'null')(turnur, near) && !joinedBy(graph, 'high')(turnur, near));
+  assert.deepEqual(nextLeg([jita, perimeter, turnur, near], { joined: joinedBy(graph, 'null'), stops: new Set() }).waypoints, [perimeter]);
+});
+
+test('autopilota: ogni tratto inviato copre la rotta e si ferma prima della zona non scelta', () => {
+  const nulls = graph.systems.filter((s) => s.band === 'null' && s.pirate).filter((_, i) => i % 97 === 0);
+  for (const mode of ['high', 'null'] as Autopilot[]) for (const target of nulls) {
+    const joined = joinedBy(graph, mode);
+    const out = graph.path(at('Jita'), target.index, { costOf: (i) => (graph.systems[i].band === 'high' ? 1 : 3) });
+    let left = [...out, ...out.slice(0, -1).reverse()];
+    for (let sends = 0; left.length > 1; sends++) {
+      const { waypoints, jumps } = nextLeg(left, { joined, stops: new Set() });
+      assert.ok(jumps > 0 && sends < 30, target.name);
+      assert.equal(waypoints.at(-1), left[jumps]);
+      assert.equal(new Set(waypoints).size, waypoints.length);
+      const hops = left.slice(1, jumps + 1).map((to, i) => joined(left[i], to));
+      assert.ok(!hops.some((h, i) => h && hops[i + 1] === false), 'non esce da solo dalla zona scelta');
+      left = left.slice(jumps);
+    }
+  }
+});
+
+test('highsec: dove porta il tratto in corso', () => {
+  assert.equal(autopilotGoal([1, 2, 3, 10], zones), 2);
+  assert.equal(autopilotGoal([1, 2, 3], { ...zones, stops: new Set([2]) }), 1);
+  assert.equal(autopilotGoal([3, 10], zones), 0);
+  assert.equal(autopilotGoal([10, 3], zones), 0);
+});
+
+test('autopilota: una fermata in più se il gioco può passare da un sistema da evitare', () => {
+  const [jita, amarr] = [at('Jita'), at('Amarr')];
+  const costOf = gameCost(graph, 'high');
+  const banned = graph.path(jita, amarr, { costOf })[3];
+  const way = graph.path(jita, amarr, { costOf: (i) => (i === banned ? Infinity : costOf(i)) });
+  for (const mode of ['high', 'null'] as Autopilot[]) {
+    const legs = { joined: joinedBy(graph, mode), stops: new Set<number>() };
+    assert.deepEqual(nextLeg(way, { ...legs, clear: clearOf(graph, [], mode) }).waypoints, [amarr]);
+    const clear = clearOf(graph, [banned], mode);
+    assert.ok(!clear(jita, amarr));
+    const { waypoints } = nextLeg(way, { ...legs, clear });
+    assert.ok(waypoints.length > 1 && waypoints.length < way.length - 1 && waypoints.at(-1) === amarr);
+    [jita, ...waypoints].slice(0, -1).forEach((from, i) => assert.ok(clear(from, waypoints[i])));
+  }
+});
+
+test('visitati: scadono, si tolgono e non tornano come tappe', () => {
+  const HOUR = 3_600_000;
+  const visits = withVisit(withVisit({ 9: NOW - 200 * HOUR }, 1, NOW - 30 * HOUR), 2, NOW);
+  assert.deepEqual(Object.keys(visits), ['1', '2'], 'le più vecchie si cancellano');
+  assert.deepEqual(recent(visits, 24, NOW).map((v) => v.id), [2]);
+  assert.deepEqual(recent(visits, 48, NOW).map((v) => v.id), [2, 1]);
+  assert.deepEqual(withoutVisit(visits, 2), { 1: NOW - 30 * HOUR });
+
+  const options = { start: at('Jita'), maxJumps: 25, stops: 4, minScore: 60, avoid: new Set<number>(), wormholes: [] };
+  const first = planTours(graph, () => 90, options);
+  const skip = new Set(first.flatMap((t) => t.stops));
+  const second = planTours(graph, () => 90, { ...options, skip });
+  assert.ok(second.length > 0 && second.every((t) => t.stops.every((s) => !skip.has(s))));
 });
 
 test('costo del viaggio: in highsec il pericolo pesa pochissimo', () => {
   assert.equal(travelCost(100, 'low'), 1);
   assert.ok(travelCost(0, 'high') < 3 && travelCost(0, 'low') > 40);
+});
+
+test('diretta: riprende da dove era, chiede il puntatore di rado e si ferma se bloccata', () => {
+  const MIN = 60_000;
+  assert.equal(nextRequest({}, NOW), 'pointer');
+  assert.equal(nextRequest({ sequence: 5, at: NOW - 50 * MIN, pointerAt: NOW - MIN }, NOW), 'resume', 'ricaricare la pagina non richiede il puntatore');
+  assert.equal(nextRequest({ sequence: 5, at: NOW - 70 * MIN, pointerAt: NOW - 70 * MIN }, NOW), 'pointer');
+  assert.deepEqual(nextRequest({ pointerAt: NOW - MIN }, NOW), { wait: 4 * MIN });
+  const once = blocked({ sequence: 5, at: NOW }, NOW);
+  assert.deepEqual(nextRequest(once, NOW + 5 * MIN), { wait: 10 * MIN }, 'nessuna richiesta durante il blocco');
+  assert.equal(nextRequest(once, NOW + 15 * MIN), 'resume');
+  assert.equal(blocked(once, NOW).blockedUntil, NOW + 30 * MIN);
+  assert.equal(blocked({}, NOW, 60 * MIN).blockedUntil, NOW + 60 * MIN);
+  assert.equal(blocked({ blocks: 20 }, NOW).blockedUntil, NOW + 120 * MIN);
+  assert.ok(edgeWait(1) >= 6000 && edgeWait(3) > edgeWait(1) && edgeWait(50) === 30_000);
 });
 
 test('siti riconosciuti dal nome', () => {
@@ -277,6 +382,14 @@ test('vendita: commissione minima, quantità minime e ordini validi in più staz
   assert.equal(planSale(10, [{ market: 'a', buyers: [shared] }, { market: 'b', buyers: [shared] }], fees, 0).sold, 5);
 });
 
+test('vendita: il confronto è vecchio solo se cambia ciò da cui dipende', () => {
+  const done = { cargo: [{ typeId: 1, quantity: 5 }, { typeId: 2, quantity: 1 }], origin: 7, lowsec: false };
+  assert.deepEqual(changesSince(done, { ...done, cargo: [...done.cargo].reverse() }), [], 'l\'ordine non conta');
+  assert.deepEqual(changesSince(done, { ...done, cargo: [{ typeId: 1, quantity: 6 }, done.cargo[1]] }), ['cargo']);
+  assert.deepEqual(changesSince(done, { ...done, cargo: [done.cargo[0]] }), ['cargo']);
+  assert.deepEqual(changesSince(done, { cargo: [], origin: 8, lowsec: true }), ['cargo', 'origin', 'lowsec']);
+});
+
 test('ordine di vendita: prezzo e richiesta dagli ultimi giorni', () => {
   const day = (ago: number, highest: number, volume: number) => ({ day: NOW - ago * 86_400_000, average: highest, highest, lowest: 1, volume });
   const history = [day(300, 9999, 1e9), day(3, 100, 700), day(2, 500, 700), day(1, 110, 0), day(4, 90, 0), day(5, 95, 1400)];
@@ -285,4 +398,12 @@ test('ordine di vendita: prezzo e richiesta dagli ultimi giorni', () => {
   assert.equal(listingFrom([day(300, 10, 10)], 80, NOW), undefined);
   assert.equal(groupsOf([1, 2, 3], 2).length, 6);
   assert.equal(orderings([1, 2, 3]).length, 6);
+});
+
+test('novità: dalla più recente, solo quelle non ancora chiuse', () => {
+  assert.ok(NEWS.length && NEWS.every((n, i) => n.items.it.length && n.items.en.length === n.items.it.length && (i === 0 || n.id < NEWS[i - 1].id)));
+  assert.deepEqual(unseen(NEWS, NEWS[0].id), []);
+  const many = [5, 4, 3, 2, 1].map((id) => ({ id, date: '', items: { it: [], en: [] } }));
+  assert.deepEqual(unseen(many, 3).map((n) => n.id), [5, 4]);
+  assert.deepEqual(unseen(many, 0).map((n) => n.id), [5, 4, 3]);
 });

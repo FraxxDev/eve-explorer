@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import { HUBS } from '../../lib/config.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
@@ -28,10 +29,10 @@
 
 <section class="panel watch">
   <header>
-    <h2 class="grow">Osservati <Help about="watch" /></h2>
-    <select class="input" aria-label="Hub di riferimento" bind:value={settings.marketHub}>{#each HUBS as hub (hub.name)}<option>{hub.name}</option>{/each}</select>
+    <h2 class="grow">{t.market.panels.watch} <Help about="watch" /></h2>
+    <select class="input" aria-label={t.market.watch.hub} bind:value={settings.marketHub}>{#each HUBS as hub (hub.name)}<option>{hub.name}</option>{/each}</select>
   </header>
-  {#if failure}<p class="note bad">Prezzi non aggiornati: {failure}</p>{/if}
+  {#if failure}<p class="note bad">{t.market.watch.stale(failure)}</p>{/if}
   <div class="body flush list">
     {#each settings.watch as type (type)}
       {const quote = $derived(quotes.get(type))}
@@ -45,7 +46,7 @@
       </button>
     {:else}
       <div class="ideas">
-        <p class="dim">Apri un oggetto dal catalogo e premi la stella per tenerlo d'occhio qui. Per esempio:</p>
+        <p class="dim">{t.market.watch.ideas}</p>
         <div class="row wrap">{#each ideas as type (type)}<button class="btn" onclick={() => (market.item = type)}>{game.typeName(type)}</button>{/each}</div>
       </div>
     {/each}

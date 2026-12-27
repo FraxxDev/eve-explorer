@@ -11,3 +11,17 @@ Login, preset e preferenze restano nel tuo browser, mai in questa cartella.
 Per cancellarli: Profilo, "Azzera tutto".
 
 Strumento gratuito non ufficiale. EVE Online e' un marchio di CCP hf.
+
+----------------------------------------
+
+This folder is managed by the start file (avvia.bat or avvia.sh):
+every time it runs, it downloads updates and replaces changed files.
+To uninstall, just delete it.
+
+The app opens at http://localhost:8377/
+Keep the terminal window open while you use it.
+
+Login, presets and preferences stay in your browser, never in this folder.
+To erase them: Profile, "Erase everything".
+
+Free, unofficial tool. EVE Online is a trademark of CCP hf.

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { StarSystem } from '../domain/graph.ts';
+  import { t } from '../i18n/index.ts';
   import { game } from '../state/game.svelte.ts';
   import { findPlaces, labelOf, placeName } from '../state/places.ts';
   import Sec from './Sec.svelte';
@@ -9,7 +10,7 @@
     placeholder?: string;
     onpick: (system: StarSystem) => void;
   }
-  const { value, placeholder = 'Nome del sistema', onpick }: Props = $props();
+  const { value, placeholder = t.ui.systemName, onpick }: Props = $props();
 
   let text = $state('');
   let field: HTMLInputElement;

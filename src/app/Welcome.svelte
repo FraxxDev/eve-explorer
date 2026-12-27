@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { t } from '../lib/i18n/index.ts';
 
   interface Props {
     /** Nome da salutare; undefined finché non si sa chi è collegato. */
@@ -23,12 +24,12 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const random = () => LETTERS[Math.floor(Math.random() * LETTERS.length)];
 
-  const text = $derived(`Benvenuto, ${name ?? '······'}`);
+  const text = $derived(`${t.app.welcome}${name ?? '······'}`);
   let elapsed = $state(0);
   let noise = $state.raw<string[]>([]);
   let leaving = $state(false);
   // Il nome si forma solo quando è noto.
-  const settled = $derived(Math.min(name ? text.length : 'Benvenuto, '.length, calm ? text.length : Math.floor((elapsed / FORMING) * text.length)));
+  const settled = $derived(Math.min(name ? text.length : t.app.welcome.length, calm ? text.length : Math.floor((elapsed / FORMING) * text.length)));
   const complete = $derived(!!name && settled >= text.length);
 
   function leave() {
@@ -59,10 +60,10 @@
 
 <!-- Un clic o un tasto saltano l'animazione. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<div class={['welcome', { leaving }]} role="status" aria-label={name ? text : 'Caricamento'} onclick={leave}>
+<div class={['welcome', { leaving }]} role="status" aria-label={name ? text : t.app.loading} onclick={leave}>
   <p aria-hidden="true">
     {#each text as letter, i (i)}<span class={{ settled: i < settled }}><i>{letter}</i>{#if i >= settled && letter !== ' '}<b>{noise[i] ?? ''}</b>{/if}</span>{/each}
   </p>
   <div class="bar"><i style:transform="scaleX({settled / text.length})"></i></div>
-  <small>{ready ? '' : 'Carico la mappa di New Eden…'}</small>
+  <small>{ready ? '' : t.app.loadingMap}</small>
 </div>

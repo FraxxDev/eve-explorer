@@ -34,7 +34,7 @@ export function followPilot(): void {
   });
 
   $effect(() => {
-    if (!settings.autoSend || !pilot.session || courier.sending || route.planning || route.path.length < 2 || courier.sent === route.path) return;
+    if (!settings.autoSend || !pilot.session || courier.sending || route.planning || route.path.length < 2 || courier.sent === route.trip) return;
     const timer = setTimeout(() => courier.send(), SEND_DELAY);
     return () => clearTimeout(timer);
   });

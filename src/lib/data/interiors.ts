@@ -1,4 +1,5 @@
 /** Interno dei sistemi: stella, pianeti, gate e stazioni con le posizioni. Non cambia mai tra una versione e l'altra. */
+import { t } from '../i18n/index.ts';
 
 /** Posizione in centesimi di unità astronomica, con la stella al centro. */
 type Spot = [x: number, y: number, z: number];
@@ -20,7 +21,7 @@ let loading: Promise<Interiors> | undefined;
 /** Scarica il file solo la prima volta che si apre la mappa interna. */
 export function loadInteriors(): Promise<Interiors> {
   loading ??= fetch('./data/interiors.json').then((r) => {
-    if (!r.ok) throw new Error('Manca il file dati interiors.json');
+    if (!r.ok) throw new Error(t.data.missingFile('interiors.json'));
     return r.json();
   }).catch((error) => {
     loading = undefined;

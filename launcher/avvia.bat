@@ -16,11 +16,11 @@ set "UV=%APP%\.uv\uv.exe"
 set "UV_CACHE_DIR=%APP%\.uv\cache"
 set "UV_PYTHON_INSTALL_DIR=%APP%\.uv\python"
 if exist "%UV%" goto ready
-echo Installo uv...
+echo Installo uv... / Installing uv...
 set "UV_UNMANAGED_INSTALL=%APP%\.uv"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://astral.sh/uv/install.ps1 | iex"
 if exist "%UV%" goto ready
-echo Non riesco a installare uv: controlla la connessione.
+echo Non riesco a installare uv: controlla la connessione. / Could not install uv: check your connection.
 goto failed
 
 :ready
@@ -32,7 +32,7 @@ goto start
 rem curl riconosce gli errori del server e riprova; uv eseguirebbe anche una pagina di errore.
 curl.exe -fsSL --retry 5 -o "%APP%\install.py" "https://raw.githubusercontent.com/%REPO%/%EVE_BRANCH%/launcher/update.py"
 if errorlevel 1 (
-  echo GitHub non risponde: riprova tra poco.
+  echo GitHub non risponde: riprova tra poco. / GitHub is not responding: try again shortly.
   goto failed
 )
 "%UV%" run --quiet --no-project "%APP%\install.py" "%APP%"

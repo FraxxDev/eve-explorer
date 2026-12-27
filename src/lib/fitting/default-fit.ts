@@ -1,6 +1,7 @@
 /** Fit di partenza per exploration, adattato agli slot della nave scelta. */
 import type { Fit, FitItem } from '@eveshipfit/dogma-engine';
 import type { HullInfo } from '../data/types.ts';
+import { t } from '../i18n/index.ts';
 
 /** Microwarpdrive da fregata equivalenti: si usa il più economico del momento. */
 export const MWD_NAMES = [
@@ -29,7 +30,7 @@ function mediumModules(count: number, mwd: string): string[] {
 export function defaultFit(hull: HullInfo, idOf: (name: string) => number | undefined, mwd = MWD_NAMES[0]): Fit {
   const id = (name: string) => {
     const found = idOf(name);
-    if (found === undefined) throw new Error(`${name} non è nel catalogo`);
+    if (found === undefined) throw new Error(t.fit.notInCatalogue(name));
     return found;
   };
   const items: FitItem[] = [];

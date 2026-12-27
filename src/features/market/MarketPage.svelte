@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import './market.css';
   import { MediaQuery } from 'svelte/reactivity';
   import { PLEX } from '../../lib/config.ts';
@@ -35,18 +36,18 @@
 
 {#snippet catalogue()}<Catalogue />{/snippet}
 {#snippet watch()}<WatchList {tick} />{/snippet}
-{#snippet hint()}<section class="panel"><p class="empty">Scegli un oggetto dal catalogo per vedere i prezzi negli hub, l'andamento nel tempo e gli ordini aperti.</p></section>{/snippet}
+{#snippet hint()}<section class="panel"><p class="empty">{t.market.hint}</p></section>{/snippet}
 {#snippet hubs()}<HubPrices item={market.item!} {data} />{/snippet}
 {#snippet trend()}<Trend {data} />{/snippet}
 {#snippet book()}<OrderBook {data} />{/snippet}
 {#snippet calculator()}<SellCalculator item={market.item!} {tick} />{/snippet}
 
 <Dock page="market" {columns} panels={[
-  { id: 'catalogue', title: 'Catalogo', view: catalogue, grow: 3, min: 200 },
-  { id: 'hint', title: 'Suggerimento', view: hint, when: !open, own: true },
-  { id: 'hubs', title: 'Prezzi negli hub', view: hubs, when: open, fit: true, min: 230 },
-  { id: 'trend', title: 'Andamento', view: trend, when: open, grow: 3, min: 240 },
-  { id: 'book', title: 'Ordini aperti', view: book, when: open, grow: 2, min: 150 },
-  { id: 'calculator', title: 'Quanto ci guadagni', view: calculator, when: open && market.item !== PLEX, grow: 3, min: 300 },
-  { id: 'watch', title: 'Osservati', view: watch, grow: 2, min: 140 },
+  { id: 'catalogue', title: t.market.panels.catalogue, view: catalogue, grow: 3, min: 200 },
+  { id: 'hint', title: t.market.panels.hint, view: hint, when: !open, own: true },
+  { id: 'hubs', title: t.market.panels.hubs, view: hubs, when: open, fit: true, min: 230 },
+  { id: 'trend', title: t.market.panels.trend, view: trend, when: open, grow: 3, min: 240 },
+  { id: 'book', title: t.market.panels.book, view: book, when: open, grow: 2, min: 150 },
+  { id: 'calculator', title: t.market.panels.calculator, view: calculator, when: open && market.item !== PLEX, grow: 3, min: 300 },
+  { id: 'watch', title: t.market.panels.watch, view: watch, grow: 2, min: 140 },
 ]} />

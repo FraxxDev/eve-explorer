@@ -1,9 +1,10 @@
 /** Richieste HTTP con timeout e rispetto dei limiti dei servizi. */
+import { t } from '../i18n/index.ts';
 
 export class HttpError extends Error {
   readonly status: number;
   constructor(status: number, url: string) {
-    super(`HTTP ${status} da ${new URL(url).host}`);
+    super(t.data.httpError(status, new URL(url).host));
     this.status = status;
   }
 }
@@ -20,9 +21,9 @@ export async function request(url: string, init: RequestInit = {}, retries = 2):
     try {
       response = await fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(TIMEOUT) });
     } catch {
-      if (init.signal?.aborted) throw new Error('Richiesta annullata');
+      if (init.signal?.aborted) throw new Error(t.data.cancelled);
       if (attempt < Math.min(retries, 1)) continue;
-      throw new Error(`${new URL(url).host} non risponde`);
+      throw new Error(t.data.noAnswer(new URL(url).host));
     }
     if (response.ok) return response;
     if (attempt >= retries || !RETRYABLE.has(response.status)) throw new HttpError(response.status, url);

@@ -1,5 +1,6 @@
 <script lang="ts">
   /** Mostra, nasconde e rimette a posto le schede della pagina aperta. */
+  import { t } from '../lib/i18n/index.ts';
   import { docks } from '../lib/state/docks.svelte.ts';
   import Help from '../lib/ui/Help.svelte';
   import Icon from '../lib/ui/Icon.svelte';
@@ -19,14 +20,14 @@
 </script>
 
 {#if dock}
-  <button class={['btn quiet panel-menu', { on: hidden }]} bind:this={button} popovertarget={uid} title="Mostra o nascondi le schede" aria-label="Schede">
-    <Icon name="panels" size={16} /><span class="optional">Schede</span>{#if hidden}<span class="tag">{hidden === 1 ? '1 nascosta' : `${hidden} nascoste`}</span>{/if}
+  <button class={['btn quiet panel-menu', { on: hidden }]} bind:this={button} popovertarget={uid} title={t.app.panelsHint} aria-label={t.app.panels}>
+    <Icon name="panels" size={16} /><span class="optional">{t.app.panels}</span>{#if hidden}<span class="tag">{t.app.hiddenPanels(hidden)}</span>{/if}
   </button>
   <div class="menu" id={uid} popover="auto" bind:this={menu} ontoggle={place}>
-    <p class="dim small">Schede di questa pagina <Help about="panels" /></p>
+    <p class="dim small">{t.app.panelsHere} <Help about="panels" /></p>
     {#each dock.panels as panel (panel.id)}
       <label class="switch"><input type="checkbox" checked={!panel.hidden} onchange={() => dock.toggle(panel.id)} /> {panel.title}</label>
     {/each}
-    <button class="btn" disabled={!dock.changed} onclick={() => { dock.reset(); menu?.hidePopover(); }}><Icon name="refresh" size={15} />Rimetti tutto a posto</button>
+    <button class="btn" disabled={!dock.changed} onclick={() => { dock.reset(); menu?.hidePopover(); }}><Icon name="refresh" size={15} />{t.app.resetPanels}</button>
   </div>
 {/if}

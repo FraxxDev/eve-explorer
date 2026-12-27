@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
@@ -23,12 +24,12 @@
 </script>
 
 <div class="map-toolbar" style:left="{inset.left + 8}px" style:right="{inset.right + 8}px">
-  <SystemSearch placeholder="Cerca sulla mappa" onpick={(s) => show(s.index)} />
-  <select class="input" bind:value={view.mode} aria-label="Colora la mappa per">
+  <SystemSearch placeholder={t.explore.toolbar.search} onpick={(s) => show(s.index)} />
+  <select class="input" bind:value={view.mode} aria-label={t.explore.toolbar.colorBy}>
     {#each Object.entries(COLOR_MODES) as [mode, label] (mode)}<option value={mode as ColorMode}>{label}</option>{/each}
   </select>
-  <button class="btn icon" title="Inquadra la rotta" aria-label="Inquadra la rotta" disabled={!route.path.length} onclick={() => view.focus(route.remaining)}><Icon name="focus" /></button>
-  {#if here}<button class="btn icon" title="Vai alla mia posizione" aria-label="Vai alla mia posizione" onclick={() => show(here.index)}><Icon name="explore" /></button>{/if}
-  <button class={['btn icon', { on: view.inside !== undefined }]} title="Interno del sistema" aria-label="Interno del sistema" aria-pressed={view.inside !== undefined} onclick={toggleInside}><Icon name="orbit" /></button>
-  <button class={['btn icon', { on: settings.showLegend }]} title="Legenda" aria-label="Legenda" aria-pressed={settings.showLegend} onclick={() => { settings.showLegend = view.inside !== undefined || !settings.showLegend; view.inside = undefined; }}><Icon name="help" /></button>
+  <button class="btn icon" title={t.explore.toolbar.frameRoute} aria-label={t.explore.toolbar.frameRoute} disabled={!route.path.length} onclick={() => view.focus(route.remaining)}><Icon name="focus" /></button>
+  {#if here}<button class="btn icon" title={t.explore.toolbar.myPosition} aria-label={t.explore.toolbar.myPosition} onclick={() => show(here.index)}><Icon name="explore" /></button>{/if}
+  <button class={['btn icon', { on: view.inside !== undefined }]} title={t.explore.insideTitle} aria-label={t.explore.insideTitle} aria-pressed={view.inside !== undefined} onclick={toggleInside}><Icon name="orbit" /></button>
+  <button class={['btn icon', { on: settings.showLegend }]} title={t.explore.legendTitle} aria-label={t.explore.legendTitle} aria-pressed={settings.showLegend} onclick={() => { settings.showLegend = view.inside !== undefined || !settings.showLegend; view.inside = undefined; }}><Icon name="help" /></button>
 </div>

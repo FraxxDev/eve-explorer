@@ -1,9 +1,10 @@
 /** Formattazione di numeri, ISK, tempi e sicurezza. */
 import { displaySecurity } from '../domain/graph.ts';
+import { locale, t } from '../i18n/index.ts';
 
-const integer = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
-const decimal = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
-const precise = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const precise = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const int = (n: number) => integer.format(n);
 export const dec = (n: number) => decimal.format(n);
@@ -22,9 +23,9 @@ export const percent = (n: number) => `${n > 0 ? '+' : ''}${decimal.format(n * 1
 
 export function ago(time: number, now = Date.now()): string {
   const minutes = Math.max(0, Math.round((now - time) / 60_000));
-  if (minutes < 1) return 'adesso';
-  if (minutes < 60) return `${minutes} min fa`;
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min fa`;
+  if (minutes < 1) return t.ui.now;
+  if (minutes < 60) return t.ui.minutesAgo(minutes);
+  return t.ui.hoursAgo(Math.floor(minutes / 60), minutes % 60);
 }
 
 export const SECURITY_COLORS = ['#8d3264', '#8a2a2a', '#c22a2a', '#d1480f', '#dc6c06', '#efee7f', '#71e554', '#61daa6', '#4ecef8', '#3a9aeb', '#2e74df'];

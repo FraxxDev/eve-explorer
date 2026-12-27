@@ -16,9 +16,9 @@ else
   uv="$app/.uv/uv"
   export UV_CACHE_DIR="$app/.uv/cache" UV_PYTHON_INSTALL_DIR="$app/.uv/python"
   if [ ! -x "$uv" ]; then
-    echo "Installo uv..."
+    echo "Installo uv... / Installing uv..."
     curl -LsSf https://astral.sh/uv/install.sh | UV_UNMANAGED_INSTALL="$app/.uv" sh
-    [ -x "$uv" ] || { echo "Non riesco a installare uv: controlla la connessione."; exit 1; }
+    [ -x "$uv" ] || { echo "Non riesco a installare uv: controlla la connessione. / Could not install uv: check your connection."; exit 1; }
   fi
 fi
 
@@ -27,7 +27,7 @@ if [ -f "$app/launcher/update.py" ]; then
 else
   # curl riconosce gli errori del server e riprova; uv eseguirebbe anche una pagina di errore.
   curl -fsSL --retry 5 -o "$app/install.py" "$RAW/$REPO/$EVE_BRANCH/launcher/update.py" ||
-    { echo "GitHub non risponde: riprova tra poco."; exit 1; }
+    { echo "GitHub non risponde: riprova tra poco. / GitHub is not responding: try again shortly."; exit 1; }
   "$uv" run --quiet --no-project "$app/install.py" "$app" || exit 1
   rm -f "$app/install.py"
 fi

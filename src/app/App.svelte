@@ -8,6 +8,7 @@
   import ProfilePage from '../features/profile/ProfilePage.svelte';
   import SellPage from '../features/sell/SellPage.svelte';
   import SitesPage from '../features/sites/SitesPage.svelte';
+  import { t } from '../lib/i18n/index.ts';
   import { game } from '../lib/state/game.svelte.ts';
   import { intel } from '../lib/state/intel.svelte.ts';
   import { notify, notifyError } from '../lib/state/notices.svelte.ts';
@@ -16,6 +17,8 @@
   import Icon from '../lib/ui/Icon.svelte';
   import { followPilot } from './follow-pilot.svelte.ts';
   import Neocom from './Neocom.svelte';
+  import { NEWS } from './news.ts';
+  import NewsCard from './NewsCard.svelte';
   import Notices from './Notices.svelte';
   import { router } from './router.svelte.ts';
   import TopBar from './TopBar.svelte';
@@ -42,16 +45,18 @@
 
   followPilot();
 
-  const greet = (name?: string) => (greeting ??= name ?? 'pilota');
+  const greet = (name?: string) => (greeting ??= name ?? t.app.pilot);
 
   onMount(() => {
-    const refresh = () => intel.refresh().catch((e) => notifyError(e, 'Dati CCP'));
+    const refresh = () => intel.refresh().catch((e) => notifyError(e, t.app.ccpData));
     let timer: ReturnType<typeof setInterval>;
     let unwatch = () => {};
     if (!returning) pilot.savedName().then(greet, () => greet());
     (async () => {
       try {
-        await Promise.all([loadSettings(), game.load()]);
+        const [known] = await Promise.all([loadSettings(), game.load()]);
+        // Per chi apre l'app la prima volta è tutto nuovo: niente elenco di cambiamenti.
+        if (!known) settings.newsSeen = NEWS[0].id;
         ready = true;
         void pilot.start().then(() => greet(pilot.session?.name));
         setTimeout(greet, LOGIN_WAIT);
@@ -71,7 +76,7 @@
 
   async function announceUpdate() {
     await game.checkUpdate();
-    if (game.outdated) notify('CCP ha pubblicato nuovi dati di gioco: aggiornali da Profilo');
+    if (game.outdated) notify(t.app.gameDataOutdated);
   }
 
   // Solo dopo il caricamento, per non sovrascrivere le preferenze salvate.
@@ -88,9 +93,11 @@
   {@render shell()}
 {/if}
 {#if failure}
-  <div class="boot" role="alert"><Icon name="warn" size={46} /><p>Avvio non riuscito: {failure}</p></div>
+  <div class="boot" role="alert"><Icon name="warn" size={46} /><p>{t.app.startFailed(failure)}</p></div>
 {:else if !welcomed}
   <Welcome name={greeting} {ready} onleave={enter} ondone={() => (welcomed = true)} />
+{:else}
+  <NewsCard />
 {/if}
 <Notices />
 

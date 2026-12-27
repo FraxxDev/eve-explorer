@@ -1,4 +1,5 @@
 /** Legge singoli file da uno ZIP remoto scaricando solo gli intervalli necessari. */
+import { t } from '../i18n/index.ts';
 
 export interface ZipEntry {
   offset: number;
@@ -8,7 +9,7 @@ export interface ZipEntry {
 
 async function range(url: string, start: number, end: number): Promise<Response> {
   const response = await fetch(url, { headers: { Range: `bytes=${start}-${end}` } });
-  if (response.status !== 206) throw new Error(`Download parziale non disponibile (HTTP ${response.status})`);
+  if (response.status !== 206) throw new Error(t.data.noPartialDownload(response.status));
   return response;
 }
 
@@ -24,12 +25,12 @@ export class RemoteZip {
   static async open(url: string): Promise<RemoteZip> {
     const probe = await range(url, 0, 0);
     const size = Number(probe.headers.get('Content-Range')?.split('/')[1]);
-    if (!size) throw new Error('Dimensione dell\'archivio sconosciuta');
+    if (!size) throw new Error(t.data.unknownSize);
     const tailStart = Math.max(0, size - 65_557);
     const tail = new DataView(await (await range(url, tailStart, size - 1)).arrayBuffer());
     let end = tail.byteLength - 22;
     while (end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
-    if (end < 0) throw new Error('Archivio non valido');
+    if (end < 0) throw new Error(t.data.badArchive);
     const directorySize = tail.getUint32(end + 12, true);
     const directoryStart = tail.getUint32(end + 16, true);
     const directory = await (await range(url, directoryStart, directoryStart + directorySize - 1)).arrayBuffer();
@@ -55,7 +56,7 @@ export class RemoteZip {
   /** Flusso decompresso di un file. `onBytes` riceve i byte scaricati. */
   async stream(name: string, onBytes?: (count: number) => void): Promise<ReadableStream<Uint8Array>> {
     const entry = this.entries.get(name);
-    if (!entry) throw new Error(`${name} non è nell'archivio`);
+    if (!entry) throw new Error(t.data.notInArchive(name));
     const header = new DataView(await (await range(this.url, entry.offset, entry.offset + 29)).arrayBuffer());
     const start = entry.offset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
     const body = (await range(this.url, start, start + entry.compressedSize - 1)).body!;
@@ -94,5 +95,5 @@ export async function fromTarball(body: ReadableStream<Uint8Array>, path: string
     if (name === path) return buffer.slice(at + 512, at + 512 + size);
     at += 512 + Math.ceil(size / 512) * 512;
   }
-  throw new Error(`${path} non trovato nel pacchetto`);
+  throw new Error(t.data.notInPackage(path));
 }

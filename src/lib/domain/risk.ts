@@ -1,5 +1,6 @@
 /** Punteggio di sicurezza 0-100 di un sistema, con i motivi in chiaro. */
 import { EXPLORER_VICTIMS, PIRATE_CORPS, PIRATE_FACTIONS } from '../config.ts';
+import { t } from '../i18n/index.ts';
 import type { Band, StarGraph } from './graph.ts';
 
 export interface Activity {
@@ -155,36 +156,36 @@ export function assess(input: RiskInput): Risk {
   const last30 = pvp.filter((k) => now - k.time <= 30 * MINUTE).length;
   const lastHour = pvp.filter((k) => now - k.time <= HOUR).length;
   const hourly = Math.max(activity.shipKills, lastHour);
-  danger(Math.min(36, hourly * 14), `${hourly} ${hourly === 1 ? 'nave distrutta' : 'navi distrutte'} nell'ultima ora`);
-  danger(Math.min(24, last30 * 14), `${last30} kill negli ultimi 30 minuti`);
+  danger(Math.min(36, hourly * 14), t.domain.shipsLastHour(hourly));
+  danger(Math.min(24, last30 * 14), t.domain.killsLast30(last30));
 
   const { nearby } = input;
-  if (nearby) danger(Math.min(30, 13 * Math.log1p(nearby.heat)), nearby.kills ? `${nearby.kills} ${nearby.kills === 1 ? 'nave distrutta' : 'navi distrutte'} entro ${NEAR_JUMPS} salti nell'ultima ora` : `Kill nelle ultime ore entro ${NEAR_JUMPS} salti`);
+  if (nearby) danger(Math.min(30, 13 * Math.log1p(nearby.heat)), nearby.kills ? t.domain.shipsNearby(nearby.kills, NEAR_JUMPS) : t.domain.olderNearby(NEAR_JUMPS));
 
   const older = pvp.filter((k) => now - k.time > HOUR);
   const decayed = decay(older, now);
-  danger(Math.min(20, decayed * 5), `${older.length} kill PvP nelle ultime 24 ore`);
+  danger(Math.min(20, decayed * 5), t.domain.pvpDay(older.length));
 
   const explorers = pvp.filter((k) => EXPLORER_VICTIMS.has(k.victimShip)).length;
-  danger(Math.min(18, explorers * 9), `${explorers} ${explorers === 1 ? 'nave' : 'navi'} da exploration perse in 24 ore`);
+  danger(Math.min(18, explorers * 9), t.domain.explorersLost(explorers));
 
   const campSuspected = isCamped(pvp, now);
-  if (campSuspected) danger(28, 'Possibile camp: più kill allo stesso gate');
+  if (campSuspected) danger(28, t.domain.camp);
 
-  if (!lawful && activity.jumps > 3) penalty(Math.min(22, 4 * Math.log2(activity.jumps / 3)), `Traffico: ${activity.jumps} salti nell'ultima ora`);
-  if (!lawful) penalty(Math.min(10, activity.npcKills / 60), `Residenti attivi: ${activity.npcKills} NPC uccisi nell'ultima ora`);
-  if (input.pilots) penalty(Math.min(48, input.pilots * 14), `${input.pilots} piloti visti sulla mappa in gioco`);
-  if (input.blind) penalty(25, 'Wormhole: traffico sconosciuto e local vuota');
+  if (!lawful && activity.jumps > 3) penalty(Math.min(22, 4 * Math.log2(activity.jumps / 3)), t.domain.traffic(activity.jumps));
+  if (!lawful) penalty(Math.min(10, activity.npcKills / 60), t.domain.residents(activity.npcKills));
+  if (input.pilots) penalty(Math.min(48, input.pilots * 14), t.domain.pilotsSeen(input.pilots));
+  if (input.blind) penalty(25, t.domain.wormhole);
   // Fuori dall'highsec i Sansha presidiano i gate e bloccano il warp: meglio girare al largo.
-  if (input.incursion) penalty(lawful ? 30 : 55, lawful ? 'Incursione Sansha in corso' : 'Incursione Sansha: NPC ai gate che bloccano il warp');
-  if (input.playerSov) penalty(4, 'Territorio di un\'alleanza di giocatori');
-  if (!lawful && input.gates === 1) penalty(4, 'Vicolo cieco: un solo gate di uscita');
+  if (input.incursion) penalty(lawful ? 30 : 55, lawful ? t.domain.incursionHigh : t.domain.incursion);
+  if (input.playerSov) penalty(4, t.domain.playerSov);
+  if (!lawful && input.gates === 1) penalty(4, t.domain.deadEnd);
 
   const total = reasons.reduce((sum, r) => sum + r.points, 0);
   const score = Math.max(0, 100 + total);
   const byNpc = ambushes(input.kills, now).length;
-  if (byNpc) reasons.push({ points: 0, text: `Avviso: pirati NPC a un gate, ${byNpc} ${byNpc === 1 ? 'perdita' : 'perdite'} in ${AMBUSH_HOURS} ore` });
-  if (input.pilots === 0) reasons.push({ points: 0, text: 'Nessun pilota visto sulla mappa in gioco' });
-  if (!input.killsLoaded) reasons.push({ points: 0, text: 'Kill delle 24 ore non ancora scaricate' });
+  if (byNpc) reasons.push({ points: 0, text: t.domain.ambush(byNpc, AMBUSH_HOURS) });
+  if (input.pilots === 0) reasons.push({ points: 0, text: t.domain.noPilots });
+  if (!input.killsLoaded) reasons.push({ points: 0, text: t.domain.killsMissing });
   return { score, level: levelOf(score), reasons, campSuspected, recentKills: last30 };
 }

@@ -1,5 +1,6 @@
 /** Login EVE (OAuth 2.0 con PKCE): la password resta sul sito CCP, qui arrivano solo i token. */
 import { CALLBACK_URL } from '../config.ts';
+import { t } from '../i18n/index.ts';
 
 const AUTHORIZE = 'https://login.eveonline.com/v2/oauth/authorize';
 const TOKEN = 'https://login.eveonline.com/v2/oauth/token';
@@ -54,9 +55,9 @@ export async function finishLogin(): Promise<Session | undefined> {
   location.hash = '#/profile';
   const saved = sessionStorage.getItem(PENDING);
   sessionStorage.removeItem(PENDING);
-  if (failure) throw new Error(`CCP ha rifiutato il login: ${failure}`);
+  if (failure) throw new Error(t.data.loginRefused(failure));
   const pending = saved && JSON.parse(saved);
-  if (!pending || pending.state !== query.get('state')) throw new Error('Login non valido o scaduto: riprova');
+  if (!pending || pending.state !== query.get('state')) throw new Error(t.data.loginInvalid);
   return exchange(pending.clientId, { grant_type: 'authorization_code', code: code!, code_verifier: pending.verifier });
 }
 
@@ -65,8 +66,8 @@ export const refresh = (session: Session) =>
 
 async function exchange(clientId: string, fields: Record<string, string>): Promise<Session> {
   const response = await fetch(TOKEN, { method: 'POST', body: new URLSearchParams({ ...fields, client_id: clientId }) });
-  if (response.status === 400 || response.status === 401) throw new LoginExpired('Accesso scaduto: fai di nuovo il login');
-  if (!response.ok) throw new Error(`Login non riuscito (HTTP ${response.status})`);
+  if (response.status === 400 || response.status === 401) throw new LoginExpired(t.data.loginExpired);
+  if (!response.ok) throw new Error(t.data.loginFailed(response.status));
   const token = await response.json();
   const claims = readClaims(token.access_token);
   return {

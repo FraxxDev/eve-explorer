@@ -54,18 +54,18 @@ def main() -> None:
         server = Server(("127.0.0.1", PORT), Handler)
     except OSError:
         if not already_running():
-            sys.exit(f"La porta {PORT} è occupata da un altro programma. Chiudilo e riprova.")
-        print("EVE Explorer è già aperto.")
+            sys.exit(f"La porta {PORT} è occupata da un altro programma: chiudilo e riprova.\nPort {PORT} is used by another program: close it and try again.")
+        print("EVE Explorer è già aperto. / Already running.")
         if show:
             webbrowser.open(URL)
         return
-    print(f"EVE Explorer è attivo su {URL}\nLascia aperta questa finestra. Per chiudere premi Ctrl+C.", flush=True)
+    print(f"EVE Explorer è attivo su {URL}\nLascia aperta questa finestra. Per chiudere premi Ctrl+C.\nKeep this window open. Press Ctrl+C to quit.", flush=True)
     if show:
         threading.Timer(0.4, webbrowser.open, [URL]).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nChiuso.")
+        print("\nChiuso. / Closed.")
 
 
 if __name__ == "__main__":

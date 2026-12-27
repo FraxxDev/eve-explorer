@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { locale, t } from '../../lib/i18n/index.ts';
   import { lastDays, type DayPrice } from '../../lib/domain/market.ts';
   import { int, isk, price } from '../../lib/ui/format.ts';
 
   const { history }: { history: DayPrice[] } = $props();
-  const RANGES = [[30, '1 mese'], [90, '3 mesi'], [400, '1 anno']] as const;
+  const RANGES = [[30, t.market.chart.ranges.month], [90, t.market.chart.ranges.quarter], [400, t.market.chart.ranges.year]] as const;
   const GAP = 26;
   const VOLUMES = 56;
   const AXIS = 20;
@@ -13,8 +14,8 @@
   /** Sotto questa altezza il grafico non si legge. */
   const LOWEST = 190;
   const DAY = 86_400_000;
-  const short = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const long = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const long = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const uid = $props.id();
 
   let range = $state<number>(90);
@@ -70,17 +71,17 @@
 </script>
 
 <div class="chart">
-  <div class="row ranges" role="group" aria-label="Periodo">
+  <div class="row ranges" role="group" aria-label={t.market.chart.period}>
     {#each RANGES as [value, label] (value)}<button class={['btn', { on: range === value }]} aria-pressed={range === value} onclick={() => { range = value; at = undefined; }}>{label}</button>{/each}
   </div>
   <div class="plot" bind:clientWidth={width} bind:clientHeight={space}>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-    <svg {width} {height} role="img" aria-label="Prezzo medio giornaliero e pezzi scambiati. Frecce per scorrere i giorni." tabindex="0"
+    <svg {width} {height} role="img" aria-label={t.market.chart.label} tabindex="0"
       onpointermove={move} onpointerdown={move} onpointerleave={() => (at = undefined)} onblur={() => (at = undefined)} onkeydown={key}>
       <clipPath id={uid}><rect x={LEFT} y={TOP} width={Math.max(0, width - LEFT - RIGHT)} height={prices} /></clipPath>
       {#each ticks as tick (tick)}<line class="grid" x1={LEFT} x2={width - RIGHT} y1={y(tick)} y2={y(tick)} /><text x={LEFT - 8} y={y(tick)} dy="0.32em" text-anchor="end">{tick >= 1e6 ? isk(tick) : price(tick)}</text>{/each}
       <g clip-path="url(#{uid})"><path class="band" d={band} /><path class="average" d={line} /></g>
-      <text x={LEFT} y={TOP + prices + GAP - 8}>Pezzi scambiati al giorno</text>
+      <text x={LEFT} y={TOP + prices + GAP - 8}>{t.market.chart.volume}</text>
       <text x={LEFT - 8} y={base - VOLUMES} dy="0.7em" text-anchor="end">{int(peak)}</text>
       {#each days as d, i (d.day)}<rect class={['volume', { on: at === i }]} x={x(d.day) - bar / 2} width={bar} y={base - (d.volume / peak) * VOLUMES} height={(d.volume / peak) * VOLUMES} />{/each}
       <line class="grid" x1={LEFT} x2={width - RIGHT} y1={base} y2={base} />
@@ -89,16 +90,16 @@
     </svg>
     {#if shown}
       <div class="readout" role="status" style:left="{Math.max(0, Math.min(width - 190, x(shown.day) + (x(shown.day) > width / 2 ? -202 : 12)))}px">
-        <b class="bright">{price(shown.average)} ISK</b> <span class="dim small">in media</span>
-        <p class="small">da {price(shown.lowest)} a {price(shown.highest)}</p>
-        <p class="small">{int(shown.volume)} pezzi</p>
+        <b class="bright">{price(shown.average)} ISK</b> <span class="dim small">{t.market.chart.average}</span>
+        <p class="small">{t.market.chart.range(price(shown.lowest), price(shown.highest))}</p>
+        <p class="small">{t.market.chart.count(int(shown.volume))}</p>
         <p class="small dim">{long.format(shown.day)}</p>
       </div>
     {/if}
   </div>
   <details>
-    <summary class="dim small">Mostra come tabella</summary>
-    <div class="numbers"><table class="table"><thead><tr><th>Giorno</th><th class="num">Medio</th><th class="num">Minimo</th><th class="num">Massimo</th><th class="num">Pezzi</th></tr></thead><tbody>
+    <summary class="dim small">{t.market.chart.asTable}</summary>
+    <div class="numbers"><table class="table"><thead><tr><th>{t.market.chart.day}</th><th class="num">{t.market.chart.mean}</th><th class="num">{t.market.chart.min}</th><th class="num">{t.market.chart.max}</th><th class="num">{t.market.pieces}</th></tr></thead><tbody>
       {#each days.toReversed() as d (d.day)}<tr><td>{long.format(d.day)}</td><td class="num bright">{price(d.average)}</td><td class="num">{price(d.lowest)}</td><td class="num">{price(d.highest)}</td><td class="num">{int(d.volume)}</td></tr>{/each}
     </tbody></table></div>
   </details>

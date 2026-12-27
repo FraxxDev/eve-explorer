@@ -1,4 +1,5 @@
 /** Confronta dove vendere: guadagno netto, attesa, distanza e rischio del viaggio. */
+import { t } from '../../lib/i18n/index.ts';
 import { averagePrices, ordersFor, priceHistory, stationNames } from '../../lib/api/esi.ts';
 import { pool } from '../../lib/api/http.ts';
 import { HUBS } from '../../lib/config.ts';
@@ -30,6 +31,10 @@ interface Market extends Stop {
 export interface Markets {
   cargo: CargoLine[];
   origin: number;
+  /** Stazioni in lowsec comprese. */
+  lowsec: boolean;
+  /** Quando sono stati letti i prezzi. */
+  at: number;
   list: Market[];
   tree: PathTree;
   /** Vero se contiene lo storico, necessario per stimare gli ordini. */
@@ -68,8 +73,8 @@ const isNpcStation = (id: number) => id >= 60_000_000 && id < 64_000_000;
 
 /** Giorni di attesa scelti con il cursore. */
 export const WAITS = [
-  { days: 0, label: 'niente, vendo subito' }, { days: 1, label: '1 giorno' }, { days: 3, label: '3 giorni' },
-  { days: 7, label: '1 settimana' }, { days: 14, label: '2 settimane' }, { days: 30, label: '1 mese' },
+  { days: 0, label: t.sell.waits.none }, { days: 1, label: t.sell.waits.day }, { days: 3, label: t.sell.waits.threeDays },
+  { days: 7, label: t.sell.waits.week }, { days: 14, label: t.sell.waits.twoWeeks }, { days: 30, label: t.sell.waits.month },
 ];
 export const waitDays = (): number => WAITS[settings.saleWait]?.days ?? 0;
 
@@ -95,6 +100,7 @@ async function safeTree(origin: number): Promise<PathTree> {
 
 export async function loadMarkets(cargo: CargoLine[], origin: number, progress: (done: number, total: number) => void = () => {}): Promise<Markets> {
   const { graph } = game;
+  const lowsec = settings.allowLowsecSale;
   await intel.refresh();
   const tree = await safeTree(origin);
   const withHistory = waitDays() > 0;
@@ -117,7 +123,7 @@ export async function loadMarkets(cargo: CargoLine[], origin: number, progress: 
     withHistory ? loadHistories(hubRegions, main) : new Map<string, DayPrice[]>(),
   ]);
 
-  if (failed === total) throw new Error('CCP non risponde');
+  if (failed === total) throw new Error(t.sell.search.noAnswer);
 
   const describe = (region: number, station: number, system: StarSystem, hubName?: string): Market => {
     const reach = jumpsFrom(system.index);
@@ -133,7 +139,7 @@ export async function loadMarkets(cargo: CargoLine[], origin: number, progress: 
     return market;
   };
 
-  const context: Markets = { cargo, origin, tree, withHistory, failed, list: [] };
+  const context: Markets = { cargo, origin, lowsec, at: Date.now(), tree, withHistory, failed, list: [] };
   const hubs = HUBS.map((h) => describe(h.region, h.station, graph.get(h.system)!, h.name));
   const locals = nearby.flatMap((region) => {
     const stations = localStations(types.flatMap((t) => buy.get(`${region}:${t}`)!));
@@ -182,12 +188,20 @@ function evaluate(context: Markets, stops: Market[], trees: PathTree[], days: nu
   };
 }
 
-/** Ogni mercato da solo e, se conviene, il miglior giro che divide il carico. Dal più consigliato. */
-export function compareSales(context: Markets): Buyer[] {
+export interface Comparison {
+  /** Ogni mercato da solo e, se conviene, il miglior giro che divide il carico. Dal più consigliato. */
+  buyers: Buyer[];
+  /** Vero se in cima c'è un giro che divide il carico. */
+  divided: boolean;
+  /** Il miglior giro diviso, quando non conviene: serve a spiegare perché manca. */
+  rejected?: Buyer;
+}
+
+export function compareSales(context: Markets): Comparison {
   const days = context.withHistory ? waitDays() : 0;
   const byRating = (a: Buyer, b: Buyer) => b.rating - a.rating;
   const singles = context.list.flatMap((m) => evaluate(context, [m], [context.tree], days) ?? []).filter((b) => b.net > 0).sort(byRating);
-  if (settings.saleStops < 2 || singles.length < 2) return singles;
+  if (settings.saleStops < 2 || singles.length < 2) return { buyers: singles, divided: false };
 
   const candidates = singles.slice(0, SPLIT_CANDIDATES).map((b) => context.list.find((m) => m.key === b.key)!);
   const trees = new Map(candidates.map((m) => [m, travelTree(m.system.index)]));
@@ -199,7 +213,8 @@ export function compareSales(context: Markets): Buyer[] {
     // Una tappa in cui non si vende nulla non serve.
     return buyer && stops.every((s) => buyer.lines.some((l) => l.plan.steps.some((step) => step.market === s.key))) ? [buyer] : [];
   }).sort(byRating)[0];
-  return split && split.rating > singles[0].rating ? [split, ...singles] : singles;
+  if (split && split.rating > singles[0].rating) return { buyers: [split, ...singles], divided: true };
+  return { buyers: singles, divided: false, rejected: split };
 }
 
 function nearbyRegions(graph: StarGraph, tree: PathTree): number[] {

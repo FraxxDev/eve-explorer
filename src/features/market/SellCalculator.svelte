@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
@@ -9,6 +10,7 @@
   import { cargo } from '../sell/cargo.svelte.ts';
   import { compareSales, loadMarkets, waitDays, type Markets } from '../sell/find-buyers.ts';
   import SaleOptions from '../sell/SaleOptions.svelte';
+  import SplitNote from '../sell/SplitNote.svelte';
   import { travelTo } from '../sell/travel.ts';
   import { market } from './market.svelte.ts';
 
@@ -22,7 +24,7 @@
   const origin = $derived(game.graph.get(cargo.origin ?? pilot.systemId ?? settings.startSystem));
   const patient = $derived(waitDays() > 0);
   const current = $derived(quantity && markets?.cargo[0].typeId === item && markets.cargo[0].quantity === quantity ? markets : undefined);
-  const buyers = $derived(current ? compareSales(current) : []);
+  const result = $derived(current && compareSales(current));
 
   $effect(() => {
     void [tick, patient, settings.allowLowsecSale];
@@ -40,15 +42,15 @@
 </script>
 
 <section class="panel calculator">
-  <header><h2 class="grow">Quanto ci guadagni <Help about="selling" /></h2><span class="dim small">Netto, tasse già tolte</span></header>
+  <header><h2 class="grow">{t.market.panels.calculator} <Help about="selling" /></h2><span class="dim small">{t.market.calculator.netHint}</span></header>
   <div class="body flush">
   <div class="options">
-    <label class="field"><span>Quanti ne vuoi vendere{quantity ? ` · ${dec(quantity * game.typeVolume(item))} m³` : ''}</span><input class="input" type="number" min="1" step="1" placeholder="Es. 300000" bind:value={market.quantity} /></label>
-    <div class="field"><span>Parti da</span><SystemSearch value={origin} placeholder="Sistema attuale" onpick={(s) => (cargo.origin = s.id)} /></div>
+    <label class="field"><span>{t.market.calculator.quantity}{quantity ? ` · ${dec(quantity * game.typeVolume(item))} m³` : ''}</span><input class="input" type="number" min="1" step="1" placeholder={t.market.calculator.example} bind:value={market.quantity} /></label>
+    <div class="field"><span>{t.market.calculator.from}</span><SystemSearch value={origin} placeholder={t.market.currentSystem} onpick={(s) => (cargo.origin = s.id)} /></div>
     <SaleOptions />
   </div>
-  {#if failure}<p class="note bad">Confronto non riuscito: {failure}</p>
-  {:else if !quantity}<p class="empty">Scrivi quanti pezzi hai: confronto gli hub e i mercati vicini a te.</p>
-  {:else}<BuyerList {buyers} empty={current ? 'Nessuno lo compra a un prezzo onesto. Prova ad aumentare l\'attesa.' : 'Confronto i mercati…'} ontravel={(b) => travelTo(b, origin!.index)} />{/if}
+  {#if failure}<p class="note bad">{t.market.calculator.failed(failure)}</p>
+  {:else if !quantity}<p class="empty">{t.market.calculator.askQuantity}</p>
+  {:else}{#if result}<SplitNote {result} />{/if}<BuyerList buyers={result?.buyers ?? []} empty={current ? t.market.calculator.noBuyers : t.market.calculator.comparing} ontravel={(b) => travelTo(b, origin!.index)} />{/if}
   </div>
 </section>

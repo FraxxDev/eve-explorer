@@ -1,6 +1,7 @@
 /** Grafo dei sistemi: ricerca per nome e percorsi minimi pesati. */
 import { NEVER_VISIT, THERA } from '../config.ts';
 import type { MapData } from '../data/types.ts';
+import { t } from '../i18n/index.ts';
 
 export type Band = 'high' | 'low' | 'null';
 
@@ -71,7 +72,7 @@ export class StarGraph {
     // Thera non ha gate: esiste solo come nodo per le scorciatoie wormhole.
     this.systems.push({
       index: this.systems.length, id: THERA, name: 'Thera', security: -0.99, band: 'null', x: 330, y: 20,
-      region: 'Spazio wormhole', regionId: 11000031, pirate: '', constellation: 'Thera', stations: 4,
+      region: t.domain.wormholeSpace, regionId: 11000031, pirate: '', constellation: 'Thera', stations: 4,
     });
     this.neighbours = this.systems.map(() => []);
     for (const [a, b] of map.gates) {

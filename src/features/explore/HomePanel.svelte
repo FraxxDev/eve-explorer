@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
@@ -20,13 +21,13 @@
 </script>
 
 <section class="panel home">
-  <header><h2>Ritorno a casa <Help about="home" /></h2></header>
+  <header><h2>{t.explore.home.title} <Help about="home" /></h2></header>
   <div class="body stack">
     <div class="row">
-      <SystemSearch value={home} placeholder="Sistema di casa" onpick={(s) => (settings.homeSystem = s.id)} />
-      <button class="btn" onclick={goHome} disabled={from === undefined || route.planning}><Icon name="flag" />{from === undefined ? 'Scegli dove sei' : `Da ${game.graph.systems[from].name}`}</button>
+      <SystemSearch value={home} placeholder={t.explore.home.homeSystem} onpick={(s) => (settings.homeSystem = s.id)} />
+      <button class="btn" onclick={goHome} disabled={from === undefined || route.planning}><Icon name="flag" />{from === undefined ? t.explore.home.chooseWhere : t.explore.home.from(game.graph.systems[from].name)}</button>
     </div>
-    {#if pilot.session}<label class="switch"><input type="checkbox" bind:checked={settings.autoHome} /> Tienilo pronto da dove sono</label>
-    {:else}<p class="dim small">Senza <a href="#/profile">login</a> scegli sulla mappa il sistema in cui sei.</p>{/if}
+    {#if pilot.session}<label class="switch"><input type="checkbox" bind:checked={settings.autoHome} /> {t.explore.home.keepReady}</label>
+    {:else}<p class="dim small">{t.explore.home.withoutBefore} <a href="#/profile">{t.explore.home.login}</a> {t.explore.home.withoutAfter}</p>{/if}
   </div>
 </section>

@@ -22,6 +22,7 @@
   import { MediaQuery, SvelteMap } from 'svelte/reactivity';
   import { contain, float, insert, moveDivider, reconcile, resetDivider, resizeFloat, sameSlot, slotNear, snapMove, solve, take, type Divider, type DockColumn, type DockLayout, type DockView, type Edge, type Rect, type Slot } from '../domain/dock.ts';
   import { docks } from '../state/docks.svelte.ts';
+  import { t } from '../i18n/index.ts';
   import { notify } from '../state/notices.svelte.ts';
   import { settings } from '../state/settings.svelte.ts';
   import Icon from './Icon.svelte';
@@ -81,7 +82,7 @@
     const hiding = !layout.hidden.includes(id);
     const hidden = hiding ? [...layout.hidden, id] : layout.hidden.filter((h) => h !== id);
     commit({ ...layout, hidden });
-    if (hiding && hidden.length === 1) notify('Scheda nascosta. Per farla tornare: "Schede", nella barra in alto');
+    if (hiding && hidden.length === 1) notify(t.ui.panelHidden);
   }
 
   function reset() {
@@ -210,7 +211,7 @@
     {#each shown as panel (panel.id)}
       <div class={['dock-panel', { floating: isFloating(panel.id), held: drag?.id === panel.id }]} data-panel={panel.id} style={styleOf(panel)} {@attach measured(panel)}>
         {@render panel.view()}
-        {#if !panel.own}<button class="dock-hide" title="Nascondi la scheda" aria-label="Nascondi {panel.title}" onclick={() => toggle(panel.id)}><Icon name="minus" size={14} /></button>{/if}
+        {#if !panel.own}<button class="dock-hide" title={t.ui.hidePanel} aria-label={t.ui.hidePanelNamed(panel.title)} onclick={() => toggle(panel.id)}><Icon name="minus" size={14} /></button>{/if}
         {#if wide.current && panel.id in base.floats}{#each EDGES as edge (edge)}<i class="edge {edge}" onpointerdown={(e) => stretch(e, panel.id, edge)}></i>{/each}{/if}
       </div>
     {/each}
@@ -218,7 +219,7 @@
       {#each solved.dividers as d (`${d.column}/${d.before}/${d.after}`)}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
         <div class={['divider', { upright: d.column === undefined }]} style={box(d.rect)} role="separator" tabindex="0" aria-orientation={d.column === undefined ? 'vertical' : 'horizontal'}
-          aria-label="Bordo tra le schede" aria-valuenow={Math.round(d.sizes[0])} title="Trascina per cambiare misura, doppio clic per quella automatica"
+          aria-label={t.ui.divider} aria-valuenow={Math.round(d.sizes[0])} title={t.ui.dividerHint}
           onpointerdown={(e) => pull(e, d)} ondblclick={() => commit(resetDivider(layout, d, columns))} onkeydown={(e) => nudge(e, d)}></div>
       {/each}
     {/if}

@@ -1,22 +1,26 @@
 # EVE Explorer: guida alle modifiche
 
-TypeScript + Svelte 5 (runes) + Vite. App statica, nessun server proprio. Testi dell'interfaccia in italiano.
+TypeScript + Svelte 5 (runes) + Vite. App statica, nessun server proprio. Testi dell'interfaccia in italiano e inglese.
 Leggi solo i file della riga che ti serve.
 
 | Per cambiare | Apri |
 | --- | --- |
+| Testi dell'interfaccia (ogni voce in entrambe le lingue) | `src/lib/i18n/it/<sezione>.ts` e `en/<sezione>.ts` |
+| Scelta della lingua, lingua nuova | `src/lib/i18n/index.ts`, `src/main.ts` |
 | Colori, spazi, font | `src/styles/tokens.css` |
 | Pulsanti, campi, liste, pannelli | `src/styles/controls.css`, `panels.css` |
 | Barra laterale, barra in alto | `src/app/` |
 | Benvenuto all'apertura | `src/app/Welcome.svelte` |
+| Novità dopo un aggiornamento: testi / scheda | `src/app/news.ts` / `NewsCard.svelte` |
 | Aspetto di una sezione | `src/features/<sezione>/<sezione>.css` |
 | Mappa: stelle / rotta ed etichette / zoom | `src/features/explore/map-stars.ts` / `map-overlay.ts` / `map-camera.ts` |
 | Legenda della mappa (se cambi un simbolo o un colore, aggiornala) | `src/features/explore/MapLegend.svelte`, `SCALES` in `view.svelte.ts` |
-| Testi dei "?" (voce nuova o ambigua: aggiungi qui e metti `<Help about="…" />`) | `src/lib/ui/help-texts.ts` |
+| Testi dei "?" (voce nuova o ambigua: aggiungi qui e metti `<Help about="…" />`) | `src/lib/i18n/it/help.ts` e `en/help.ts` |
 | Mappa interna del sistema | `src/features/explore/SystemMap.svelte`, `src/lib/domain/orbit.ts`, dati da `scripts/build-interiors.ts` |
-| Guida al nullsec (testi e fonti / disegni) | `src/features/guide/nullsec.ts` / `Drawing.svelte` |
+| Guida al nullsec (testi / struttura e fonti / disegni) | `src/lib/i18n/it/guide.ts` e `en/guide.ts` / `src/features/guide/nullsec.ts` / `Drawing.svelte` |
 | Controllo dei gate in nullsec | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` |
-| Invio dei waypoint al gioco | `src/lib/state/courier.svelte.ts`, `firstLeg` in `src/lib/domain/homing.ts` |
+| Invio al gioco: waypoint, tratti da autopilota / deviazioni scelte dal gioco | `src/lib/state/courier.svelte.ts`, `nextLeg` in `src/lib/domain/homing.ts` / `detour` in `src/lib/state/route.svelte.ts` |
+| Sistemi già visitati, esclusi dai giri | `src/lib/domain/visits.ts`, `src/lib/state/visits.ts` |
 | Schede: posizioni, slot, misure / disegno e trascinamento / menu | `src/lib/domain/dock.ts` / `src/lib/ui/Dock.svelte` / `src/app/PanelMenu.svelte` |
 | Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza (pirati NPC: elenco in `config.ts`) | `src/lib/domain/risk.ts` |
@@ -26,7 +30,7 @@ Leggi solo i file della riga che ti serve.
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |
 | Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
 | Elenco incollato in Vendi: lettura / cosa resta fuori | `parseCargo` in `src/lib/domain/market.ts` / `src/features/sell/LeftOut.svelte` |
-| Dove e come vendere (Vendi e calcolatore del Mercato) | `src/features/sell/find-buyers.ts`, `src/lib/domain/selling.ts`, `market.ts`; cursori in `SaleOptions.svelte` |
+| Dove e come vendere (Vendi e calcolatore del Mercato) | `src/features/sell/find-buyers.ts`, `src/lib/domain/selling.ts`, `market.ts`; cursori in `SaleOptions.svelte`; ultimo confronto in `sale.svelte.ts`, avviso se è vecchio in `StaleNote.svelte` |
 | Mercato: disposizione / dati / hub / grafico / osservati | `src/features/market/MarketPage.svelte` / `market.svelte.ts`, `item.svelte.ts` / `HubPrices.svelte` / `PriceChart.svelte` / `WatchList.svelte` |
 | Catalogo del Mercato: elenco / filtri / albero | `src/features/market/Catalogue.svelte` / `filters.svelte.ts` / `src/lib/domain/catalogue.ts` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
@@ -39,12 +43,14 @@ Leggi solo i file della riga che ti serve.
 ## Regole
 - `lib/domain` è logica pura, senza rete né Svelte: ogni modifica ha un test in `tests/`.
 - Le chiamate di rete stanno solo in `lib/api`, `lib/auth`, `lib/data`. Un nuovo dominio va aggiunto anche a `POLICY` in `vite.config.ts`.
+- Nessun testo visibile scritto nei componenti o nella logica: si usa `t.<sezione>.<voce>`, con italiano e inglese insieme. Frasi con numeri o plurali sono funzioni. Un test cerca l'italiano rimasto fuori da `src/lib/i18n`.
 - Un file CSS per sezione, dentro `@layer features`; valori ripetuti solo in `tokens.css`.
 - Ogni pagina con schede usa `<Dock>`: una scheda nuova è uno snippet, una voce in `panels` e un posto in `columns`.
 - Nuova sezione: cartella in `features/`, voce in `router.svelte.ts`, `Neocom.svelte`, `App.svelte`.
 - I dati dell'utente stanno solo in IndexedDB (`lib/db.ts`), mai nei file del progetto.
-- Rispetta i limiti: zKillboard cache di 1 ora, R2Z2 almeno 6 s dopo un 404 (i 404 in console sono normali).
+- Rispetta i limiti: zKillboard cache di 1 ora, R2Z2 almeno 6 s dopo un 404 (i 404 in console sono normali). `sequence.json` si chiede solo senza una posizione salvata, o zKillboard blocca l'indirizzo: regole in `src/lib/domain/live-feed.ts`.
 - `public/data` è generato: non modificarlo a mano.
 - Python passa sempre da uv (`pyproject.toml`, `uv.lock`, `.venv`). Le dipendenze di `update.py` stanno anche nella sua intestazione, usata alla prima installazione: un test controlla che coincidano.
 - `avvia.bat` e `avvia.sh` non si aggiornano da soli sui PC degli utenti: tienili minimi, la logica va in `update.py`. `avvia.bat` solo ASCII.
+- Ogni pubblicazione che cambia qualcosa per gli utenti aggiunge una voce, nelle due lingue, in cima a `src/app/news.ts` (`id` più alto): senza, la scheda delle novità non si apre.
 - Prima di chiudere: `npm run bundle` e `uv run python -m unittest discover tests`. Un push su `main` arriva agli utenti se le prove su GitHub passano.

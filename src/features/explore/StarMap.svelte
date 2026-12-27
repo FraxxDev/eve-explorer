@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import { onMount, untrack } from 'svelte';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
@@ -9,6 +10,7 @@
   import { MapRenderer } from './map-renderer.ts';
   import { dotOf, view } from './view.svelte.ts';
 
+  const JUST_NOW = 15 * 60_000;
   const { inset }: { inset: { left: number; right: number } } = $props();
 
   const { graph } = game;
@@ -33,7 +35,8 @@
     renderer = map;
     const unsubscribe = intel.onKill((kill) => {
       const system = graph.get(kill.systemId);
-      if (system) map.pulse(system.index);
+      // Dopo una pausa la diretta recupera anche kill di molti minuti prima.
+      if (system && Date.now() - kill.time < JUST_NOW) map.pulse(system.index);
     });
     return () => {
       unsubscribe();
@@ -133,7 +136,7 @@
 <div class="map" bind:this={host}>
   <canvas bind:this={glCanvas}></canvas>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <canvas class={{ pointing: hovered !== undefined }} bind:this={overlay} tabindex="0" aria-label="Mappa stellare. Frecce per spostarti, più e meno per lo zoom."
+  <canvas class={{ pointing: hovered !== undefined }} bind:this={overlay} tabindex="0" aria-label={t.explore.map.aria}
     onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onpointerleave={() => (hovered = undefined)} onwheel={wheel} onkeydown={key}></canvas>
   {#if hovered !== undefined}<MapTooltip system={graph.systems[hovered]} x={pointer.x} y={pointer.y} />{/if}
 </div>

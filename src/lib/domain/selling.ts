@@ -124,3 +124,19 @@ export function groupsOf<T>(items: T[], max: number): T[][] {
 /** Tutti gli ordini in cui si possono visitare pochi posti. */
 export const orderings = <T>(items: T[]): T[][] =>
   items.length < 2 ? [items] : items.flatMap((item, i) => orderings(items.filter((_, j) => j !== i)).map((rest) => [item, ...rest]));
+
+/** Ciò da cui dipende un confronto tra mercati. */
+export interface SaleQuery {
+  cargo: { typeId: number; quantity: number }[];
+  origin: number;
+  lowsec: boolean;
+}
+
+export type SaleChange = 'cargo' | 'origin' | 'lowsec';
+
+/** Cosa è cambiato da quando il confronto è stato fatto. L'ordine degli oggetti non conta. */
+export function changesSince(done: SaleQuery, now: SaleQuery): SaleChange[] {
+  const before = new Map(done.cargo.map((c) => [c.typeId, c.quantity]));
+  const sameCargo = before.size === now.cargo.length && now.cargo.every((c) => before.get(c.typeId) === c.quantity);
+  return [...(sameCargo ? [] : ['cargo' as const]), ...(done.origin === now.origin ? [] : ['origin' as const]), ...(done.lowsec === now.lowsec ? [] : ['lowsec' as const])];
+}

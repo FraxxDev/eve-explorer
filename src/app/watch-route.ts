@@ -1,4 +1,5 @@
 /** Avvisa quando qualcuno muore lungo il tratto di rotta ancora da percorrere, e ricontrolla il ritorno. */
+import { t } from '../lib/i18n/index.ts';
 import { game } from '../lib/state/game.svelte.ts';
 import { intel } from '../lib/state/intel.svelte.ts';
 import { notify } from '../lib/state/notices.svelte.ts';
@@ -12,8 +13,8 @@ export function watchRoute(): () => void {
     if (!system || Date.now() - kill.time > FRESH) return;
     const distance = route.remaining.indexOf(system.index);
     if (distance < 0) return;
-    const where = distance === 0 ? 'nel tuo sistema' : `a ${distance} salti da te`;
-    notify(`${game.typeName(kill.victimShip)} distrutta in ${system.name}, ${where}`, 'bad');
+    const where = distance === 0 ? t.route.inYourSystem : t.route.jumpsAway(distance);
+    notify(t.route.destroyed(game.typeName(kill.victimShip), system.name, where), 'bad');
     route.review();
   });
 }

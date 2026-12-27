@@ -1,4 +1,5 @@
 /** Livello WebGL della mappa: stelle e gate. */
+import { t } from '../../lib/i18n/index.ts';
 import type { StarGraph } from '../../lib/domain/graph.ts';
 import type { Dot } from './view.svelte.ts';
 
@@ -56,7 +57,7 @@ export class StarLayer {
 
   constructor(canvas: HTMLCanvasElement, graph: StarGraph) {
     const gl = canvas.getContext('webgl2', { antialias: true, premultipliedAlpha: true });
-    if (!gl) throw new Error('WebGL non disponibile');
+    if (!gl) throw new Error(t.explore.map.noWebgl);
     this.canvas = canvas;
     this.gl = gl;
     this.gateCount = graph.gates.length;
@@ -71,7 +72,7 @@ export class StarLayer {
       }
       ['position', 'color', 'size'].forEach((name, i) => gl.bindAttribLocation(program, i, name));
       gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'Errore WebGL');
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? t.explore.map.webglError);
       return program;
     };
     this.programs = { points: compile(POINT_FRAGMENT), lines: compile(LINE_FRAGMENT) };

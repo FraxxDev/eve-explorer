@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { placeName } from '../../lib/state/places.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
@@ -14,5 +15,5 @@
   <div class="row"><Sec value={system.security} /><strong class="grow">{system.name}</strong><Score score={risk.score} /></div>
   {#if placeName(system)}<p class="place">★ {placeName(system)}</p>{/if}
   <p class="dim">{system.region}{system.pirate ? ` · ${system.pirate}` : ''}</p>
-  <p>{activity.jumps} salti · {activity.shipKills} navi perse <span class="dim">nell'ultima ora</span></p>
+  <p>{t.explore.tooltip.jumps(activity.jumps)} · {t.explore.tooltip.shipsLost(activity.shipKills)} <span class="dim">{t.explore.tooltip.lastHour}</span></p>
 </div>

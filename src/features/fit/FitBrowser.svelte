@@ -6,9 +6,10 @@
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
   import { editor } from './editor.svelte.ts';
   import PresetList from './PresetList.svelte';
+  import { t } from '../../lib/i18n/index.ts';
 
-  const TABS = { presets: 'Preset', hulls: 'Navi', modules: 'Moduli' } as const;
-  const KINDS: Record<SlotKind, string> = { high: 'Alti', medium: 'Medi', low: 'Bassi', rig: 'Rig' };
+  const TABS = t.fit.browser.tabs;
+  const KINDS: Record<SlotKind, string> = t.fit.browser.kinds;
   const LIMIT = 120;
   /** Le skill al massimo aumentano CPU e power grid del 25%. */
   const SKILL_BONUS = 1.25;
@@ -50,33 +51,33 @@
     <PresetList />
   {:else}
     <div class="filters">
-      <input class="input" type="search" placeholder={tab === 'hulls' ? 'Cerca una nave' : 'Cerca un modulo'} aria-label="Cerca" bind:value={text} />
+      <input class="input" type="search" placeholder={tab === 'hulls' ? t.fit.browser.searchHull : t.fit.browser.searchModule} aria-label={t.fit.browser.search} bind:value={text} />
       {#if tab === 'modules'}
         <div class="row">
           {#each Object.entries(KINDS) as [key, label] (key)}<button class={['btn grow', { on: kind === key }]} onclick={() => { kind = key as SlotKind; editor.slot = undefined; }}>{label}</button>{/each}
         </div>
-        <label class="switch"><input type="checkbox" bind:checked={basicOnly} /> Solo Tech I (economici)</label>
-        <label class="switch"><input type="checkbox" bind:checked={usableOnly} /> Solo adatti a questa nave</label>
+        <label class="switch"><input type="checkbox" bind:checked={basicOnly} /> {t.fit.browser.basicOnly}</label>
+        <label class="switch"><input type="checkbox" bind:checked={usableOnly} /> {t.fit.browser.usableOnly}</label>
       {/if}
     </div>
     <div class="body flush list">
       {#if tab === 'hulls'}
         {#if !query}
-          <h3>Consigliate per esplorare <Help about="slots" /></h3>
+          <h3>{t.fit.browser.recommended} <Help about="slots" /></h3>
           {#each EXPLORER_HULLS as id (id)}{@render hull(id)}{/each}
-          <h3>Corvette, quasi gratis</h3>
+          <h3>{t.fit.browser.corvettes}</h3>
           {#each CORVETTE_HULLS as id (id)}{@render hull(id)}{/each}
-          <h3>Tutte le navi</h3>
+          <h3>{t.fit.browser.allShips}</h3>
         {/if}
-        {#each hulls.slice(0, LIMIT) as h (h.id)}{@render hull(h.id)}{:else}<p class="empty">Nessuna nave trovata</p>{/each}
-        {#if hulls.length > LIMIT}<p class="empty">Altre {hulls.length - LIMIT}: usa la ricerca</p>{/if}
+        {#each hulls.slice(0, LIMIT) as h (h.id)}{@render hull(h.id)}{:else}<p class="empty">{t.fit.browser.noShip}</p>{/each}
+        {#if hulls.length > LIMIT}<p class="empty">{t.fit.browser.moreShips(hulls.length - LIMIT)}</p>{/if}
       {:else}
         {#each modules.slice(0, LIMIT) as m (m.id)}
           <button class="item" draggable="true" ondragstart={drag('module', m.id)} onclick={() => pick(m.id)} title="{m.group} · CPU {m.cpu} · PG {m.power}">
             <TypeIcon id={m.id} name={m.name} size={28} /><span class="grow">{m.name}<br /><span class="dim small">{m.group}</span></span>
           </button>
-        {:else}<p class="empty">Nessun modulo trovato</p>{/each}
-        {#if modules.length > LIMIT}<p class="empty">Altri {modules.length - LIMIT}: usa la ricerca</p>{/if}
+        {:else}<p class="empty">{t.fit.browser.noModule}</p>{/each}
+        {#if modules.length > LIMIT}<p class="empty">{t.fit.browser.moreModules(modules.length - LIMIT)}</p>{/if}
       {/if}
     </div>
   {/if}
@@ -87,7 +88,7 @@
   {#if h}
     <button class={['item', { on: editor.hull.id === id }]} draggable="true" ondragstart={drag('hull', id)} onclick={() => editor.newFit(id)}>
       <TypeIcon {id} name={h.name} size={32} /><span class="grow">{h.name}<br /><span class="dim small">{h.group}</span></span>
-      <span class="dim small" title="Slot alti, medi, bassi e rig">{h.slots.high}·{h.slots.medium}·{h.slots.low}·{h.slots.rig}</span>
+      <span class="dim small" title={t.fit.browser.slotCounts}>{h.slots.high}·{h.slots.medium}·{h.slots.low}·{h.slots.rig}</span>
     </button>
   {/if}
 {/snippet}

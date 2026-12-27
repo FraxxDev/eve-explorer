@@ -8,6 +8,7 @@ import { cheapest } from '../../lib/fitting/pricing.ts';
 import { game } from '../../lib/state/game.svelte.ts';
 import { notify } from '../../lib/state/notices.svelte.ts';
 import { settings } from '../../lib/state/settings.svelte.ts';
+import { t } from '../../lib/i18n/index.ts';
 
 export interface Preset {
   id: string;
@@ -54,11 +55,11 @@ class Editor {
   newFit(hullId: number): void {
     const hull = game.hulls.get(hullId);
     if (!hull) return;
-    this.replace(RECOMMENDED.has(hullId) ? defaultFit(hull, game.typeId, this.mwd) : { name: `${hull.name} nuovo`, ship: { type_id: hullId }, items: [] });
+    this.replace(RECOMMENDED.has(hullId) ? defaultFit(hull, game.typeId, this.mwd) : { name: t.fit.newName(hull.name), ship: { type_id: hullId }, items: [] });
   }
 
   replace(fit: Fit): void {
-    if (!game.hulls.has(fit.ship.type_id)) return notify('Nave non supportata', 'warn');
+    if (!game.hulls.has(fit.ship.type_id)) return notify(t.fit.unsupportedShip, 'warn');
     this.fit = fit;
     this.presetId = '';
     this.slot = undefined;
@@ -74,9 +75,9 @@ class Editor {
     const module = game.modules.get(typeId);
     if (!module) return;
     const kind = module.slot;
-    if (target && target.kind !== kind) return notify('Questo modulo va in un altro tipo di slot', 'warn');
+    if (target && target.kind !== kind) return notify(t.fit.wrongSlot, 'warn');
     const index = target?.index ?? this.firstFree(kind);
-    if (index === undefined) return notify('Nessuno slot libero di questo tipo', 'warn');
+    if (index === undefined) return notify(t.fit.noFreeSlot, 'warn');
     const passive = kind === 'low' || kind === 'rig';
     this.change([...this.without({ kind, index }), { type_id: typeId, slot: { type: kind, index }, state: passive ? 'online' : 'active' }]);
     this.slot = { kind, index };
@@ -124,11 +125,11 @@ class Editor {
 
   async save(asNew = false): Promise<void> {
     const id = asNew || !this.presetId ? crypto.randomUUID() : this.presetId;
-    if (asNew && this.presetId) this.fit = { ...this.fit, name: `${this.fit.name} copia` };
+    if (asNew && this.presetId) this.fit = { ...this.fit, name: t.fit.copyName(this.fit.name!) };
     await this.store({ id, fit: this.fit, updated: Date.now() });
     this.presetId = id;
     this.dirty = false;
-    notify(`Preset "${this.fit.name}" salvato`, 'good');
+    notify(t.fit.presetSaved(this.fit.name!), 'good');
   }
 
   /** Copia un fit salvato nel gioco, aggiornando quello già importato. */

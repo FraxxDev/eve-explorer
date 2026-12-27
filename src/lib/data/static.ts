@@ -3,10 +3,11 @@ import { SDE_BASE } from '../config.ts';
 import { db } from '../db.ts';
 import type { UpdateMessage } from './update.worker.ts';
 import type { GameData } from './types.ts';
+import { language, t } from '../i18n/index.ts';
 
 const bundled = async (file: string) => {
   const response = await fetch(`./data/${file}`);
-  if (!response.ok) throw new Error(`Manca il file dati ${file}`);
+  if (!response.ok) throw new Error(t.data.missingFile(file));
   return response;
 };
 
@@ -40,7 +41,7 @@ export async function latestBuild(): Promise<LatestBuild> {
 export function downloadUpdate(build: number, onProgress: (percent: number) => void): Promise<void> {
   const worker = new Worker(new URL('./update.worker.ts', import.meta.url), { type: 'module' });
   return new Promise<void>((resolve, reject) => {
-    worker.onerror = (e) => reject(new Error(e.message || 'Aggiornamento interrotto'));
+    worker.onerror = (e) => reject(new Error(e.message || t.data.updateStopped));
     worker.onmessage = async ({ data: message }: MessageEvent<UpdateMessage>) => {
       if (message.type === 'progress') return onProgress(message.percent);
       if (message.type === 'error') return reject(new Error(message.message));
@@ -49,6 +50,6 @@ export function downloadUpdate(build: number, onProgress: (percent: number) => v
       await db.set('gamedata', 'data', message.data);
       resolve();
     };
-    worker.postMessage({ build });
+    worker.postMessage({ build, language });
   }).finally(() => worker.terminate());
 }

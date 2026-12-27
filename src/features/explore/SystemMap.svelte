@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.ts';
+  import Rich from '../../lib/ui/Rich.svelte';
   import { stationNames } from '../../lib/api/esi.ts';
   import { loadInteriors, type Interior } from '../../lib/data/interiors.ts';
   import { arrange, distanceAu, DSCAN_AU, findLookout, type Spot } from '../../lib/domain/orbit.ts';
@@ -18,8 +20,8 @@
   const { system }: { system: StarSystem } = $props();
 
   const PLANETS: Record<number, [name: string, color: string]> = {
-    11: ['temperato', '#6fae7a'], 12: ['di ghiaccio', '#b9d6e8'], 13: ['gassoso', '#d0a878'], 2014: ['oceanico', '#4f8fd0'],
-    2015: ['di lava', '#d8613c'], 2016: ['arido', '#a08f78'], 2017: ['tempestoso', '#8f8fc0'], 2063: ['di plasma', '#c77be0'],
+    11: [t.explore.interior.planetKinds.temperate, '#6fae7a'], 12: [t.explore.interior.planetKinds.ice, '#b9d6e8'], 13: [t.explore.interior.planetKinds.gas, '#d0a878'], 2014: [t.explore.interior.planetKinds.oceanic, '#4f8fd0'],
+    2015: [t.explore.interior.planetKinds.lava, '#d8613c'], 2016: [t.explore.interior.planetKinds.barren, '#a08f78'], 2017: [t.explore.interior.planetKinds.storm, '#8f8fc0'], 2063: [t.explore.interior.planetKinds.plasma, '#c77be0'],
   };
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
   const GAP = 24;
@@ -84,8 +86,8 @@
         const to = game.graph.get(target);
         return to ? [{ key: `g${id}`, kind: 'gate', name: to.name, spot, to, color: securityColor(to.security), kills: at(id), pirates: pirates.filter((k) => k.locationId === id).length, role: to.index === leavesTo ? 'out' : to.index === arrivesFrom ? 'in' : undefined }] : [];
       }),
-      ...data.stations.map(([id, planet, ...spot]): Body => ({ key: `s${id}`, kind: 'station', name: names[id]?.replace(`${system.name} `, '') ?? `Stazione vicino al pianeta ${ROMAN[planet] ?? planet}`, spot, color: 'var(--text)', kills: at(id) })),
-      ...data.planets.map(([index, type, ...spot]): Body => ({ key: `p${index}`, kind: 'planet', name: `Pianeta ${ROMAN[index] ?? index}, ${PLANETS[type]?.[0] ?? 'devastato'}`, spot, color: PLANETS[type]?.[1] ?? '#777', kills: [] })),
+      ...data.stations.map(([id, planet, ...spot]): Body => ({ key: `s${id}`, kind: 'station', name: names[id]?.replace(`${system.name} `, '') ?? t.explore.interior.station(ROMAN[planet] ?? planet), spot, color: 'var(--text)', kills: at(id) })),
+      ...data.planets.map(([index, type, ...spot]): Body => ({ key: `p${index}`, kind: 'planet', name: t.explore.interior.planet(ROMAN[index] ?? index, PLANETS[type]?.[0] ?? t.explore.interior.planetKinds.shattered), spot, color: PLANETS[type]?.[1] ?? '#777', kills: [] })),
     ];
   });
 
@@ -118,7 +120,7 @@
   const away = (b: Body) => (reference ? distanceAu(reference.spot, b.spot) : 0);
   const rows = $derived(bodies.filter((b) => b.kind !== 'planet').sort((a, b) => Number(a.kind === 'station') - Number(b.kind === 'station') || away(a) - away(b)));
   const seen = $derived((void intel.version, intel.hasRegion(system.regionId)));
-  const describe = (b: Body) => `${b.kind === 'gate' ? 'Gate per ' : ''}${b.name}, ${dec(away(b))} AU`;
+  const describe = (b: Body) => `${b.kind === 'gate' ? t.explore.interior.gatePrefix : ''}${b.name}, ${dec(away(b))} AU`;
 </script>
 
 {#snippet glyph(b: Body)}
@@ -127,19 +129,19 @@
   {:else}<circle r="5" fill={b.color} />{/if}
 {/snippet}
 
-<section class="panel interior" aria-label="Interno di {system.name}">
+<section class="panel interior" aria-label={t.explore.interior.aria(system.name)}>
   <header>
     <Sec value={system.security} />
-    <h2 class="grow">{system.name} <span class="dim">dall'interno</span> <Help about="interior" /></h2>
-    <button class="btn icon quiet" title="Chiudi" aria-label="Chiudi la mappa interna" onclick={() => (view.inside = undefined)}><Icon name="close" size={16} /></button>
+    <h2 class="grow">{system.name} <span class="dim">{t.explore.interior.fromInside}</span> <Help about="interior" /></h2>
+    <button class="btn icon quiet" title={t.explore.close} aria-label={t.explore.interior.closeAria} onclick={() => (view.inside = undefined)}><Icon name="close" size={16} /></button>
   </header>
   <div class="body">
     {#if failure}<p class="note bad">{failure}</p>
-    {:else if !interior}<p class="empty">Carico…</p>
-    {:else if !bodies.length}<p class="empty">CCP non pubblica l'interno di questo sistema.</p>
+    {:else if !interior}<p class="empty">{t.explore.interior.loading}</p>
+    {:else if !bodies.length}<p class="empty">{t.explore.interior.unpublished}</p>
     {:else}
       <div class="orbits" bind:clientWidth={width}>
-        <svg width={size} height={size} role="group" aria-label="Stella, pianeti, gate e stazioni">
+        <svg width={size} height={size} role="group" aria-label={t.explore.interior.drawing}>
           {#each marks.filter((m) => m.body.kind === 'planet') as m (m.body.key)}<circle class="orbit" cx={size / 2} cy={size / 2} r={Math.hypot(m.x - size / 2, m.y - size / 2)} />{/each}
           {#if way.length > 1}<polyline class="way" points={way.map((m) => `${m.x},${m.y}`).join(' ')} />{/if}
           <circle class="star" cx={size / 2} cy={size / 2} r="8" />
@@ -160,19 +162,19 @@
       </div>
       <div class="places">
         <BubbleCheck {system} from={entry?.to} to={exit?.to} {distance} {lookout} />
-        {#if reference}<p class="dim small">Distanze da: <b class="bright">{reference.kind === 'gate' ? `gate per ${reference.name}` : reference.name}</b>. Clicca un altro punto per cambiare.</p>{/if}
+        {#if reference}<p class="dim small"><Rich text={t.explore.interior.distancesFrom(reference.kind === 'gate' ? t.explore.interior.gate(reference.name) : reference.name)} /></p>{/if}
         <div class="list">
           {#each rows as b (b.key)}
             <button class={['item', { on: b === reference }]} onclick={() => (chosen = b.key)}>
               <svg viewBox="-9 -9 18 18" width="16" height="16" aria-hidden="true">{@render glyph(b)}</svg>
               <span class="grow">{b.name}
-                {#if b.role}<span class="tag route-tag">{b.role === 'out' ? 'prossimo salto' : 'arrivi da qui'}</span>{/if}
-                {#if b.kills.length}<br /><span class="small bad">{b.kills.length} kill in 24 h, l'ultima {ago(b.kills[0])}</span>{/if}{#if b.pirates}<br /><span class="small dim">Pirati NPC: {b.pirates} {b.pirates === 1 ? 'perdita' : 'perdite'} da poco</span>{/if}</span>
+                {#if b.role}<span class="tag route-tag">{b.role === 'out' ? t.explore.interior.nextJump : t.explore.interior.arriveHere}</span>{/if}
+                {#if b.kills.length}<br /><span class="small bad">{t.explore.interior.kills(b.kills.length, ago(b.kills[0]))}</span>{/if}{#if b.pirates}<br /><span class="small dim">{t.explore.interior.pirates(b.pirates)}</span>{/if}</span>
               <span class={['num small', away(b) <= DSCAN_AU ? 'bright' : 'dim']}>{b === reference ? '' : `${dec(away(b))} AU`}</span>
             </button>
           {/each}
         </div>
-        {#if !seen && system.regionId < 11_000_000}<p class="dim small">Kill delle 24 ore in arrivo da zKillboard…</p>{/if}
+        {#if !seen && system.regionId < 11_000_000}<p class="dim small">{t.explore.interior.waitingKills}</p>{/if}
       </div>
     {/if}
   </div>

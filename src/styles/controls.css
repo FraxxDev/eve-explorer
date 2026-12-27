@@ -50,7 +50,7 @@ input[type='range']:disabled { opacity: 0.45; cursor: default; }
 .tag.warn { color: var(--warn); border-color: currentColor; }
 .tag.bad { color: var(--bad); border-color: currentColor; }
 
-/* "?" con spiegazione: testi in lib/ui/help-texts.ts. */
+/* "?" con spiegazione: testi in lib/i18n/it/help.ts. */
 .help {
   position: relative; display: inline-grid; place-items: center; flex: none; width: 15px; height: 15px; padding: 0; margin-left: 2px; vertical-align: 1px;
   font-size: 10px; font-weight: 600; line-height: 1; color: var(--text-dim);

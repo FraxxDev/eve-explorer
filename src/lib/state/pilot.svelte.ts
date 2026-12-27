@@ -7,6 +7,7 @@ import { db } from '../db.ts';
 import { game } from './game.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
 import { settings, type SkillMode } from './settings.svelte.ts';
+import { t } from '../i18n/index.ts';
 
 const LOCATION_EVERY = 10_000;
 const DETAILS_EVERY = 5 * 60_000;
@@ -36,10 +37,10 @@ class Pilot {
       if (fresh) {
         await db.set('session', 'main', fresh);
         settings.skillMode = 'pilot';
-        notify(`Personaggio collegato: ${fresh.name}`, 'good');
+        notify(t.profile.pilot.connected(fresh.name), 'good');
       }
     } catch (error) {
-      notifyError(error, 'Login');
+      notifyError(error, t.profile.login.label);
     }
     this.session = await db.get<Session>('session', 'main');
     if (this.session) this.poll();
@@ -55,7 +56,7 @@ class Pilot {
 
   private async token(): Promise<string> {
     const session = this.session;
-    if (!session) throw new LoginExpired('Nessun personaggio collegato');
+    if (!session) throw new LoginExpired(t.profile.pilot.none);
     if (session.expires - Date.now() > 60_000) return session.accessToken;
     // CCP può cambiare il refresh token: un solo rinnovo alla volta.
     this.refreshing ??= refresh(session).then(async (next) => {
@@ -69,7 +70,7 @@ class Pilot {
   private poll(): void {
     const guard = (job: () => Promise<void>) => () => job().catch((error) => {
       if (!(error instanceof LoginExpired)) return;
-      notifyError(error, 'Login');
+      notifyError(error, t.profile.login.label);
       void this.logout();
     });
     const locate = guard(async () => {

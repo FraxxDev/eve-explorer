@@ -55,6 +55,10 @@
 
   .home .btn { max-width: 150px; }
   .planner > .body { flex: none; overflow: visible; }
+  .planner select { min-width: 0; }
+  .planner .span { flex: none; width: auto; }
+  .visited summary { cursor: pointer; }
+  .visited .row { max-height: 96px; margin-top: var(--gap-1); overflow: auto; }
   .tours-title { padding: var(--gap-2) var(--gap-3) var(--gap-1); border-top: 1px solid var(--line); font-size: var(--size-m); }
   .tours { padding: 2px 0; overflow: auto; }
   .tour { min-height: 48px; line-height: 1.35; }
@@ -77,7 +81,8 @@
   .pilots .input { flex: none; width: 58px; min-height: 24px; padding: 0 4px; text-align: center; }
   .item .pilots .input { width: 40px; }
 
-  .route > footer { padding: var(--gap-2) var(--gap-3); border-top: 1px solid var(--line); }
+  /* L'elenco si accorcia per primo; se non basta, scorre anche questa parte. */
+  .route > footer { flex: 0 0.01 auto; min-height: 0; padding: var(--gap-2) var(--gap-3); border-top: 1px solid var(--line); overflow: auto; }
   .route > footer .btn { width: 100%; }
   .route > footer .auto { margin-top: var(--gap-2); }
   .next { display: flex; flex-direction: column; gap: 2px; padding: var(--gap-2) var(--gap-3); text-align: left; cursor: pointer; color: var(--text); background: rgb(95 196 139 / 8%); border: 0; border-left: 3px solid var(--good); }

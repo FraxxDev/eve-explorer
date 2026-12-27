@@ -1,10 +1,12 @@
 /** Rotta attiva, proposte del pianificatore e avanzamento. */
-import { afterMove, worthSwitching } from '../domain/homing.ts';
+import { t } from '../i18n/index.ts';
+import { afterMove, autopilotGoal, gameCost, joinedBy, worthSwitching, type LegOptions } from '../domain/homing.ts';
 import { planTours, travelCost, type Tour } from '../domain/planner.ts';
 import { game } from './game.svelte.ts';
 import { intel } from './intel.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
 import { settings } from './settings.svelte.ts';
+import { forgetVisit, markVisited, visitedIndexes } from './visits.ts';
 
 /** Quante volte ripianificare: ogni proposta va confermata con le kill di tutte le regioni che attraversa. */
 const REFINEMENTS = 10;
@@ -17,6 +19,8 @@ const HOME_JUMP = 0.25;
 
 class Route {
   path = $state.raw<number[]>([]);
+  /** Rotta decisa dall'app o dall'utente: resta la stessa quando l'autopilota del gioco passa da un'altra strada. */
+  trip = $state.raw<number[]>([]);
   stops = $state.raw<number[]>([]);
   /** Posizione attuale lungo `path`. */
   progress = $state(0);
@@ -41,7 +45,7 @@ class Route {
     if (!start || this.planning) return;
     this.planning = true;
     try {
-      this.status = 'Leggo il traffico dell\'ultima ora…';
+      this.status = t.route.readingTraffic;
       await intel.refresh();
       if (settings.useWormholes) await intel.refreshWormholes();
       this.show(this.compute(start.index));
@@ -49,16 +53,16 @@ class Route {
       for (let round = 0; round < REFINEMENTS; round++) {
         const missing = this.regionsToCheck(this.tours).filter((r) => !intel.hasRegion(r) && !failed.has(r)).slice(0, MAX_REGIONS);
         if (!missing.length) break;
-        this.status = `Controllo le kill delle 24 ore in ${missing.length} regioni…`;
+        this.status = t.route.checkingRegions(missing.length);
         await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => failed.add(r))));
         this.show(this.compute(start.index));
       }
-      if (failed.size) notify(`zKillboard non risponde per ${failed.size} regioni: lì il punteggio usa solo i dati dell'ultima ora`, 'warn');
+      if (failed.size) notify(t.route.failedRegions(failed.size), 'warn');
       if (!this.tours.length) {
-        notify('Nessun giro con questi limiti: aumenta i salti o abbassa la sicurezza minima', 'warn');
+        notify(t.route.noTours(visitedIndexes().size > 0), 'warn');
       }
     } catch (error) {
-      notifyError(error, 'Pianificazione');
+      notifyError(error, t.route.planning);
     } finally {
       this.planning = false;
       this.status = '';
@@ -82,7 +86,7 @@ class Route {
   /** Rotta manuale verso un sistema, pesata sul rischio. */
   goTo(index: number, from = this.position()): void {
     const path = from === undefined ? [] : game.graph.path(from, index, this.search());
-    if (!path.length) return notify('Sistema non raggiungibile con le esclusioni attuali', 'warn');
+    if (!path.length) return notify(t.route.unreachableAvoid, 'warn');
     this.selected = -1;
     this.home = undefined;
     this.set(path, [index]);
@@ -98,8 +102,8 @@ class Route {
       return this.recheck();
     }
     const leg = game.graph.path(last, index, this.search());
-    if (leg.length < 2) return notify('Sistema non raggiungibile', 'warn');
-    this.path = [...this.path, ...leg.slice(1)];
+    if (leg.length < 2) return notify(t.route.unreachable, 'warn');
+    this.path = this.trip = [...this.path, ...leg.slice(1)];
     this.stops = [...this.stops, index];
     this.selected = -1;
     void this.verify();
@@ -121,17 +125,17 @@ class Route {
     this.planning = true;
     try {
       for (let round = 0; round < HOME_REFINEMENTS; round++) {
-        const { path } = this;
+        const { path, trip } = this;
         const missing = this.regionsOf(path).filter((r) => !intel.hasRegion(r) && !failed.has(r)).slice(0, MAX_REGIONS);
         if (!missing.length) break;
-        this.status = 'Controllo le kill lungo la rotta…';
+        this.status = t.route.checkingRoute;
         await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => failed.add(r))));
         // Nel frattempo la rotta può essere cambiata.
         if (this.path !== path) return;
         this.reroute();
-        if (this.path.length === path.length && this.path.every((s, i) => s === path[i])) this.path = path;
+        if (this.path.length === path.length && this.path.every((s, i) => s === path[i])) [this.path, this.trip] = [path, trip];
       }
-      if (failed.size) notify(`zKillboard non risponde per ${failed.size} regioni: lì il punteggio usa solo i dati dell'ultima ora`, 'warn');
+      if (failed.size) notify(t.route.failedRegions(failed.size), 'warn');
     } finally {
       if (run === this.verifying) {
         this.planning = false;
@@ -161,14 +165,43 @@ class Route {
   arrive(index: number): void {
     const ahead = this.path.indexOf(index, this.progress);
     const at = ahead >= 0 ? ahead : this.path.indexOf(index);
-    if (at < 0) return;
+    if (at >= 0) this.moveTo(at);
+  }
+
+  /** Porta l'avanzamento a un punto della rotta; se è una tappa la ricorda come visitata. */
+  moveTo(at: number): void {
     this.progress = at;
+    if (settings.visitMode === 'auto' && this.stops.includes(this.path[at])) markVisited(game.graph.systems[this.path[at]].id);
+  }
+
+  /** Quali tratti lasciare all'autopilota; undefined se l'utente vuole un waypoint per sistema. */
+  get auto(): LegOptions | undefined {
+    if (settings.autopilot === 'none') return undefined;
+    return { joined: joinedBy(game.graph, settings.autopilot), stops: new Set(this.stops.filter((s) => !this.done.has(s))) };
+  }
+
+  /**
+   * Con l'autopilota la strada verso la destinazione la sceglie il gioco: se passa da un'altra parte, la rotta
+   * si adatta e la destinazione resta quella. Falso se non è questo il caso.
+   */
+  private detour(here: number, previous?: number): boolean {
+    const { auto, remaining, progress } = this;
+    if (!auto || previous === undefined || remaining.includes(here) || !this.path.includes(previous)) return false;
+    const goal = autopilotGoal(remaining, auto);
+    if (!goal) return false;
+    const way = game.graph.path(here, remaining[goal], { costOf: gameCost(game.graph, settings.autopilot) });
+    if (!way.length) return false;
+    const before = this.path.slice(0, progress + 1);
+    this.turn += way.length - goal;
+    this.path = [...before, ...way, ...remaining.slice(goal + 1)];
+    this.progress = before.length;
+    return true;
   }
 
   /** Reagisce a un cambio di sistema: segue la rotta, la riprende o prepara il ritorno. */
   follow(here: number, previous?: number): void {
     this.arrive(here);
-    if (!settings.autoHome) return;
+    if (this.detour(here, previous) || !settings.autoHome) return;
     const near = game.graph.explore(here, { maxHops: NEARBY });
     const stops = this.stops.filter((s) => !this.done.has(s) && this.remaining.includes(s));
     const next = afterMove({
@@ -177,7 +210,7 @@ class Route {
     });
     if (next === 'rejoin') {
       this.reroute(here, stops);
-      notify('Sei fuori rotta: giro ricalcolato da qui');
+      notify(t.route.offRoute);
     } else if (next === 'home') void this.goHome(here);
     else this.review();
   }
@@ -186,19 +219,19 @@ class Route {
   async goHome(from: number): Promise<void> {
     const home = game.graph.get(settings.homeSystem);
     if (!home || this.planning) return;
-    if (from === home.index) return notify(`Sei già a ${home.name}`);
+    if (from === home.index) return notify(t.route.alreadyHome(home.name));
     const failed = new Set<number>();
     this.planning = true;
     try {
       for (let round = 0; round < HOME_REFINEMENTS; round++) {
         const path = this.pathHome(from, home.index);
-        if (!path.length) return notify('Da qui nessun gate porta a casa: serve un wormhole o un filamento', 'warn');
+        if (!path.length) return notify(t.route.noWayHome, 'warn');
         this.selected = -1;
         this.home = home.index;
         this.set(path, [], 0);
         const missing = this.regionsOf(path).filter((r) => !intel.hasRegion(r) && !failed.has(r)).slice(0, MAX_REGIONS);
         if (!missing.length) break;
-        this.status = `Controllo le kill verso ${home.name}…`;
+        this.status = t.route.checkingHome(home.name);
         await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => failed.add(r))));
         // Nel frattempo la rotta può essere cambiata, o il pilota può aver saltato.
         if (this.path !== path) return;
@@ -206,8 +239,8 @@ class Route {
       }
       const jumps = this.remaining.length - 1;
       const shortest = game.graph.path(from, home.index).length - 1;
-      notify(`Ritorno a ${home.name}: ${jumps} salti${shortest < jumps ? `. La strada più breve ne ha ${shortest}, ma è più rischiosa` : ''}`, 'good');
-      if (failed.size) notify(`zKillboard non risponde per ${failed.size} regioni: lì il punteggio usa solo i dati dell'ultima ora`, 'warn');
+      notify(t.route.returnHome(home.name, jumps, shortest), 'good');
+      if (failed.size) notify(t.route.failedRegions(failed.size), 'warn');
     } finally {
       this.planning = false;
       this.status = '';
@@ -218,17 +251,24 @@ class Route {
   review(): void {
     const here = this.path[this.progress];
     if (!settings.autoHome || this.planning || this.home === undefined || here === undefined || this.progress < this.turn) return;
+    // Fino a casa guida l'autopilota: la strada la decide il gioco, e reinviarla lo fermerebbe soltanto.
+    if (this.auto && autopilotGoal(this.remaining, this.auto) === this.remaining.length - 1) return;
     const path = this.pathHome(here, this.home);
     const costOf = this.homeCost;
     const cost = (p: number[]) => p.slice(1).reduce((sum, i) => sum + costOf(i), 0);
     if (!path.length || !worthSwitching(cost(this.remaining), cost(path))) return;
     this.set(path, [], 0);
-    notify('Ritorno cambiato: ora c\'è una strada più sicura', 'warn');
+    notify(t.route.saferWay, 'warn');
   }
 
   toggleDone(index: number): void {
     const next = new Set(this.done);
-    if (!next.delete(index)) next.add(index);
+    const { id } = game.graph.systems[index];
+    if (next.delete(index)) forgetVisit(id);
+    else {
+      next.add(index);
+      markVisited(id);
+    }
     this.done = next;
   }
 
@@ -240,7 +280,7 @@ class Route {
 
   private set(path: number[], stops: number[], turn = Infinity): void {
     this.turn = turn;
-    this.path = path;
+    this.path = this.trip = path;
     this.stops = stops;
     this.progress = 0;
     this.done = new Set();
@@ -260,7 +300,7 @@ class Route {
     return (i) => costOf(i) + HOME_JUMP;
   }
 
-  private avoided(): Set<number> {
+  avoided(): Set<number> {
     return new Set(settings.avoid.flatMap((id) => game.graph.get(id)?.index ?? []));
   }
 
@@ -275,7 +315,7 @@ class Route {
   private compute(start: number): Tour[] {
     return planTours(game.graph, intel.scoreOf, {
       start, maxJumps: settings.maxJumps, stops: settings.stops, minScore: settings.minScore,
-      avoid: this.avoided(), wormholes: settings.useWormholes ? intel.wormholes : [],
+      avoid: this.avoided(), skip: visitedIndexes(), wormholes: settings.useWormholes ? intel.wormholes : [],
       returnTrip: settings.returnTrip,
     });
   }
