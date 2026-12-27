@@ -2,6 +2,7 @@
   import { stationNames } from '../../lib/api/esi.ts';
   import { loadInteriors, type Interior } from '../../lib/data/interiors.ts';
   import { arrange, distanceAu, DSCAN_AU, findLookout, type Spot } from '../../lib/domain/orbit.ts';
+  import { ambushes } from '../../lib/domain/risk.ts';
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
@@ -33,6 +34,8 @@
     to?: StarSystem;
     /** Kill PvP avvenute qui nelle ultime 24 ore, dalla più recente. */
     kills: number[];
+    /** Perdite recenti causate dai pirati NPC: un avviso, non un punteggio. */
+    pirates?: number;
     role?: 'in' | 'out';
   }
 
@@ -72,12 +75,14 @@
     const data = interior?.id === system.id ? interior.data : undefined;
     if (!data) return [];
     void intel.version;
-    const kills = intel.killsIn(system.id).filter((k) => !k.npc);
+    const all = intel.killsIn(system.id);
+    const kills = all.filter((k) => !k.npc);
+    const pirates = ambushes(all, Date.now());
     const at = (id: number) => kills.filter((k) => k.locationId === id).map((k) => k.time);
     return [
       ...data.gates.flatMap(([id, target, ...spot]): Body[] => {
         const to = game.graph.get(target);
-        return to ? [{ key: `g${id}`, kind: 'gate', name: to.name, spot, to, color: securityColor(to.security), kills: at(id), role: to.index === leavesTo ? 'out' : to.index === arrivesFrom ? 'in' : undefined }] : [];
+        return to ? [{ key: `g${id}`, kind: 'gate', name: to.name, spot, to, color: securityColor(to.security), kills: at(id), pirates: pirates.filter((k) => k.locationId === id).length, role: to.index === leavesTo ? 'out' : to.index === arrivesFrom ? 'in' : undefined }] : [];
       }),
       ...data.stations.map(([id, planet, ...spot]): Body => ({ key: `s${id}`, kind: 'station', name: names[id]?.replace(`${system.name} `, '') ?? `Stazione vicino al pianeta ${ROMAN[planet] ?? planet}`, spot, color: 'var(--text)', kills: at(id) })),
       ...data.planets.map(([index, type, ...spot]): Body => ({ key: `p${index}`, kind: 'planet', name: `Pianeta ${ROMAN[index] ?? index}, ${PLANETS[type]?.[0] ?? 'devastato'}`, spot, color: PLANETS[type]?.[1] ?? '#777', kills: [] })),
@@ -162,7 +167,7 @@
               <svg viewBox="-9 -9 18 18" width="16" height="16" aria-hidden="true">{@render glyph(b)}</svg>
               <span class="grow">{b.name}
                 {#if b.role}<span class="tag route-tag">{b.role === 'out' ? 'prossimo salto' : 'arrivi da qui'}</span>{/if}
-                {#if b.kills.length}<br /><span class="small bad">{b.kills.length} kill in 24 h, l'ultima {ago(b.kills[0])}</span>{/if}</span>
+                {#if b.kills.length}<br /><span class="small bad">{b.kills.length} kill in 24 h, l'ultima {ago(b.kills[0])}</span>{/if}{#if b.pirates}<br /><span class="small dim">Pirati NPC: {b.pirates} {b.pirates === 1 ? 'perdita' : 'perdite'} da poco</span>{/if}</span>
               <span class={['num small', away(b) <= DSCAN_AU ? 'bright' : 'dim']}>{b === reference ? '' : `${dec(away(b))} AU`}</span>
             </button>
           {/each}

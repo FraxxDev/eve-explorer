@@ -1,5 +1,5 @@
 /** Punteggio di sicurezza 0-100 di un sistema, con i motivi in chiaro. */
-import { EXPLORER_VICTIMS } from '../config.ts';
+import { EXPLORER_VICTIMS, PIRATE_CORPS, PIRATE_FACTIONS } from '../config.ts';
 import type { Band, StarGraph } from './graph.ts';
 
 export interface Activity {
@@ -19,7 +19,10 @@ export interface Kill {
   /** Gate, stazione o altro oggetto più vicino. */
   locationId: number;
   value: number;
+  /** Uccisa solo da NPC. */
   npc: boolean;
+  /** Uccisa solo da NPC, e tra loro c'erano pirati. */
+  pirates?: boolean;
 }
 
 export interface Nearby {
@@ -75,6 +78,12 @@ const NEAR_WEIGHTS = [1, 0.5, 0.35];
 export const NEAR_JUMPS = NEAR_WEIGHTS.length;
 /** Quanto conta una kill più vecchia di un'ora rispetto a una fresca. */
 const OLDER = 0.3;
+/**
+ * Per quanto segnalare un gate dove i pirati NPC hanno ucciso qualcuno. È solo un avviso, senza punti:
+ * in una settimana, in 3 regioni (27/12/2026), 21 vittime su 26 erano navette, capsule o navi iniziali.
+ * Dice chi volava senza guardare, non quanto rischia chi controlla il gate. Dopo 8 ore non si è mai ripetuto.
+ */
+const AMBUSH_HOURS = 8;
 const isStargate = (id: number) => id >= 50_000_000 && id < 60_000_000;
 
 export function levelOf(score: number): RiskLevel {
@@ -91,6 +100,18 @@ export function isCamped(kills: Kill[], now: number): boolean {
   }
   return Math.max(0, ...perGate.values()) >= 2;
 }
+
+interface Attacker {
+  faction_id?: number;
+  corporation_id?: number;
+}
+
+export const hasPirates = (attackers: Attacker[]): boolean =>
+  attackers.some((a) => PIRATE_FACTIONS.has(a.faction_id ?? 0) || PIRATE_CORPS.has(a.corporation_id ?? 0));
+
+/** Navi uccise da poco dai pirati NPC vicino a un gate. */
+export const ambushes = (kills: Kill[], now: number): Kill[] =>
+  kills.filter((k) => k.pirates && isStargate(k.locationId) && now - k.time <= AMBUSH_HOURS * HOUR);
 
 const decay = (kills: Kill[], now: number) => kills.reduce((sum, k) => sum + Math.exp(-(now - k.time) / (8 * HOUR)), 0);
 
@@ -154,12 +175,15 @@ export function assess(input: RiskInput): Risk {
   if (!lawful) penalty(Math.min(10, activity.npcKills / 60), `Residenti attivi: ${activity.npcKills} NPC uccisi nell'ultima ora`);
   if (input.pilots) penalty(Math.min(48, input.pilots * 14), `${input.pilots} piloti visti sulla mappa in gioco`);
   if (input.blind) penalty(25, 'Wormhole: traffico sconosciuto e local vuota');
-  if (input.incursion) penalty(30, 'Incursione Sansha in corso');
+  // Fuori dall'highsec i Sansha presidiano i gate e bloccano il warp: meglio girare al largo.
+  if (input.incursion) penalty(lawful ? 30 : 55, lawful ? 'Incursione Sansha in corso' : 'Incursione Sansha: NPC ai gate che bloccano il warp');
   if (input.playerSov) penalty(4, 'Territorio di un\'alleanza di giocatori');
   if (!lawful && input.gates === 1) penalty(4, 'Vicolo cieco: un solo gate di uscita');
 
   const total = reasons.reduce((sum, r) => sum + r.points, 0);
   const score = Math.max(0, 100 + total);
+  const byNpc = ambushes(input.kills, now).length;
+  if (byNpc) reasons.push({ points: 0, text: `Avviso: pirati NPC a un gate, ${byNpc} ${byNpc === 1 ? 'perdita' : 'perdite'} in ${AMBUSH_HOURS} ore` });
   if (input.pilots === 0) reasons.push({ points: 0, text: 'Nessun pilota visto sulla mappa in gioco' });
   if (!input.killsLoaded) reasons.push({ points: 0, text: 'Kill delle 24 ore non ancora scaricate' });
   return { score, level: levelOf(score), reasons, campSuspected, recentKills: last30 };

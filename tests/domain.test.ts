@@ -7,7 +7,7 @@ import { afterMove, firstLeg, worthSwitching } from '../src/lib/domain/homing.ts
 import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, weeklyChange, type Order } from '../src/lib/domain/market.ts';
 import { arrange, distanceAu, findLookout, type Spot } from '../src/lib/domain/orbit.ts';
 import { planTours, travelCost } from '../src/lib/domain/planner.ts';
-import { assess, isCamped, killHeat, spreadHeat, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
+import { ambushes, assess, hasPirates, isCamped, killHeat, spreadHeat, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
 import { brokerFee, groupsOf, listingFrom, orderings, planSale, type Offer } from '../src/lib/domain/selling.ts';
 import { classifySite, parseSignatures } from '../src/lib/domain/sites.ts';
 
@@ -51,6 +51,38 @@ test('rischio: calmo, kill recenti, camp e piloti manuali', () => {
   assert.equal(isCamped([kill({ npc: true }), kill({ npc: true })], NOW), false);
   assert.ok(assess({ ...calm, pilots: 3 }).score < 70);
   assert.ok(assess({ ...calm, kills: [kill({ time: NOW - 20 * 3_600_000 })] }).score > 95);
+});
+
+test('rischio NPC: i pirati ai gate sono un avviso, non togliono punti', () => {
+  const HOUR = 3_600_000;
+  const pirate = (over: Partial<Kill> = {}) => kill({ npc: true, pirates: true, ...over });
+  assert.ok(hasPirates([{ corporation_id: 1000162 }]), 'Sansha indicati solo dalla corporazione');
+  assert.ok(hasPirates([{ faction_id: 500010 }]), 'Guristas indicati dalla fazione');
+  assert.ok(!hasPirates([{ faction_id: 500001 }, { corporation_id: 1000125 }, {}]), 'torretta Caldari e CONCORD');
+
+  const warned = (kills: Kill[]) => assess({ ...calm, kills }).reasons.some((r) => r.text.includes('pirati NPC'));
+  const ten = Array.from({ length: 10 }, (_, id) => pirate({ id }));
+  assert.equal(assess({ ...calm, kills: ten }).score, 100, 'dieci piloti distratti non abbassano il punteggio');
+  assert.ok(warned(ten), 'ma l\'avviso c\'è');
+  assert.ok(!warned([pirate({ time: NOW - 9 * HOUR })]), 'dopo 8 ore sparisce');
+  assert.ok(!warned([pirate({ locationId: 40000001 })]), 'lontano dai gate non si segnala');
+  assert.ok(!warned([kill({ npc: true })]), 'NPC non pirati');
+  assert.equal(ambushes([pirate(), kill(), pirate({ time: NOW - 9 * HOUR })], NOW).length, 1);
+  assert.ok(!isCamped([pirate(), pirate({ id: 2 })], NOW), 'un camp è fatto da giocatori');
+});
+
+test('rischio NPC: le incursioni si aggirano fuori dall\'highsec', () => {
+  assert.equal(assess({ ...calm, incursion: true }).level, 'danger');
+  assert.equal(assess({ ...calm, incursion: true, band: 'high' }).score, 70);
+  const from = at('Jita');
+  const target = graph.systems.find((s) => s.region === 'Syndicate' && s.band === 'null')!.index;
+  const road = (occupied: Set<number>) => graph.path(from, target, {
+    costOf: (i) => travelCost(assess({ ...calm, band: graph.systems[i].band, incursion: occupied.has(i) }).score, graph.systems[i].band),
+  });
+  const usual = road(new Set());
+  const avoidable = usual.slice(1, -1).filter((i) => graph.systems[i].band !== 'high' && graph.path(from, target, { costOf: (n) => (n === i ? Infinity : 1) }).length <= usual.length + 5);
+  assert.ok(avoidable.length > 0);
+  for (const i of avoidable) assert.ok(!road(new Set([i])).includes(i), `passa ancora da ${graph.systems[i].name}`);
 });
 
 test('il pianificatore rispetta limiti ed esclusioni', () => {

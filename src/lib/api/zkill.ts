@@ -1,7 +1,7 @@
 /** Kill delle ultime 24 ore da zKillboard e feed in tempo reale R2Z2. */
 import { R2Z2, ZKILL } from '../config.ts';
 import { cached } from '../db.ts';
-import type { Kill } from '../domain/risk.ts';
+import { hasPirates, type Kill } from '../domain/risk.ts';
 import { HttpError, request, sleep } from './http.ts';
 
 const HOUR = 3_600_000;
@@ -14,7 +14,7 @@ function toKill(id: number, esi: any, zkb: any): Kill {
   return {
     id, time: Date.parse(esi.killmail_time), systemId: esi.solar_system_id,
     victimShip: esi.victim?.ship_type_id ?? 0, attackers: esi.attackers?.length ?? zkb.attackerCount ?? 0,
-    locationId: zkb.locationID ?? 0, value: zkb.totalValue ?? 0, npc: !!zkb.npc,
+    locationId: zkb.locationID ?? 0, value: zkb.totalValue ?? 0, npc: !!zkb.npc, pirates: !!zkb.npc && hasPirates(esi.attackers ?? []),
   };
 }
 

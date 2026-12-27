@@ -19,7 +19,8 @@ Leggi solo i file della riga che ti serve.
 | Invio dei waypoint al gioco | `src/lib/state/courier.svelte.ts`, `firstLeg` in `src/lib/domain/homing.ts` |
 | Schede: posizioni, slot, misure / disegno e trascinamento / menu | `src/lib/domain/dock.ts` / `src/lib/ui/Dock.svelte` / `src/app/PanelMenu.svelte` |
 | Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
-| Punteggio di sicurezza | `src/lib/domain/risk.ts` |
+| Punteggio di sicurezza (pirati NPC: elenco in `config.ts`) | `src/lib/domain/risk.ts` |
+| Dati fissi del gioco, ricerca di oggetti e sistemi | `src/lib/domain/archive.ts`, caricati da `src/lib/state/game.svelte.ts` |
 | Ritorno a casa e rotta che segue la posizione | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
 | Scelta del giro | `src/lib/domain/planner.ts` |
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |

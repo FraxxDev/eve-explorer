@@ -50,3 +50,11 @@ export const CORVETTE_HULLS = [601, 596, 606, 588];
 export const EXPLORER_VICTIMS = new Set([
   605, 607, 586, 29248, 33468, 11188, 11192, 11182, 11172,
 ]);
+
+/** Fazioni NPC che attaccano chiunque: Guristas, Angel, Blood Raider, Sansha, Serpentis, Drifter, droni, Triglavian. */
+export const PIRATE_FACTIONS = new Set([500010, 500011, 500012, 500019, 500020, 500024, 500025, 500026]);
+/** Le loro corporazioni: spesso zKillboard indica solo questa. Polizia, CONCORD e torrette restano fuori: puniscono chi se lo merita. */
+export const PIRATE_CORPS = new Set([
+  1000124, 1000127, 1000133, 1000134, 1000135, 1000136, 1000138, 1000141, 1000157, 1000161, 1000162,
+  1000274, 1000287, 1000288, 1000289, 1000290, 1000291, 1000292, 1000293, 1000294, 1000298, 1000436, 1000437,
+]);
