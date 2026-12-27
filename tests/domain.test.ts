@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { bandOf, displaySecurity, StarGraph } from '../src/lib/domain/graph.ts';
-import { acceptsAt, isLowball, parseCargo, salesTax, sellInto, type Order } from '../src/lib/domain/market.ts';
+import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, sellInto, weeklyChange, type Order } from '../src/lib/domain/market.ts';
+import { arrange, distanceAu, type Spot } from '../src/lib/domain/orbit.ts';
 import { planTours } from '../src/lib/domain/planner.ts';
-import { assess, isCamped, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
+import { assess, isCamped, killHeat, spreadHeat, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
 import { classifySite, parseSignatures } from '../src/lib/domain/sites.ts';
 
 const graph = new StarGraph(JSON.parse(readFileSync(new URL('../public/data/map.json', import.meta.url), 'utf8')));
@@ -65,6 +66,34 @@ test('il pianificatore rispetta limiti ed esclusioni', () => {
   assert.equal(planTours(graph, () => 10, options).length, 0);
 });
 
+test('le kill vicine abbassano il punteggio, sempre meno con la distanza', () => {
+  const hot = at('Jita');
+  const near = spreadHeat(graph, new Map([[hot, killHeat([kill()], calm.activity, NOW)]]));
+  const ring = (hops: number) => graph.systems.find((s) => graph.path(hot, s.index).length === hops + 1)!.index;
+  const scores = [1, 2, 3, 4].map((hops) => assess({ ...calm, nearby: near.get(ring(hops)) }).score);
+  assert.ok(scores[0] < scores[1] && scores[1] < scores[2] && scores[2] < scores[3]);
+  assert.equal(scores[3], 100);
+  assert.equal(near.has(hot), false);
+});
+
+test('il ritorno parte dall\'ultima tappa, usa solo i gate e aggira i pericoli', () => {
+  const start = at('Jita');
+  const options = { start, maxJumps: 25, stops: 4, minScore: 60, avoid: new Set<number>(), wormholes: [], returnTrip: true };
+  const [tour] = planTours(graph, () => 90, options);
+  assert.equal(tour.path.at(-1), start);
+  assert.equal(tour.path.at(-1 - tour.returnJumps), tour.stops.at(-1));
+  const back = tour.path.slice(-tour.returnJumps, -1);
+  const blocked = back[Math.floor(back.length / 2)];
+  const safer = planTours(graph, (i) => (i === blocked ? 5 : 90), options);
+  assert.ok(safer.every((t) => !t.path.includes(blocked)));
+  const far = graph.systems.find((s) => s.region === 'Stain')!.index;
+  const hole = { from: start, to: far, signature: '', hoursLeft: 5, maxShip: '' };
+  for (const t of planTours(graph, () => 90, { ...options, wormholes: [hole] })) {
+    const home = t.path.slice(-1 - t.returnJumps);
+    for (let i = 1; i < home.length; i++) assert.ok(graph.neighbours[home[i - 1]].includes(home[i]));
+  }
+});
+
 test('mercato: profondità, raggio, tasse, trappole', () => {
   const order = (o: Partial<Order>): Order => ({ price: 10, volume: 5, minVolume: 1, station: 1, systemId: 1, range: 'station', ...o });
   assert.deepEqual(sellInto([order({ price: 8 }), order({})], 7), { total: 66, sold: 7, best: 10 });
@@ -82,6 +111,21 @@ test('cargo incollato dal gioco', () => {
   assert.deepEqual(unknown, ['Boh']);
 });
 
+test('interno del sistema: nessun oggetto sovrapposto o fuori dal disegno', () => {
+  const interiors = JSON.parse(readFileSync(new URL('../public/data/interiors.json', import.meta.url), 'utf8'));
+  assert.equal(distanceAu([0, 0, 0], [300, 0, 400]), 5);
+  for (const s of graph.systems) {
+    const { planets, gates, stations } = interiors[s.id];
+    assert.deepEqual(new Set(gates.map((g: number[]) => graph.get(g[1])?.index)), new Set(graph.neighbours[s.index]), s.name);
+    const spots: Spot[] = [...planets, ...gates, ...stations.slice(0, 4)].map((o: number[]) => o.slice(2) as unknown as Spot);
+    const placed = arrange(spots, 200, 20);
+    for (const [i, a] of placed.entries()) {
+      assert.ok(Math.hypot(a.x, a.y) < 201, s.name);
+      for (const b of placed.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 9, s.name);
+    }
+  }
+});
+
 test('siti riconosciuti dal nome', () => {
   assert.equal(classifySite('Ruined Sansha Crystal Quarry').verdict, 'go');
   assert.equal(classifySite('Central Guristas Survey Site').verdict, 'go');
@@ -93,4 +137,16 @@ test('siti riconosciuti dal nome', () => {
   const [sig] = parseSignatures('ABC-123\tCosmic Signature\tRelic Site\tRuined Sansha Monument Site\t100,0%\t5 AU');
   assert.equal(sig.id, 'ABC-123');
   assert.equal(sig.info?.verdict, 'go');
+});
+
+test('mercato: livelli di prezzo, medie e variazione settimanale', () => {
+  const order = (price: number, volume: number): Order => ({ price, volume, minVolume: 1, station: 1, systemId: 1, range: 'station' });
+  const orders = [order(5, 1), order(3, 2), order(5, 4)];
+  assert.deepEqual(levels(orders, 'sell'), [{ price: 3, volume: 2 }, { price: 5, volume: 5 }]);
+  assert.equal(levels(orders, 'buy')[0].price, 5);
+  const days = Array.from({ length: 14 }, (_, i) => ({ day: i * 86_400_000, average: i < 7 ? 100 : 110, highest: 0, lowest: 0, volume: 10 }));
+  assert.equal(averageOver(days, 7), 110);
+  assert.ok(Math.abs(weeklyChange(days)! - 0.1) < 1e-9);
+  assert.equal(weeklyChange(days.slice(0, 5)), undefined);
+  assert.equal(averageOver([], 7), undefined);
 });

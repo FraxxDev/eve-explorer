@@ -42,3 +42,26 @@ input[type='range'] { width: 100%; height: 18px; accent-color: var(--accent); }
 .tag.good { color: var(--good); border-color: currentColor; }
 .tag.warn { color: var(--warn); border-color: currentColor; }
 .tag.bad { color: var(--bad); border-color: currentColor; }
+
+/* "?" con spiegazione: testi in lib/ui/help-texts.ts. */
+.help {
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 15px; height: 15px; padding: 0; margin-left: 2px; vertical-align: 1px;
+  font-size: 10px; font-weight: 600; line-height: 1; color: var(--text-dim);
+  background: transparent; border: 1px solid var(--line-strong); border-radius: 50%; cursor: help;
+}
+/* Area più larga del cerchietto, comoda anche col dito. */
+.help::after { content: ''; position: absolute; inset: -8px; }
+.help:hover, .help[aria-expanded='true'] { color: var(--accent); border-color: var(--accent); }
+.help-bubble {
+  position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: var(--gap-2) var(--gap-3);
+  background: #0a0d0f; border: 1px solid var(--line-strong); border-left: 2px solid var(--accent); color: var(--text);
+  font-size: 12.5px; font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; pointer-events: none;
+}
+
+/* Campo con elenco di risultati (sistemi, oggetti). */
+.search { position: relative; width: 100%; }
+.search ul { position: absolute; z-index: 20; inset: 100% 0 auto; max-height: 280px; overflow: auto; border: 1px solid var(--line-strong); background: #0a0c0e; box-shadow: 0 8px 24px #000; }
+
+/* Nome di un oggetto che ne apre la scheda nel Mercato. */
+.link { padding: 0; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.link:hover { color: var(--accent); text-decoration: underline; }

@@ -1,6 +1,6 @@
 /** Cerca i giri nullsec più tranquilli partendo da un sistema. */
 import { RELIC_VALUE } from '../data/pirates.ts';
-import { StarGraph, type Wormhole } from './graph.ts';
+import { StarGraph, type PathTree, type Wormhole } from './graph.ts';
 
 export interface PlannerOptions {
   start: number;
@@ -10,17 +10,21 @@ export interface PlannerOptions {
   minScore: number;
   avoid: Set<number>;
   wormholes: Wormhole[];
+  /** Aggiunge la strada per tornare alla partenza. */
+  returnTrip?: boolean;
   /** Quante proposte restituire, ciascuna in una zona diversa. */
   proposals?: number;
 }
 
 export interface Tour {
-  /** Percorso completo, sistemi attraversati compresi. */
+  /** Percorso completo, sistemi attraversati e ritorno compresi. */
   path: number[];
   /** Sistemi nullsec da scansionare, in ordine. */
   stops: number[];
   entry: number;
   travelJumps: number;
+  /** Salti dall'ultima tappa alla partenza; 0 se il ritorno non è richiesto. */
+  returnJumps: number;
   averageScore: number;
   /** Punteggio più basso incontrato lungo il percorso. */
   worst: number;
@@ -31,10 +35,15 @@ export interface Tour {
 
 type ScoreOf = (index: number) => number;
 
-/** Un sistema rischioso "costa" come una deviazione di più salti. */
+/**
+ * Un sistema rischioso "costa" come una deviazione di più salti. Peso scelto ripianificando 24 ore
+ * di kill vere (27/12/2026): tra gli stessi estremi, le strade con una kill nell'ora dopo scendono
+ * dal 56% (la più corta) al 28%. Oltre 40 la strada si allunga senza diventare più sicura.
+ */
+const DANGER_COST = 40;
 export function travelCost(score: number): number {
   const danger = (100 - score) / 100;
-  return 1 + 12 * danger * danger;
+  return 1 + DANGER_COST * danger * danger;
 }
 
 const MAX_STEP = 3;
@@ -49,6 +58,8 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
   };
 
   const tree = graph.explore(start, { costOf, wormholes });
+  // Il ritorno usa solo i gate: un wormhole può chiudersi mentre si esplora.
+  const home = options.returnTrip ? (wormholes.length ? graph.explore(start, { costOf }) : tree) : undefined;
   const entries = graph.systems
     .filter((s) => tree.hops[s.index] >= 0 && tree.hops[s.index] <= maxJumps && isTarget(s.index))
     .map((s) => ({ index: s.index, value: stopValue(graph, scoreOf, s.index) - 1.2 * tree.cost[s.index] }))
@@ -56,7 +67,8 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
     .slice(0, MAX_ENTRIES);
 
   const tours = entries
-    .map(({ index }) => buildTour(graph, scoreOf, options, StarGraph.trace(tree, index), costOf, isTarget))
+    .map(({ index }) => buildTour(graph, scoreOf, options, StarGraph.trace(tree, index), costOf, isTarget, home))
+    .filter((t) => t !== undefined)
     .sort((a, b) => b.rating - a.rating);
   return pickDistinct(tours, options.proposals ?? 3);
 }
@@ -68,8 +80,8 @@ function stopValue(graph: StarGraph, scoreOf: ScoreOf, index: number): number {
 
 function buildTour(
   graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions, approach: number[],
-  costOf: (i: number) => number, isTarget: (i: number) => boolean,
-): Tour {
+  costOf: (i: number) => number, isTarget: (i: number) => boolean, home?: PathTree,
+): Tour | undefined {
   const entry = approach[approach.length - 1];
   const stops = [entry];
   const path = [...approach];
@@ -93,14 +105,22 @@ function buildTour(
     stops.push(best);
   }
 
+  const wander = path.length - approach.length;
+  // I gate valgono nei due sensi: la strada migliore da casa, al contrario, è la migliore per tornare.
+  const back = home ? StarGraph.trace(home, path[path.length - 1]).reverse() : [];
+  if (home && !back.length) return undefined;
+  path.push(...back.slice(1));
+  const returnJumps = Math.max(0, back.length - 1);
+
   const averageScore = stops.reduce((sum, i) => sum + scoreOf(i), 0) / stops.length;
   const worst = Math.min(...path.slice(1).map(scoreOf), 100);
   const relic = RELIC_VALUE[graph.systems[entry].pirate] ?? 10;
   const travelJumps = approach.length - 1;
-  const wander = path.length - approach.length;
-  const rating = averageScore + relic * 0.6 + stops.length * 4 - travelJumps * 1.1 - wander * 1.2 - (100 - worst) * 0.35;
+  /** Pericolo sommato su tutta la strada, in salti equivalenti. */
+  const exposure = path.slice(1).reduce((sum, i) => sum + travelCost(scoreOf(i)) - 1, 0);
+  const rating = averageScore + relic * 0.6 + stops.length * 4 - travelJumps * 1.1 - wander * 1.2 - returnJumps * 0.8 - exposure * 2 - (100 - worst) * 0.35;
   const { region, pirate } = graph.systems[entry];
-  return { path, stops, entry, travelJumps, averageScore, worst, rating, region, pirate };
+  return { path, stops, entry, travelJumps, returnJumps, averageScore, worst, rating, region, pirate };
 }
 
 /** Scarta le proposte che condividono sistemi con una già scelta. */

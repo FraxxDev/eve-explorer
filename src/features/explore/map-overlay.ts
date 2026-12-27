@@ -9,6 +9,10 @@ export interface Scene {
   stops: number[];
   done: ReadonlySet<number>;
   avoid: Set<number>;
+  /** Punto di `path` in cui inizia il ritorno. */
+  turn: number;
+  /** Luoghi salvati: sistema e nome scelto dall'utente. */
+  places: ReadonlyMap<number, string>;
   wormholes: Wormhole[];
   pilot?: number;
   selected?: number;
@@ -17,13 +21,14 @@ export interface Scene {
 
 const ROUTE = '#e0a03c';
 const ACCENT = '#66c3dd';
+const PLACE = '#f0d27a';
 const PULSE_LIFE = 20_000;
 
 /** Rettangolo occupato da un'etichetta: sinistra, alto, destra, basso. */
 type Box = [number, number, number, number];
 
 export class OverlayLayer {
-  scene: Scene = { path: [], progress: 0, stops: [], done: new Set(), avoid: new Set(), wormholes: [] };
+  scene: Scene = { path: [], progress: 0, stops: [], done: new Set(), avoid: new Set(), places: new Map(), wormholes: [], turn: Infinity };
   private camera!: MapCamera;
   private pulses: { index: number; born: number }[] = [];
   private readonly canvas: HTMLCanvasElement;
@@ -96,7 +101,16 @@ export class OverlayLayer {
     ctx.lineWidth = 2;
     ctx.strokeStyle = 'rgb(224 160 60 / 35%)';
     this.line(scene.path.slice(0, scene.progress + 1));
-    const ahead = scene.path.slice(scene.progress);
+    // Il ritorno è tratteggiato: spesso ripassa sopra l'andata.
+    const back = scene.path.slice(Math.max(scene.turn, scene.progress));
+    if (back.length > 1) {
+      ctx.setLineDash([1, 7]);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ROUTE;
+      this.line(back);
+      ctx.setLineDash([]);
+    }
+    const ahead = scene.path.slice(scene.progress, scene.turn + 1);
     ctx.lineWidth = 7;
     ctx.strokeStyle = 'rgb(224 160 60 / 20%)';
     this.line(ahead);
@@ -177,13 +191,13 @@ export class OverlayLayer {
     ctx.font = '11px sans-serif';
     const { scene } = this;
     const close = this.camera.zoom >= 3.2;
-    const first = [scene.selected, scene.pilot, ...scene.stops, ...scene.path].filter((i) => i !== undefined);
+    const first = [...scene.places.keys(), scene.selected, scene.pilot, ...scene.stops, ...scene.path].filter((i) => i !== undefined);
     const highlighted = new Set(first);
     const taken: Box[] = scene.stops.map((i) => {
       const p = this.camera.toScreen(i);
       return [p.x - 10, p.y - 10, p.x + 10, p.y + 10];
     });
-    for (const index of highlighted) this.label(index, '#ffe2ae', taken);
+    for (const index of highlighted) this.label(index, scene.places.has(index) ? PLACE : '#ffe2ae', taken);
     if (!close) return;
     for (const s of this.graph.systems) if (!highlighted.has(s.index)) this.label(s.index, '#aebbc1', taken);
   }
@@ -193,7 +207,8 @@ export class OverlayLayer {
     const { ctx } = this;
     const p = this.camera.toScreen(index);
     if (p.x < -80 || p.y < -20 || p.x > this.camera.width + 20 || p.y > this.camera.height + 20) return;
-    const text = this.graph.systems[index].name;
+    const place = this.scene.places.get(index);
+    const text = place ? `★ ${place}` : this.graph.systems[index].name;
     const width = ctx.measureText(text).width;
     const spots = [[13, 0], [-13 - width, 0], [-width / 2, -17], [-width / 2, 17]];
     for (const [dx, dy] of spots) {
@@ -231,6 +246,7 @@ export class OverlayLayer {
       ctx.lineTo(p.x - 5, p.y + 5);
       ctx.stroke();
     }
+    for (const index of scene.places.keys()) this.ring(index, 8, PLACE, 2);
     if (scene.hovered !== undefined) this.ring(scene.hovered, 9, '#ffffff', 1);
     if (scene.selected !== undefined) this.ring(scene.selected, 14, ACCENT, 2);
     if (scene.pilot !== undefined) {

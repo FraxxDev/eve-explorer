@@ -1,5 +1,6 @@
 /** Preferenze dell'utente, salvate automaticamente. */
 import { db } from '../db.ts';
+import type { Place } from './places.ts';
 
 export type SkillMode = 'none' | 'alpha' | 'all5' | 'pilot';
 
@@ -11,7 +12,15 @@ const DEFAULTS = {
   minScore: 70,
   useWormholes: false,
   liveKills: true,
+  showLegend: true,
   avoid: [] as number[],
+  places: [] as Place[],
+  returnTrip: true,
+  /** Reinvia la rotta al gioco ogni volta che cambia. */
+  autoSend: false,
+  /** Oggetti osservati nel Mercato. */
+  watch: [] as number[],
+  marketHub: 'Jita',
   skillMode: 'alpha' as SkillMode,
   accounting: 0,
   allowLowsecSale: false,

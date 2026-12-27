@@ -1,6 +1,6 @@
 /** Punteggio di sicurezza 0-100 di un sistema, con i motivi in chiaro. */
 import { EXPLORER_VICTIMS } from '../config.ts';
-import type { Band } from './graph.ts';
+import type { Band, StarGraph } from './graph.ts';
 
 export interface Activity {
   jumps: number;
@@ -22,6 +22,13 @@ export interface Kill {
   npc: boolean;
 }
 
+export interface Nearby {
+  /** Navi distrutte nell'ultima ora entro NEAR_JUMPS salti. */
+  kills: number;
+  /** Le stesse, pesate per distanza e aggiunte a quelle più vecchie. */
+  heat: number;
+}
+
 export interface RiskInput {
   band: Band;
   activity: Activity;
@@ -29,7 +36,11 @@ export interface RiskInput {
   /** false se le kill delle ultime 24h non sono ancora state scaricate. */
   killsLoaded: boolean;
   gates: number;
+  /** Pericolo che arriva dai sistemi vicini (vedi `spreadHeat`). */
+  nearby?: Nearby;
   playerSov: boolean;
+  /** Sistema wormhole: CCP non pubblica traffico e la local non mostra chi c'è. */
+  blind?: boolean;
   incursion: boolean;
   /** Piloti letti dal giocatore sulla mappa in gioco (ultimi 30 minuti). */
   pilots?: number;
@@ -55,6 +66,15 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 /** In highsec CONCORD punisce chi attacca: a parità di kill il rischio è molto minore. */
 const PVP_WEIGHT: Record<Band, number> = { high: 0.35, low: 0.9, null: 1 };
+/**
+ * Peso di una kill a 1, 2 e 3 salti. Misurato su 8.400 kill di 24 ore (27/12/2026): in un sistema
+ * quieto da 6 ore, una kill a 1 salto nell'ultima ora rende da 6 a 7 volte più probabile che
+ * qualcuno muoia lì nei 30 minuti dopo; a 2 e 3 salti da 1,5 a 3 volte.
+ */
+const NEAR_WEIGHTS = [1, 0.5, 0.35];
+export const NEAR_JUMPS = NEAR_WEIGHTS.length;
+/** Quanto conta una kill più vecchia di un'ora rispetto a una fresca. */
+const OLDER = 0.3;
 const isStargate = (id: number) => id >= 50_000_000 && id < 60_000_000;
 
 export function levelOf(score: number): RiskLevel {
@@ -70,6 +90,33 @@ export function isCamped(kills: Kill[], now: number): boolean {
     perGate.set(k.locationId, (perGate.get(k.locationId) ?? 0) + 1);
   }
   return Math.max(0, ...perGate.values()) >= 2;
+}
+
+const decay = (kills: Kill[], now: number) => kills.reduce((sum, k) => sum + Math.exp(-(now - k.time) / (8 * HOUR)), 0);
+
+/** Kill PvP di un sistema: quelle dell'ultima ora e il peso di quelle più vecchie. */
+export function killHeat(kills: Kill[], activity: Activity, now: number): Nearby {
+  const pvp = kills.filter((k) => !k.npc && now - k.time <= 24 * HOUR);
+  const recent = Math.max(activity.shipKills, pvp.filter((k) => now - k.time <= HOUR).length);
+  return { kills: recent, heat: recent + OLDER * decay(pvp.filter((k) => now - k.time > HOUR), now) };
+}
+
+/** Distribuisce le kill di ogni sistema su quelli raggiungibili in pochi salti: chi caccia si sposta. */
+export function spreadHeat(graph: StarGraph, sources: Map<number, Nearby>): Map<number, Nearby> {
+  const total = new Map<number, Nearby>();
+  for (const [origin, { kills, heat }] of sources) {
+    if (!kills && !heat) continue;
+    const seen = new Set([origin]);
+    let ring = [origin];
+    for (const weight of NEAR_WEIGHTS) {
+      ring = ring.flatMap((i) => graph.neighbours[i]).filter((i) => !seen.has(i) && seen.add(i));
+      for (const i of ring) {
+        const sum = total.get(i) ?? { kills: 0, heat: 0 };
+        total.set(i, { kills: sum.kills + kills, heat: sum.heat + heat * weight });
+      }
+    }
+  }
+  return total;
 }
 
 export function assess(input: RiskInput): Risk {
@@ -90,8 +137,11 @@ export function assess(input: RiskInput): Risk {
   danger(Math.min(36, hourly * 14), `${hourly} ${hourly === 1 ? 'nave distrutta' : 'navi distrutte'} nell'ultima ora`);
   danger(Math.min(24, last30 * 14), `${last30} kill negli ultimi 30 minuti`);
 
+  const { nearby } = input;
+  if (nearby) danger(Math.min(30, 13 * Math.log1p(nearby.heat)), nearby.kills ? `${nearby.kills} ${nearby.kills === 1 ? 'nave distrutta' : 'navi distrutte'} entro ${NEAR_JUMPS} salti nell'ultima ora` : `Kill nelle ultime ore entro ${NEAR_JUMPS} salti`);
+
   const older = pvp.filter((k) => now - k.time > HOUR);
-  const decayed = older.reduce((sum, k) => sum + Math.exp(-(now - k.time) / (8 * HOUR)), 0);
+  const decayed = decay(older, now);
   danger(Math.min(20, decayed * 5), `${older.length} kill PvP nelle ultime 24 ore`);
 
   const explorers = pvp.filter((k) => EXPLORER_VICTIMS.has(k.victimShip)).length;
@@ -103,6 +153,7 @@ export function assess(input: RiskInput): Risk {
   if (!lawful && activity.jumps > 3) penalty(Math.min(22, 4 * Math.log2(activity.jumps / 3)), `Traffico: ${activity.jumps} salti nell'ultima ora`);
   if (!lawful) penalty(Math.min(10, activity.npcKills / 60), `Residenti attivi: ${activity.npcKills} NPC uccisi nell'ultima ora`);
   if (input.pilots) penalty(Math.min(48, input.pilots * 14), `${input.pilots} piloti visti sulla mappa in gioco`);
+  if (input.blind) penalty(25, 'Wormhole: traffico sconosciuto e local vuota');
   if (input.incursion) penalty(30, 'Incursione Sansha in corso');
   if (input.playerSov) penalty(4, 'Territorio di un\'alleanza di giocatori');
   if (!lawful && input.gates === 1) penalty(4, 'Vicolo cieco: un solo gate di uscita');

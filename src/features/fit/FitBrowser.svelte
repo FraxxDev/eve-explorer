@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { CORVETTE_HULLS, EXPLORER_HULLS } from '../../lib/config.ts';
   import type { SlotKind } from '../../lib/data/types.ts';
   import { game } from '../../lib/state/game.svelte.ts';
@@ -61,7 +62,7 @@
     <div class="body flush list">
       {#if tab === 'hulls'}
         {#if !query}
-          <h3>Consigliate per esplorare</h3>
+          <h3>Consigliate per esplorare <Help about="slots" /></h3>
           {#each EXPLORER_HULLS as id (id)}{@render hull(id)}{/each}
           <h3>Corvette, quasi gratis</h3>
           {#each CORVETTE_HULLS as id (id)}{@render hull(id)}{/each}

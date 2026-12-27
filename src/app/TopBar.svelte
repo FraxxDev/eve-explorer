@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../lib/ui/Help.svelte';
   import { game } from '../lib/state/game.svelte.ts';
   import { intel } from '../lib/state/intel.svelte.ts';
   import { pilot } from '../lib/state/pilot.svelte.ts';
@@ -18,7 +19,7 @@
   <strong>EVE Explorer</strong>
   <span title="Ora di gioco">{eveTime} <span class="dim">EVE</span></span>
   <span class={['live', { on: intel.live }]} title="Kill in tempo reale da zKillboard"><span class="optional">{intel.live ? 'Kill in diretta' : 'Diretta spenta'}</span></span>
-  <span class="dim optional">Traffico CCP: {intel.updated ? ago(intel.updated, now) : 'in arrivo…'}</span>
+  <span class="dim optional">Traffico CCP: {intel.updated ? ago(intel.updated, now) : 'in arrivo…'} <Help about="traffic" /></span>
   <span class="grow"></span>
   {#if pilot.session}
     {#if here}<span><Sec value={here.security} /> {here.name}</span>{/if}

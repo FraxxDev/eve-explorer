@@ -87,3 +87,48 @@ export function sellInto(orders: Order[], quantity: number): Sale {
 
 /** Un'offerta sotto la metà del prezzo medio è quasi sempre una trappola. */
 export const isLowball = (price: number, reference: number): boolean => reference > 0 && price < reference * 0.5;
+
+export interface DayPrice {
+  /** Mezzanotte UTC, in millisecondi. */
+  day: number;
+  average: number;
+  highest: number;
+  lowest: number;
+  volume: number;
+}
+
+export interface Level {
+  price: number;
+  volume: number;
+}
+
+/** Ordini raggruppati per prezzo, dal più conveniente per chi guarda. */
+export function levels(orders: Order[], side: 'buy' | 'sell'): Level[] {
+  const byPrice = new Map<number, number>();
+  for (const o of orders) byPrice.set(o.price, (byPrice.get(o.price) ?? 0) + o.volume);
+  const sign = side === 'sell' ? 1 : -1;
+  return [...byPrice].map(([price, volume]) => ({ price, volume })).sort((a, b) => sign * (a.price - b.price));
+}
+
+const DAY = 86_400_000;
+
+/** Giorni di scambio compresi negli ultimi `days` giorni dello storico. */
+export const lastDays = (history: DayPrice[], days: number): DayPrice[] => {
+  const end = history.at(-1)?.day ?? 0;
+  return history.filter((d) => d.day > end - days * DAY);
+};
+
+/** Prezzo medio per pezzo scambiato negli ultimi `days` giorni. */
+export function averageOver(history: DayPrice[], days: number): number | undefined {
+  const recent = lastDays(history, days);
+  const volume = recent.reduce((sum, d) => sum + d.volume, 0);
+  return volume ? recent.reduce((sum, d) => sum + d.average * d.volume, 0) / volume : undefined;
+}
+
+/** Variazione tra l'ultima settimana e quella prima: 0.1 = +10%. */
+export function weeklyChange(history: DayPrice[]): number | undefined {
+  const end = history.at(-1)?.day ?? 0;
+  const now = averageOver(history, 7);
+  const before = averageOver(history.filter((d) => d.day <= end - 7 * DAY && d.day > end - 14 * DAY), 7);
+  return now && before ? now / before - 1 : undefined;
+}

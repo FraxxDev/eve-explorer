@@ -27,12 +27,48 @@
   .boot { height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--gap-3); color: var(--text-dim); }
   .boot svg { color: var(--accent); }
 
+  .welcome {
+    position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; justify-items: center; gap: var(--gap-3);
+    background: radial-gradient(ellipse at center, #0e1519 0, var(--bg) 60%); cursor: pointer; transition: opacity 600ms ease-out;
+  }
+  .welcome.leaving { opacity: 0; pointer-events: none; }
+  .welcome > * { transition: transform 600ms ease-out; }
+  .welcome.leaving > p { transform: scale(1.12); }
+  .welcome p { padding: 0 var(--gap-3); font-size: clamp(22px, 5vw, 40px); font-weight: 300; letter-spacing: 0.06em; text-align: center; }
+  /* La lettera finale, invisibile, tiene il posto: il testo non balla. */
+  .welcome p span { position: relative; white-space: pre; }
+  .welcome p i { font-style: normal; opacity: 0; }
+  .welcome p b { position: absolute; inset: 0; font-weight: 300; text-align: center; color: var(--accent); opacity: 0.7; }
+  .welcome p .settled i { opacity: 1; color: var(--text-bright); }
+  .welcome .bar { width: min(260px, 60vw); height: 1px; background: var(--line); }
+  .welcome .bar i { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 8px var(--accent); transform-origin: left; }
+  .welcome small { min-height: 1.5em; color: var(--text-dim); }
+
+  /* Ingresso dell'app dopo il benvenuto: la mappa emerge, il resto arriva dai bordi. */
+  .entering { --from-left: translateX(-40px); --from-right: translateX(40px); overflow: hidden; }
+  .entering :is(.neocom, .topbar, .dock, .map-toolbar, .legend) { animation: enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .entering .neocom { --from: var(--from-left); animation-delay: 200ms; }
+  .entering .topbar { --from: translateY(-100%); animation-delay: 200ms; }
+  .entering .dock.left { --from: var(--from-left); animation-delay: 500ms; }
+  .entering .dock.right { --from: var(--from-right); animation-delay: 500ms; }
+  .entering .map-toolbar { --from: translateY(-24px); animation-delay: 650ms; }
+  .entering .legend { --from: translateY(40px); animation-delay: 800ms; }
+  .entering .map { animation: emerge 1300ms cubic-bezier(0.15, 0.7, 0.2, 1) both; }
+  .entering .content > :not(.explore) { --from: translateY(24px); animation: enter 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 350ms both; }
+  @keyframes enter { from { opacity: 0; transform: var(--from); } }
+  @keyframes emerge { from { opacity: 0; transform: scale(1.25); } }
+
   .notices { position: fixed; right: var(--gap-3); bottom: var(--gap-3); z-index: 50; display: flex; flex-direction: column; gap: var(--gap-2); max-width: 380px; }
   .notice { padding: var(--gap-2) var(--gap-3); background: #0a0c0e; border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); text-align: left; cursor: pointer; animation: notice-in 180ms ease-out; }
   .notice.good { border-left-color: var(--good); color: var(--text); }
   .notice.warn { border-left-color: var(--warn); color: var(--text); }
   .notice.bad { border-left-color: var(--bad); color: var(--text); }
   @keyframes notice-in { from { transform: translateX(16px); opacity: 0; } }
+
+  /* Con i pannelli in colonna si entra solo dal basso, senza sbordare di lato. */
+  @media (max-width: 960px) {
+    .entering { --from-left: translateY(24px); --from-right: translateY(24px); }
+  }
 
   @media (max-width: 760px) {
     .shell { grid-template: var(--topbar) minmax(0, 1fr) 54px / minmax(0, 1fr); }

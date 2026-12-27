@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import './sell.css';
   import { go } from '../../app/router.svelte.ts';
   import { getCargo } from '../../lib/api/character.ts';
@@ -64,8 +65,8 @@
       {#if pilot.session}<button class="btn" onclick={readShip}><Icon name="download" />Leggi dalla nave</button>{/if}
       {#if parsed.unknown.length}<p class="note warn">Non riconosciuti: {parsed.unknown.slice(0, 5).join(', ')}{parsed.unknown.length > 5 ? '…' : ''}</p>{/if}
       <div class="field"><span>Ti trovi in</span><SystemSearch value={origin} placeholder="Sistema attuale" onpick={(s) => (cargo.origin = s.id)} /></div>
-      <label class="field"><span>Skill Accounting: <b class="bright">{settings.accounting}</b> (tassa {dec(salesTax(settings.accounting) * 100)}%)</span><input type="range" min="0" max="5" bind:value={settings.accounting} disabled={!!pilot.skills} /></label>
-      <label class="switch"><input type="checkbox" bind:checked={settings.allowLowsecSale} /> Includi stazioni in lowsec</label>
+      <label class="field"><span>Skill Accounting: <b class="bright">{settings.accounting}</b> (tassa {dec(salesTax(settings.accounting) * 100)}%) <Help about="accounting" /></span><input type="range" min="0" max="5" bind:value={settings.accounting} disabled={!!pilot.skills} /></label>
+      <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.allowLowsecSale} /> Includi stazioni in lowsec</label><Help about="lowsec" /></div>
       <button class="btn primary" onclick={search} disabled={searching || !parsed.lines.length || !origin}>{searching ? 'Confronto i mercati…' : 'Trova dove vendere'}</button>
       <p class="dim small">{parsed.lines.length} oggetti diversi · {dec(volume)} m³</p>
     </div>

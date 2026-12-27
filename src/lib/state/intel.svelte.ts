@@ -3,7 +3,7 @@ import { incursionSystems, playerSovereignty, systemActivity } from '../api/esi.
 import { hubConnections } from '../api/evescout.ts';
 import { followLiveKills, regionKills } from '../api/zkill.ts';
 import type { StarSystem, Wormhole } from '../domain/graph.ts';
-import { assess, type Activity, type Kill, type Risk } from '../domain/risk.ts';
+import { assess, killHeat, spreadHeat, type Activity, type Kill, type Nearby, type Risk } from '../domain/risk.ts';
 import { game } from './game.svelte.ts';
 
 const DAY = 86_400_000;
@@ -23,6 +23,7 @@ class Intel {
   private kills = new Map<number, Map<number, Kill>>();
   private loadedRegions = new Set<number>();
   private risks = new Map<number, Risk>();
+  private near?: Map<number, Nearby>;
   private listeners = new Set<(kill: Kill) => void>();
 
   async refresh(): Promise<void> {
@@ -92,8 +93,8 @@ class Intel {
       risk = assess({
         band: system.band,
         activity: this.activityOf(system.id), kills: this.killsIn(system.id), killsLoaded: this.loadedRegions.has(system.regionId),
-        gates: game.graph.neighbours[system.index].length, playerSov: system.id in this.owners,
-        incursion: this.incursions.has(system.id), pilots: this.pilots[system.id], now: Date.now(),
+        gates: game.graph.neighbours[system.index].length, playerSov: system.id in this.owners, nearby: this.nearbyHeat().get(system.index),
+        incursion: this.incursions.has(system.id), blind: system.regionId >= 11_000_000, pilots: this.pilots[system.id], now: Date.now(),
       });
       this.risks.set(system.index, risk);
     }
@@ -101,6 +102,20 @@ class Intel {
   }
 
   scoreOf = (index: number): number => this.riskOf(game.graph.systems[index]).score;
+
+  /** Pericolo dai sistemi vicini, calcolato una volta per aggiornamento. */
+  private nearbyHeat(): Map<number, Nearby> {
+    if (!this.near) {
+      const sources = new Map<number, Nearby>();
+      const now = Date.now();
+      for (const id of new Set([...Object.keys(this.activity).map(Number), ...this.kills.keys()])) {
+        const system = game.graph.get(id);
+        if (system) sources.set(system.index, killHeat(this.killsIn(id), this.activityOf(id), now));
+      }
+      this.near = spreadHeat(game.graph, sources);
+    }
+    return this.near;
+  }
 
   private store(kill: Kill): void {
     if (Date.now() - kill.time > DAY) return;
@@ -111,6 +126,7 @@ class Intel {
 
   private changed(): void {
     this.risks.clear();
+    this.near = undefined;
     this.version++;
   }
 }

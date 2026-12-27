@@ -1,8 +1,10 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { int, isk } from '../../lib/ui/format.ts';
   import Icon from '../../lib/ui/Icon.svelte';
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
+  import { openItem } from '../market/market.svelte.ts';
   import type { Buyer } from './find-buyers.ts';
 
   const { buyers, searched, ontravel }: { buyers: Buyer[]; searched: boolean; ontravel: (buyer: Buyer) => void } = $props();
@@ -11,7 +13,7 @@
 </script>
 
 <section class="panel">
-  <header><h2 class="grow">Dove vendere</h2><span class="dim small">Netto, tasse già tolte</span></header>
+  <header><h2 class="grow">Dove vendere <Help about="selling" /></h2><span class="dim small">Netto, tasse già tolte</span></header>
   <div class="body flush list">
     {#each buyers as buyer, i (buyer.key)}
       {const kept = $derived(buyer.lines.filter((l) => l.lowball || l.sold < l.quantity))}
@@ -27,7 +29,7 @@
             {#if buyer.station}<p>Attracca a <b class="bright">{buyer.station}</b></p>{/if}
             <table class="table"><thead><tr><th>Oggetto</th><th class="num">Quantità</th><th class="num">Ricavo lordo</th></tr></thead><tbody>
               {#each buyer.lines as line (line.typeId)}
-                <tr><td>{line.name}</td><td class="num">{int(line.sold)}/{int(line.quantity)}</td>
+                <tr><td><button class="link" title="Apri nel Mercato" onclick={() => openItem(line.typeId)}>{line.name}</button></td><td class="num">{int(line.sold)}/{int(line.quantity)}</td>
                   <td class="num">{#if line.lowball}<span class="warn">offerta troppo bassa, tienilo</span>{:else if !line.sold}<span class="dim">nessun compratore</span>{:else}{isk(line.total)}{/if}</td></tr>
               {/each}
             </tbody></table>

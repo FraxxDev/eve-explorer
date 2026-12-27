@@ -7,6 +7,7 @@
     { section: 'explore', label: 'Esplora' },
     { section: 'fit', label: 'Fit' },
     { section: 'sell', label: 'Vendi' },
+    { section: 'market', label: 'Mercato' },
     { section: 'sites', label: 'Siti' },
     { section: 'profile', label: 'Profilo' },
   ];

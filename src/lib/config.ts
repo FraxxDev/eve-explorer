@@ -30,6 +30,10 @@ export const HUBS: Hub[] = [
   { name: 'Hek', station: 60005686, system: 30002053, region: 10000042 },
 ];
 
+/** Il PLEX si scambia in un mercato unico, uguale ovunque. */
+export const PLEX = 44992;
+export const PLEX_REGION = 19000001;
+
 export const THERA = 31000005;
 export const TURNUR = 30002086;
 /** Sistemi da non proporre mai: Zarzakh blocca i gate di uscita. */

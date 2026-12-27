@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import type { SlotKind } from '../../lib/data/types.ts';
   import type { FitStats } from '../../lib/fitting/engine.ts';
   import { game } from '../../lib/state/game.svelte.ts';
@@ -61,7 +62,7 @@
   {/each}
   {#if stats}
     <div class="corner right">
-      <span class="dim">CPU</span><b class={{ bad: stats.cpu[0] > stats.cpu[1] }}>{stats.cpu[0].toFixed(1)}/{stats.cpu[1].toFixed(1)}</b>
+      <span class="dim"><Help about="resources" /> CPU</span><b class={{ bad: stats.cpu[0] > stats.cpu[1] }}>{stats.cpu[0].toFixed(1)}/{stats.cpu[1].toFixed(1)}</b>
       <span class="dim">Power Grid</span><b class={{ bad: stats.power[0] > stats.power[1] }}>{stats.power[0].toFixed(1)}/{stats.power[1].toFixed(1)}</b>
     </div>
     <div class="corner left">

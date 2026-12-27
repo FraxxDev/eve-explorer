@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
   import { notifyError } from '../../lib/state/notices.svelte.ts';
@@ -23,16 +24,16 @@
     view.focus(route.path);
   }
 
-  function toggleWormholes() {
+  $effect(() => {
     if (settings.useWormholes) intel.refreshWormholes().catch((e) => notifyError(e, 'EVE-Scout'));
-  }
+  });
 </script>
 
 <section class="panel planner">
   <header><h2>Pianifica il giro</h2></header>
   <div class="body stack">
     <div class="field">
-      <span>Partenza</span>
+      <span>Partenza <Help about="start" /></span>
       <div class="row">
         <SystemSearch value={start} placeholder="Sistema di partenza" onpick={(s) => (settings.startSystem = s.id)} />
         {#if pilot.systemId}
@@ -40,10 +41,11 @@
         {/if}
       </div>
     </div>
-    <label class="field"><span>Distanza massima: <b class="bright">{settings.maxJumps} salti</b></span><input type="range" min="5" max="50" bind:value={settings.maxJumps} /></label>
-    <label class="field"><span>Sistemi da visitare: <b class="bright">{settings.stops}</b></span><input type="range" min="3" max="12" bind:value={settings.stops} /></label>
-    <label class="field"><span>Sicurezza minima: <b class="bright">{settings.minScore}/100</b></span><input type="range" min="40" max="95" step="5" bind:value={settings.minScore} /></label>
-    <label class="switch" title="Scorciatoie temporanee segnalate dai volontari di EVE-Scout"><input type="checkbox" bind:checked={settings.useWormholes} onchange={toggleWormholes} /> Usa i wormhole Thera/Turnur</label>
+    <label class="field"><span>Distanza massima: <b class="bright">{settings.maxJumps} salti</b> <Help about="maxJumps" /></span><input type="range" min="5" max="50" bind:value={settings.maxJumps} /></label>
+    <label class="field"><span>Sistemi da visitare: <b class="bright">{settings.stops}</b> <Help about="stops" /></span><input type="range" min="3" max="12" bind:value={settings.stops} /></label>
+    <label class="field"><span>Sicurezza minima: <b class="bright">{settings.minScore}/100</b> <Help about="minScore" /></span><input type="range" min="40" max="95" step="5" bind:value={settings.minScore} /></label>
+    <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.useWormholes} /> Usa i wormhole Thera/Turnur</label><Help about="wormholes" /></div>
+    <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.returnTrip} /> Calcola anche il ritorno</label><Help about="returnTrip" /></div>
     {#if avoided.length}
       <div class="row wrap">
         <span class="dim small">Da evitare:</span>
@@ -56,13 +58,14 @@
     {#if route.status}<p class="dim small" role="status">{route.status}</p>{/if}
   </div>
   {#if route.tours.length}
+    <h3 class="tours-title">Giri proposti <Help about="tours" /></h3>
     <div class="list tours">
       {#each route.tours as tour, i (i)}
         <button class={['item tour', { on: route.selected === i }]} onclick={() => choose(i)}>
           <Score score={tour.averageScore} />
           <span class="grow">
             <b class="bright">{game.graph.systems[tour.entry].name}</b> <span class="dim">{tour.region}</span><br />
-            <span class="small dim">{tour.travelJumps} salti · {tour.stops.length} sistemi · {tour.pirate}</span>
+            <span class="small dim">{tour.travelJumps} salti · {tour.stops.length} tappe{#if tour.returnJumps}{' '}· ritorno {tour.returnJumps}{/if} · {tour.pirate}</span>
           </span>
           {#if tour.worst < 50}<span class="bad" title="Punto più rischioso del percorso: {Math.round(tour.worst)}/100"><Icon name="warn" /></span>{/if}
         </button>

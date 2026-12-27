@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
@@ -28,7 +28,8 @@
     map.resize(host.clientWidth, host.clientHeight);
     observer.observe(host);
     const start = graph.get(settings.startSystem);
-    map.camera.frame(route.path.length ? route.path : start ? around(start.index) : graph.systems.map((s) => s.index), inset);
+    if (view.pose) map.camera.apply(view.pose);
+    else map.camera.frame(route.path.length ? route.path : start ? around(start.index) : graph.systems.map((s) => s.index), inset);
     renderer = map;
     const unsubscribe = intel.onKill((kill) => {
       const system = graph.get(kill.systemId);
@@ -37,6 +38,7 @@
     return () => {
       unsubscribe();
       observer.disconnect();
+      view.pose = map.camera.pose;
       map.destroy();
     };
   });
@@ -54,8 +56,9 @@
   $effect(() => {
     if (!renderer) return;
     renderer.scene = {
-      path: route.path, progress: route.progress, stops: route.stops, done: route.done,
+      path: route.path, progress: route.progress, turn: route.turn, stops: route.stops, done: route.done,
       avoid: new Set(settings.avoid.flatMap((id) => graph.get(id)?.index ?? [])),
+      places: new Map(settings.places.flatMap((p) => { const s = graph.get(p.systemId); return s ? [[s.index, p.name] as const] : []; })),
       wormholes: settings.useWormholes ? intel.wormholes : [],
       pilot: pilot.systemId ? graph.get(pilot.systemId)?.index : undefined,
       selected: view.selected, hovered,
@@ -63,7 +66,11 @@
   });
 
   $effect(() => {
-    if (view.frame.length) renderer?.camera.frame(view.frame, inset);
+    const { frame } = view;
+    if (!renderer || !frame.length) return;
+    // Solo su richiesta: un cambio di larghezza non deve spostare la mappa.
+    renderer.camera.frame(frame, untrack(() => inset));
+    view.frame = [];
   });
 
   const local = (event: { clientX: number; clientY: number }) => {

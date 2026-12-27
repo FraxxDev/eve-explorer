@@ -8,13 +8,19 @@ Leggi solo i file della riga che ti serve.
 | Colori, spazi, font | `src/styles/tokens.css` |
 | Pulsanti, campi, liste, pannelli | `src/styles/controls.css`, `panels.css` |
 | Barra laterale, barra in alto | `src/app/` |
+| Benvenuto all'apertura | `src/app/Welcome.svelte` |
 | Aspetto di una sezione | `src/features/<sezione>/<sezione>.css` |
 | Mappa: stelle / rotta ed etichette / zoom | `src/features/explore/map-stars.ts` / `map-overlay.ts` / `map-camera.ts` |
+| Legenda della mappa (se cambi un simbolo o un colore, aggiornala) | `src/features/explore/MapLegend.svelte`, `SCALES` in `view.svelte.ts` |
+| Testi dei "?" (voce nuova o ambigua: aggiungi qui e metti `<Help about="…" />`) | `src/lib/ui/help-texts.ts` |
+| Mappa interna del sistema | `src/features/explore/SystemMap.svelte`, `src/lib/domain/orbit.ts`, dati da `scripts/build-interiors.ts` |
+| Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza | `src/lib/domain/risk.ts` |
 | Scelta del giro | `src/lib/domain/planner.ts` |
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |
 | Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
 | Dove vendere | `src/features/sell/find-buyers.ts`, `src/lib/domain/market.ts` |
+| Mercato: dati / grafico / osservati | `src/features/market/market.svelte.ts` / `PriceChart.svelte` / `WatchList.svelte` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
 | Login e permessi | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte` |
 | Hub, navi consigliate, indirizzi API | `src/lib/config.ts` |

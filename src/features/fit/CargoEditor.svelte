@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { game } from '../../lib/state/game.svelte.ts';
   import { notify } from '../../lib/state/notices.svelte.ts';
   import { editor } from './editor.svelte.ts';
@@ -14,7 +15,7 @@
 </script>
 
 <section class="panel">
-  <header><h2>Nella stiva</h2></header>
+  <header><h2>Nella stiva <Help about="hold" /></h2></header>
   <div class="cargo">
     {#each editor.cargo as item (item.type_id)}
       <label class="row"><span class="grow">{game.typeName(item.type_id)}</span><input class="input" type="number" min="0" value={item.quantity ?? 1} onchange={(e) => editor.setCargo(item.type_id, Number(e.currentTarget.value))} /></label>

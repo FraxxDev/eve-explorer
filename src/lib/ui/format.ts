@@ -16,6 +16,10 @@ export function isk(n: number): string {
   return integer.format(n);
 }
 
+/** Prezzo per pezzo, con i decimali quando contano. */
+export const price = (n: number) => (n >= 1e9 ? isk(n) : n >= 1000 ? integer.format(n) : precise.format(n));
+export const percent = (n: number) => `${n > 0 ? '+' : ''}${decimal.format(n * 100)}%`;
+
 export function ago(time: number, now = Date.now()): string {
   const minutes = Math.max(0, Math.round((now - time) / 60_000));
   if (minutes < 1) return 'adesso';
@@ -23,7 +27,7 @@ export function ago(time: number, now = Date.now()): string {
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min fa`;
 }
 
-const SECURITY_COLORS = ['#8d3264', '#8a2a2a', '#c22a2a', '#d1480f', '#dc6c06', '#efee7f', '#71e554', '#61daa6', '#4ecef8', '#3a9aeb', '#2e74df'];
+export const SECURITY_COLORS = ['#8d3264', '#8a2a2a', '#c22a2a', '#d1480f', '#dc6c06', '#efee7f', '#71e554', '#61daa6', '#4ecef8', '#3a9aeb', '#2e74df'];
 
 export const securityColor = (raw: number) => SECURITY_COLORS[Math.max(0, Math.round(displaySecurity(raw) * 10))];
 export const securityText = (raw: number) => displaySecurity(raw).toFixed(1);

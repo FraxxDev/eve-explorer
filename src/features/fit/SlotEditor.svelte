@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { game } from '../../lib/state/game.svelte.ts';
   import Icon from '../../lib/ui/Icon.svelte';
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
@@ -23,7 +24,7 @@
       </select>
     {/if}
     {#if ref.kind === 'high' || ref.kind === 'medium'}
-      <button class={['btn', { on: item.state === 'active' }]} title="Conta il modulo come acceso nei calcoli" onclick={() => editor.setState(ref, item.state === 'active' ? 'online' : 'active')}>{item.state === 'active' ? 'Acceso' : 'Spento'}</button>
+      <button class={['btn', { on: item.state === 'active' }]} onclick={() => editor.setState(ref, item.state === 'active' ? 'online' : 'active')}>{item.state === 'active' ? 'Acceso' : 'Spento'}</button><Help about="active" />
     {/if}
     <button class="btn icon danger" aria-label="Smonta {module.name}" title="Smonta" onclick={() => editor.removeSlot(ref)}><Icon name="trash" /></button>
   {:else}

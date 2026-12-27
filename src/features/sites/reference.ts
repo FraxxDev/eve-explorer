@@ -18,3 +18,12 @@ export const TIPS = [
   'Dopo due hack falliti il contenitore si distrugge. Un Cargo Scanner I nello slot libero ti mostra prima cosa contiene.',
   'Quando la stiva vale più di quanto vuoi rischiare, vai a vendere.',
 ];
+
+export const WORDS: [string, string][] = [
+  ['Local', 'La chat che elenca chi è nel tuo sistema. Nei wormhole non mostra nessuno finché non scrive.'],
+  ['Safe spot', 'Un punto nello spazio salvato da te, lontano da gate e pianeti: lì è molto più difficile trovarti.'],
+  ['Scanner direzionale', 'Mostra navi e sonde vicine, fino a circa 14 AU. Le sonde da combattimento vogliono dire che ti stanno cercando.'],
+  ['Gate camp', 'Giocatori appostati a un gate per distruggere chi arriva.'],
+  ['Highsec, lowsec, nullsec', 'Sistemi da 0.5 in su, da 0.1 a 0.4, da 0.0 in giù. Solo in highsec la polizia (CONCORD) punisce chi ti attacca.'],
+  ['Hub', 'Le stazioni dove si concentra il commercio: Jita, Amarr, Dodixie, Rens e Hek.'],
+];

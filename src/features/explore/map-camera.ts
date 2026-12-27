@@ -5,7 +5,7 @@ const MIN_ZOOM = 0.35;
 const MAX_ZOOM = 14;
 const FLIGHT = 700;
 
-interface Pose {
+export interface Pose {
   x: number;
   y: number;
   zoom: number;
@@ -24,6 +24,11 @@ export class MapCamera {
   constructor(graph: StarGraph, calm: boolean) {
     this.graph = graph;
     this.calm = calm;
+  }
+
+  /** Inquadratura attuale, o quella a cui sta arrivando. */
+  get pose(): Pose {
+    return this.flight?.to ?? { x: this.x, y: this.y, zoom: this.zoom };
   }
 
   pan(dx: number, dy: number): void {
@@ -85,7 +90,7 @@ export class MapCamera {
     if (t === 1) this.flight = undefined;
   }
 
-  private apply(pose: Pose): void {
+  apply(pose: Pose): void {
     this.x = pose.x;
     this.y = pose.y;
     this.zoom = pose.zoom;

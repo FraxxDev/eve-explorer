@@ -6,6 +6,7 @@ import { acceptsAt, isLowball, salesTax, sellInto, type CargoLine, type Order } 
 import { travelCost } from '../../lib/domain/planner.ts';
 import { game } from '../../lib/state/game.svelte.ts';
 import { intel } from '../../lib/state/intel.svelte.ts';
+import { jumpsFrom } from '../../lib/state/reach.ts';
 import { settings } from '../../lib/state/settings.svelte.ts';
 
 export interface SoldLine extends CargoLine {
@@ -48,7 +49,7 @@ export async function findBuyers(cargo: CargoLine[], origin: number): Promise<Bu
   const evaluate = (region: number, station: number, system: StarSystem, hubName?: string): Buyer | undefined => {
     const path = StarGraph.trace(tree, system.index);
     if (!path.length) return undefined;
-    const reach = rangeFrom(graph, system.index);
+    const reach = jumpsFrom(system.index);
     const lines = cargo.map((line): SoldLine => {
       const usable = orders.get(`${region}:${line.typeId}`)!.filter((o) => acceptsAt(o, station, system.id, reach));
       const fair = usable.filter((o) => !isLowball(o.price, reference[line.typeId] ?? 0));
@@ -94,16 +95,4 @@ function nearbyRegions(graph: StarGraph, tree: PathTree): number[] {
 
 function localStations(orders: Order[]): Map<number, number> {
   return new Map(orders.filter((o) => isNpcStation(o.station)).map((o) => [o.station, o.systemId]));
-}
-
-const trees = new Map<number, PathTree>();
-/** Salti reali da un sistema, per il raggio degli ordini d'acquisto. */
-function rangeFrom(graph: StarGraph, index: number): (systemId: number) => number {
-  let tree = trees.get(index);
-  if (!tree) trees.set(index, (tree = graph.explore(index, { maxHops: 40 })));
-  return (systemId) => {
-    const target = graph.get(systemId);
-    const hops = target ? tree.hops[target.index] : -1;
-    return hops < 0 ? Infinity : hops;
-  };
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { allianceName } from '../../lib/api/esi.ts';
   import { RELIC_VALUE } from '../../lib/data/pirates.ts';
   import type { StarSystem } from '../../lib/domain/graph.ts';
@@ -12,6 +13,7 @@
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
   import PilotsInput from './PilotsInput.svelte';
+  import PlaceEditor from './PlaceEditor.svelte';
   import { view } from './view.svelte.ts';
 
   const { system }: { system: StarSystem } = $props();
@@ -42,31 +44,37 @@
       <div>
         <p>{system.region} <span class="dim">› {system.constellation}</span></p>
         <p class="dim small">
-          {#if system.pirate}{system.pirate}{#if system.band === 'null' && RELIC_VALUE[system.pirate]}, relic da circa {dec(RELIC_VALUE[system.pirate])} M{/if}{/if}
+          {#if system.pirate}{system.pirate}{#if system.band === 'null' && RELIC_VALUE[system.pirate]}, relic da circa {dec(RELIC_VALUE[system.pirate])} M <Help about="relic" />{/if}{/if}
           {#if system.stations}· {system.stations} stazioni NPC{/if}
         </p>
         {#if owner}{#await allianceName(owner) then name}<p class="small">Territorio di {name}</p>{:catch}{''}{/await}{/if}
       </div>
     </div>
-    {#if risk.campSuspected}<p class="note bad">Possibile gate camp: evita di saltare qui adesso.</p>{/if}
+    {#if risk.campSuspected}<p class="note bad">Possibile gate camp: evita di saltare qui adesso. <Help about="camp" /></p>{/if}
 
     <div class="system-actions">
       <button class="btn" onclick={() => { route.goTo(system.index); view.focus(route.path); }}><Icon name="flag" />Rotta qui</button>
       <button class="btn" onclick={() => route.extend(system.index)} disabled={!route.path.length}><Icon name="plus" />Aggiungi tappa</button>
       <button class="btn" onclick={() => (settings.startSystem = system.id)}><Icon name="explore" />Parti da qui</button>
-      <button class={['btn danger', { on: avoided }]} onclick={toggleAvoid}><Icon name="ban" />{avoided ? 'Non evitare' : 'Evita'}</button>
+      <button class={['btn danger', { on: avoided }]} title="Giri e rotte non passeranno da qui" onclick={toggleAvoid}><Icon name="ban" />{avoided ? 'Non evitare' : 'Evita'}</button>
+      <button class="btn wide" onclick={() => (view.inside = system.index)}><Icon name="orbit" />Guarda gate e stazioni</button>
     </div>
 
+    <PlaceEditor {system} />
+
+    <div>
+    <h3>Nell'ultima ora <Help about="activity" /></h3>
     <dl class="stats">
       <div><dt>Salti</dt><dd>{activity.jumps}</dd></div>
       <div><dt>Navi perse</dt><dd>{activity.shipKills}</dd></div>
       <div><dt>Capsule</dt><dd>{activity.podKills}</dd></div>
       <div><dt>NPC uccisi</dt><dd>{activity.npcKills}</dd></div>
     </dl>
+    </div>
     <PilotsInput {system} />
 
     <div>
-      <h3>Perché questo punteggio</h3>
+      <h3>Perché questo punteggio <Help about="score" /></h3>
       <ul class="reasons">
         {#each risk.reasons as reason (reason.text)}<li><span class="grow">{reason.text}</span>{#if reason.points}<span class="bad">{reason.points}</span>{/if}</li>
         {:else}<li class="good">Nessun segnale di pericolo</li>{/each}

@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import ExplorePage from '../features/explore/ExplorePage.svelte';
   import FitPage from '../features/fit/FitPage.svelte';
+  import MarketPage from '../features/market/MarketPage.svelte';
   import ProfilePage from '../features/profile/ProfilePage.svelte';
   import SellPage from '../features/sell/SellPage.svelte';
   import SitesPage from '../features/sites/SitesPage.svelte';
@@ -17,20 +18,39 @@
   import { router } from './router.svelte.ts';
   import TopBar from './TopBar.svelte';
   import { watchRoute } from './watch-route.ts';
+  import Welcome from './Welcome.svelte';
 
   const REFRESH_EVERY = 5 * 60_000;
+  /** Quanto aspettare CCP per salutare per nome chi sta tornando dal login. */
+  const LOGIN_WAIT = 4000;
+  /** Durata dell'ingresso dell'app, ritardi compresi (vedi .entering in app.css). */
+  const ENTRANCE = 1500;
+  const returning = new URLSearchParams(location.search).has('code');
   let ready = $state(false);
   let failure = $state('');
+  let welcomed = $state(false);
+  /** Vero solo durante l'ingresso, così le animazioni non si ripetono aprendo un pannello. */
+  let entering = $state(false);
+  let greeting = $state<string | undefined>();
+
+  function enter() {
+    entering = true;
+    setTimeout(() => (entering = false), ENTRANCE);
+  }
+
+  const greet = (name?: string) => (greeting ??= name ?? 'pilota');
 
   onMount(() => {
     const refresh = () => intel.refresh().catch((e) => notifyError(e, 'Dati CCP'));
     let timer: ReturnType<typeof setInterval>;
     let unwatch = () => {};
+    if (!returning) pilot.savedName().then(greet, () => greet());
     (async () => {
       try {
         await Promise.all([loadSettings(), game.load()]);
         ready = true;
-        void pilot.start();
+        void pilot.start().then(() => greet(pilot.session?.name));
+        setTimeout(greet, LOGIN_WAIT);
         void refresh();
         void announceUpdate();
         timer = setInterval(refresh, REFRESH_EVERY);
@@ -62,22 +82,23 @@
 
 {#if ready}
   {@render shell()}
-{:else}
-  <div class="boot" role="status">
-    <Icon name={failure ? 'warn' : 'explore'} size={46} />
-    <p>{failure ? `Avvio non riuscito: ${failure}` : 'Carico la mappa di New Eden…'}</p>
-  </div>
+{/if}
+{#if failure}
+  <div class="boot" role="alert"><Icon name="warn" size={46} /><p>Avvio non riuscito: {failure}</p></div>
+{:else if !welcomed}
+  <Welcome name={greeting} {ready} onleave={enter} ondone={() => (welcomed = true)} />
 {/if}
 <Notices />
 
 {#snippet shell()}
-  <div class="shell">
+  <div class={['shell', { entering }]}>
     <Neocom />
     <TopBar />
     <main class="content">
       {#if router.section === 'explore'}<ExplorePage />
       {:else if router.section === 'fit'}<FitPage />
       {:else if router.section === 'sell'}<SellPage />
+      {:else if router.section === 'market'}<MarketPage />
       {:else if router.section === 'sites'}<SitesPage />
       {:else}<ProfilePage />{/if}
     </main>

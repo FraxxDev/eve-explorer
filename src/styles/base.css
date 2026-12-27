@@ -24,6 +24,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .dim { color: var(--text-dim); }
 .bright { color: var(--text-bright); }
+
+/* Nome di un luogo salvato dall'utente. */
+.place { color: var(--place); font-weight: 500; }
+.place svg { vertical-align: -3px; }
+
 .good { color: var(--good); }
 .warn { color: var(--warn); }
 .bad { color: var(--bad); }

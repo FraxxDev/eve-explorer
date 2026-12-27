@@ -43,6 +43,15 @@ class Game {
     this.latest = await latestBuild().catch(() => undefined);
   }
 
+  /** Oggetti del mercato il cui nome contiene il testo: prima quelli che iniziano così. */
+  searchTypes(text: string, limit = 10): number[] {
+    const query = text.trim().toLowerCase();
+    if (query.length < 2) return [];
+    const found = [...this.ids].filter(([name]) => name.includes(query));
+    const rank = (name: string) => (name.startsWith(query) ? 0 : 1000) + name.length;
+    return found.sort((a, b) => rank(a[0]) - rank(b[0])).slice(0, limit).map(([, id]) => id);
+  }
+
   typeName = (id: number): string => this.names.get(id) ?? this.skills[id] ?? `#${id}`;
   typeVolume = (id: number): number => this.volumes.get(id) ?? 0;
   typeId = (name: string): number | undefined => this.ids.get(name.toLowerCase());

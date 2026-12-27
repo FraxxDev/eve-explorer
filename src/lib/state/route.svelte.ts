@@ -5,8 +5,8 @@ import { intel } from './intel.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
 import { settings } from './settings.svelte.ts';
 
-/** Quante volte ripianificare mentre arrivano le kill delle regioni attraversate. */
-const REFINEMENTS = 4;
+/** Quante volte ripianificare: ogni proposta va confermata con le kill di tutte le regioni che attraversa. */
+const REFINEMENTS = 10;
 const MAX_REGIONS = 10;
 
 class Route {
@@ -17,6 +17,10 @@ class Route {
   done = $state.raw<ReadonlySet<number>>(new Set());
   tours = $state.raw<Tour[]>([]);
   selected = $state(-1);
+  /** Dove tornare a fine giro, se il ritorno è compreso. */
+  home = $state<number | undefined>();
+  /** Punto di `path` in cui inizia il ritorno. */
+  turn = $state(Infinity);
   planning = $state(false);
   status = $state('');
 
@@ -62,7 +66,8 @@ class Route {
     const tour = this.tours[i];
     if (!tour) return;
     this.selected = i;
-    this.set(tour.path, tour.stops);
+    this.home = tour.returnJumps ? tour.path[0] : undefined;
+    this.set(tour.path, tour.stops, tour.path.length - 1 - tour.returnJumps);
   }
 
   /** Rotta manuale verso un sistema, pesata sul rischio. */
@@ -70,13 +75,18 @@ class Route {
     const path = from === undefined ? [] : game.graph.path(from, index, this.search());
     if (!path.length) return notify('Sistema non raggiungibile con le esclusioni attuali', 'warn');
     this.selected = -1;
+    this.home = undefined;
     this.set(path, [index]);
   }
 
-  /** Aggiunge una tappa in coda alla rotta attuale. */
+  /** Aggiunge una tappa in coda alla rotta attuale, prima dell'eventuale ritorno. */
   extend(index: number): void {
     const last = this.path.at(-1);
     if (last === undefined) return this.goTo(index);
+    if (this.home !== undefined) {
+      this.stops = [...this.stops, index];
+      return this.reroute();
+    }
     const leg = game.graph.path(last, index, this.search());
     if (leg.length < 2) return notify('Sistema non raggiungibile', 'warn');
     this.path = [...this.path, ...leg.slice(1)];
@@ -97,7 +107,9 @@ class Route {
       path = [...path, ...leg.slice(1)];
       kept.push(stop);
     }
-    this.set(path, kept);
+    const outward = path.length - 1;
+    if (this.home !== undefined) path = [...path, ...game.graph.path(path.at(-1)!, this.home, { ...this.search(), wormholes: [] }).slice(1)];
+    this.set(path, kept, this.home === undefined ? undefined : outward);
   }
 
   /** Aggiorna l'avanzamento quando il pilota entra in un sistema. */
@@ -115,11 +127,13 @@ class Route {
   }
 
   clear(): void {
+    this.home = undefined;
     this.set([], []);
     this.selected = -1;
   }
 
-  private set(path: number[], stops: number[]): void {
+  private set(path: number[], stops: number[], turn = Infinity): void {
+    this.turn = turn;
     this.path = path;
     this.stops = stops;
     this.progress = 0;
@@ -146,12 +160,13 @@ class Route {
     return planTours(game.graph, intel.scoreOf, {
       start, maxJumps: settings.maxJumps, stops: settings.stops, minScore: settings.minScore,
       avoid: this.avoided(), wormholes: settings.useWormholes ? intel.wormholes : [],
+      returnTrip: settings.returnTrip,
     });
   }
 
   private regionsToCheck(tours: Tour[]): number[] {
     const { systems } = game.graph;
-    return [...new Set(tours.flatMap((t) => t.path.map((i) => systems[i])).filter((s) => s.band !== 'high' && s.regionId < 11_000_000).map((s) => s.regionId))];
+    return [...new Set(tours.flatMap((t) => t.path.map((i) => systems[i])).filter((s) => s.regionId < 11_000_000).map((s) => s.regionId))];
   }
 }
 

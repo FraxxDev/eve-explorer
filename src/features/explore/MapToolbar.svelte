@@ -2,11 +2,18 @@
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
+  import { settings } from '../../lib/state/settings.svelte.ts';
   import Icon from '../../lib/ui/Icon.svelte';
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
   import { COLOR_MODES, view, type ColorMode } from './view.svelte.ts';
 
   const here = $derived(pilot.systemId ? game.graph.get(pilot.systemId) : undefined);
+
+  /** Interno del sistema scelto, altrimenti di dove sei o di dove parti. */
+  function toggleInside() {
+    view.inside = view.inside === undefined ? view.selected ?? here?.index ?? route.path[route.progress] ?? game.graph.get(settings.startSystem)?.index : undefined;
+    if (view.inside !== undefined) view.selected = view.inside;
+  }
 
   function show(index: number) {
     view.selected = index;
@@ -21,4 +28,6 @@
   </select>
   <button class="btn icon" title="Inquadra la rotta" aria-label="Inquadra la rotta" disabled={!route.path.length} onclick={() => view.focus(route.remaining)}><Icon name="focus" /></button>
   {#if here}<button class="btn icon" title="Vai alla mia posizione" aria-label="Vai alla mia posizione" onclick={() => show(here.index)}><Icon name="explore" /></button>{/if}
+  <button class={['btn icon', { on: view.inside !== undefined }]} title="Interno del sistema" aria-label="Interno del sistema" aria-pressed={view.inside !== undefined} onclick={toggleInside}><Icon name="orbit" /></button>
+  <button class={['btn icon', { on: settings.showLegend }]} title="Legenda" aria-label="Legenda" aria-pressed={settings.showLegend} onclick={() => { settings.showLegend = view.inside !== undefined || !settings.showLegend; view.inside = undefined; }}><Icon name="help" /></button>
 </div>

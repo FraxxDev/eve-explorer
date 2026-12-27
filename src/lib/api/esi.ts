@@ -1,7 +1,7 @@
 /** API pubbliche CCP: attività dei sistemi, sovranità, mercato. */
 import { APP_AGENT, ESI, ESI_COMPAT_DATE } from '../config.ts';
 import { cached } from '../db.ts';
-import type { Order } from '../domain/market.ts';
+import type { DayPrice, Order } from '../domain/market.ts';
 import type { Activity } from '../domain/risk.ts';
 import { pool, request } from './http.ts';
 
@@ -68,6 +68,12 @@ export async function ordersFor(regions: number[], types: number[], side: Side):
   const lists = await pool(keys, 8, ({ region, type }) => regionOrders(region, type, side));
   return new Map(keys.map(({ region, type }, i) => [`${region}:${type}`, lists[i]]));
 }
+
+/** Prezzi giornalieri degli ultimi 13 mesi circa. CCP li aggiorna una volta al giorno. */
+export const priceHistory = (region: number, type: number) => cached<DayPrice[]>(`history:${region}:${type}`, 3 * 60 * MINUTE, async () =>
+  (await json<any[]>(`/markets/${region}/history?type_id=${type}`)).map((d) => ({
+    day: Date.parse(d.date), average: d.average, highest: d.highest, lowest: d.lowest, volume: d.volume,
+  })));
 
 /** Nomi di stazioni NPC, per id. */
 export const stationNames = (ids: number[]) => cached<Record<number, string>>(`stations:${[...ids].sort()}`, 24 * 60 * MINUTE, async () => {

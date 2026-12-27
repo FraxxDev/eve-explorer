@@ -25,13 +25,18 @@ class Pilot {
     return this.session && { characterId: this.session.characterId, token: () => this.token() };
   }
 
+  /** Nome salvato dall'ultimo login, senza aspettare la rete. */
+  async savedName(): Promise<string | undefined> {
+    return (await db.get<Session>('session', 'main'))?.name;
+  }
+
   async start(): Promise<void> {
     try {
       const fresh = await finishLogin();
       if (fresh) {
         await db.set('session', 'main', fresh);
         settings.skillMode = 'pilot';
-        notify(`Benvenuto, ${fresh.name}`, 'good');
+        notify(`Personaggio collegato: ${fresh.name}`, 'good');
       }
     } catch (error) {
       notifyError(error, 'Login');
