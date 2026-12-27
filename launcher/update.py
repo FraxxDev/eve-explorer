@@ -69,7 +69,7 @@ def main() -> None:
     except Exception as error:  # Senza rete si usa la versione già installata.
         if first:
             sys.exit(f"Installazione non riuscita: {error}")
-        print(f"Aggiornamento saltato: {error}")
+        print(f"Aggiornamento saltato ({type(error).__name__}): uso la versione già installata.")
         return
     if not first:
         print("Aggiornato all'ultima versione." if changed else "Hai già l'ultima versione.")
