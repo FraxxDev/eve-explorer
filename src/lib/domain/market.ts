@@ -1,4 +1,4 @@
-/** Prezzi: cargo incollato, vendita agli ordini d'acquisto e tasse. */
+/** Prezzi: cargo incollato, ordini, tasse e storico. Come vendere sta in selling.ts. */
 import { BASE_SALES_TAX } from '../config.ts';
 
 export interface Order {
@@ -62,27 +62,6 @@ export function acceptsAt(order: Order, station: number, systemId: number, jumps
   if (order.systemId === systemId) return true;
   const range = Number(order.range);
   return Number.isFinite(range) && jumpsTo(order.systemId) <= range;
-}
-
-export interface Sale {
-  total: number;
-  sold: number;
-  best: number;
-}
-
-/** Vende agli ordini migliori finché c'è domanda. */
-export function sellInto(orders: Order[], quantity: number): Sale {
-  let left = quantity;
-  let total = 0;
-  const sorted = [...orders].sort((a, b) => b.price - a.price);
-  for (const o of sorted) {
-    if (left <= 0) break;
-    if (left < o.minVolume) continue;
-    const amount = Math.min(left, o.volume);
-    total += amount * o.price;
-    left -= amount;
-  }
-  return { total, sold: quantity - left, best: sorted[0]?.price ?? 0 };
 }
 
 /** Un'offerta sotto la metà del prezzo medio è quasi sempre una trappola. */

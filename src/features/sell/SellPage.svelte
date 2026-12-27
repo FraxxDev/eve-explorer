@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import Help from '../../lib/ui/Help.svelte';
   import './sell.css';
-  import { go } from '../../app/router.svelte.ts';
   import { getCargo } from '../../lib/api/character.ts';
-  import { parseCargo, salesTax } from '../../lib/domain/market.ts';
+  import { parseCargo } from '../../lib/domain/market.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { notify, notifyError } from '../../lib/state/notices.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
@@ -12,14 +12,15 @@
   import { dec } from '../../lib/ui/format.ts';
   import Icon from '../../lib/ui/Icon.svelte';
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
-  import { view } from '../explore/view.svelte.ts';
   import BuyerList from './BuyerList.svelte';
   import { cargo } from './cargo.svelte.ts';
-  import { findBuyers, type Buyer } from './find-buyers.ts';
+  import { compareSales, loadMarkets, waitDays, type Markets } from './find-buyers.ts';
+  import SaleOptions from './SaleOptions.svelte';
+  import { travelTo } from './travel.ts';
 
-  let buyers = $state.raw<Buyer[]>([]);
+  let markets = $state.raw<Markets | undefined>();
   let searching = $state(false);
-  let searched = $state(false);
+  const buyers = $derived(markets ? compareSales(markets) : []);
 
   const parsed = $derived(parseCargo(cargo.text, game.typeId));
   const volume = $derived(parsed.lines.reduce((sum, l) => sum + game.typeVolume(l.typeId) * l.quantity, 0));
@@ -37,11 +38,10 @@
   }
 
   async function search() {
-    if (!origin) return;
+    if (!origin || searching) return;
     searching = true;
     try {
-      buyers = await findBuyers(parsed.lines, origin.index);
-      searched = true;
+      markets = await loadMarkets(parsed.lines, origin.index);
     } catch (error) {
       notifyError(error, 'Mercato');
     } finally {
@@ -49,27 +49,28 @@
     }
   }
 
-  function travel(buyer: Buyer) {
-    route.goTo(buyer.system.index, origin!.index);
-    view.focus(route.path);
-    go('explore');
-  }
+  // Per stimare gli ordini serve lo storico, che si scarica solo se si accetta di aspettare.
+  $effect(() => {
+    if (waitDays() > 0 && markets && !markets.withHistory) untrack(() => void search());
+  });
 </script>
 
 <div class="page sell-page">
   <section class="panel">
-    <header><h2>Il tuo bottino</h2></header>
+    <header><h2>Il tuo bottino <Help about="cargo" /></h2></header>
     <div class="body stack">
       <p class="dim">Nel gioco apri la stiva, premi <b class="bright">Ctrl+A</b> e <b class="bright">Ctrl+C</b>, poi incolla qui.</p>
       <textarea class="input" bind:value={cargo.text} placeholder={'Logic Circuit\t12\nIntact Armor Plates\t8'} aria-label="Contenuto della stiva" spellcheck="false"></textarea>
       {#if pilot.session}<button class="btn" onclick={readShip}><Icon name="download" />Leggi dalla nave</button>{/if}
       {#if parsed.unknown.length}<p class="note warn">Non riconosciuti: {parsed.unknown.slice(0, 5).join(', ')}{parsed.unknown.length > 5 ? '…' : ''}</p>{/if}
       <div class="field"><span>Ti trovi in</span><SystemSearch value={origin} placeholder="Sistema attuale" onpick={(s) => (cargo.origin = s.id)} /></div>
-      <label class="field"><span>Skill Accounting: <b class="bright">{settings.accounting}</b> (tassa {dec(salesTax(settings.accounting) * 100)}%) <Help about="accounting" /></span><input type="range" min="0" max="5" bind:value={settings.accounting} disabled={!!pilot.skills} /></label>
-      <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.allowLowsecSale} /> Includi stazioni in lowsec</label><Help about="lowsec" /></div>
+      <SaleOptions />
       <button class="btn primary" onclick={search} disabled={searching || !parsed.lines.length || !origin}>{searching ? 'Confronto i mercati…' : 'Trova dove vendere'}</button>
       <p class="dim small">{parsed.lines.length} oggetti diversi · {dec(volume)} m³</p>
     </div>
   </section>
-  <BuyerList {buyers} {searched} ontravel={travel} />
+  <section class="panel">
+    <header><h2 class="grow">Dove vendere <Help about="selling" /></h2><span class="dim small">Netto, tasse e commissioni già tolte</span></header>
+    <div class="body flush"><BuyerList {buyers} empty={markets ? 'Nessun compratore a un prezzo onesto per questi oggetti.' : 'Incolla il bottino per confrontare hub e mercati vicini.'} ontravel={(b) => travelTo(b, markets!.origin)} /></div>
+  </section>
 </div>

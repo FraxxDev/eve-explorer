@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { PLEX } from '../../lib/config.ts';
   import { averageOver, type DayPrice, type Level } from '../../lib/domain/market.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
@@ -7,6 +8,7 @@
   import Icon from '../../lib/ui/Icon.svelte';
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
   import { isWatched, loadBooks, loadHistory, market, toggleWatch, type HubBook } from './market.svelte.ts';
+  import SellCalculator from './SellCalculator.svelte';
   import PriceChart from './PriceChart.svelte';
 
   const { item, tick }: { item: number; tick: number } = $props();
@@ -56,9 +58,9 @@
 {/snippet}
 
 <div class="detail">
-  <section class="panel">
+  <section class="panel item-head">
     <header>
-      <TypeIcon id={item} {name} size={26} /><h2 class="grow">{name} <span class="dim small">{size.format(game.typeVolume(item))} m³</span></h2>
+      <TypeIcon id={item} {name} size={26} /><h2 class="grow">{name} <span class="dim small">{size.format(game.typeVolume(item))} m³</span> <Help about="volume" /></h2>
       <button class={['btn', { on: watched }]} aria-pressed={watched} onclick={() => toggleWatch(item)}><Icon name="star" />{watched ? 'Osservato' : 'Osserva'}</button>
     </header>
     {#if failure}<p class="note bad">Mercato non disponibile: {failure}</p>{/if}
@@ -74,6 +76,8 @@
       </tbody></table>
     </div>
   </section>
+
+  {#if item !== PLEX}<SellCalculator {item} {tick} />{/if}
 
   <section class="panel trend">
     <header><h2 class="grow">Andamento · {market.hub.name} <Help about="history" /></h2>

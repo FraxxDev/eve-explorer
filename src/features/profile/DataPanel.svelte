@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { downloadUpdate } from '../../lib/data/static.ts';
   import { game } from '../../lib/state/game.svelte.ts';
 
@@ -21,7 +22,7 @@
 </script>
 
 <section class="panel">
-  <header><h2>Dati di gioco</h2></header>
+  <header><h2>Dati di gioco <Help about="gameData" /></h2></header>
   <div class="body stack">
     <p>Mappa, navi e moduli: versione <b class="bright">{game.build}</b> del {day(game.released)}.</p>
     {#if outdated}

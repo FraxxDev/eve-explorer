@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { buildCatalogue, byName, groupsAbove, nameMatcher, visibleRows, type CatalogueItem, type GroupRow } from '../src/lib/domain/catalogue.ts';
 import { bandOf, displaySecurity, StarGraph } from '../src/lib/domain/graph.ts';
-import { afterMove, worthSwitching } from '../src/lib/domain/homing.ts';
-import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, sellInto, weeklyChange, type Order } from '../src/lib/domain/market.ts';
+import { afterMove, firstLeg, worthSwitching } from '../src/lib/domain/homing.ts';
+import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, weeklyChange, type Order } from '../src/lib/domain/market.ts';
 import { arrange, distanceAu, findLookout, type Spot } from '../src/lib/domain/orbit.ts';
-import { planTours } from '../src/lib/domain/planner.ts';
+import { planTours, travelCost } from '../src/lib/domain/planner.ts';
 import { assess, isCamped, killHeat, spreadHeat, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
+import { brokerFee, groupsOf, listingFrom, orderings, planSale, type Offer } from '../src/lib/domain/selling.ts';
 import { classifySite, parseSignatures } from '../src/lib/domain/sites.ts';
 
 const graph = new StarGraph(JSON.parse(readFileSync(new URL('../public/data/map.json', import.meta.url), 'utf8')));
@@ -95,10 +97,8 @@ test('il ritorno parte dall\'ultima tappa, usa solo i gate e aggira i pericoli',
   }
 });
 
-test('mercato: profondità, raggio, tasse, trappole', () => {
+test('mercato: raggio, tasse, trappole', () => {
   const order = (o: Partial<Order>): Order => ({ price: 10, volume: 5, minVolume: 1, station: 1, systemId: 1, range: 'station', ...o });
-  assert.deepEqual(sellInto([order({ price: 8 }), order({})], 7), { total: 66, sold: 7, best: 10 });
-  assert.equal(sellInto([order({ minVolume: 10, volume: 50 })], 3).sold, 0);
   assert.equal(acceptsAt(order({ range: '5', station: 9, systemId: 9 }), 1, 1, () => 5), true);
   assert.equal(acceptsAt(order({ range: '5', station: 9, systemId: 9 }), 1, 1, () => 6), false);
   assert.ok(Math.abs(salesTax(5) - 0.03375) < 1e-9);
@@ -149,6 +149,18 @@ test('cambio di sistema: segue la rotta, la riprende da vicino, altrimenti torna
   assert.ok(worthSwitching(100, 70) && !worthSwitching(100, 95));
 });
 
+test('waypoint: mai due volte lo stesso sistema nello stesso invio', () => {
+  assert.deepEqual(firstLeg([1, 2, 3, 4, 3, 2, 1]), [2, 3, 4]);
+  assert.deepEqual(firstLeg([4, 3, 2, 1]), [3, 2, 1]);
+  assert.deepEqual(firstLeg([1, 2, 1]), [2]);
+  assert.deepEqual(firstLeg([1]), []);
+});
+
+test('costo del viaggio: in highsec il pericolo pesa pochissimo', () => {
+  assert.equal(travelCost(100, 'low'), 1);
+  assert.ok(travelCost(0, 'high') < 3 && travelCost(0, 'low') > 40);
+});
+
 test('siti riconosciuti dal nome', () => {
   assert.equal(classifySite('Ruined Sansha Crystal Quarry').verdict, 'go');
   assert.equal(classifySite('Central Guristas Survey Site').verdict, 'go');
@@ -172,4 +184,58 @@ test('mercato: livelli di prezzo, medie e variazione settimanale', () => {
   assert.ok(Math.abs(weeklyChange(days)! - 0.1) < 1e-9);
   assert.equal(weeklyChange(days.slice(0, 5)), undefined);
   assert.equal(averageOver([], 7), undefined);
+});
+
+test('catalogo: categorie come nel gioco, filtri e rami vuoti tolti', () => {
+  const groups: GroupRow[] = [[1, 'Ships', 0], [2, 'Frigates', 1], [3, 'Skills', 0]];
+  const items: CatalogueItem[] = [{ id: 10, name: 'Heron', group: 2, meta: 1 }, { id: 11, name: 'Buzzard', group: 2, meta: 2 }, { id: 12, name: 'Hacking', group: 3 }];
+  const all = buildCatalogue(groups, items);
+  assert.deepEqual(all.map((b) => [b.name, b.total]), [['Ships', 2], ['Skills', 1]]);
+  assert.deepEqual(all[0].children[0].items.map((i) => i.name), ['Buzzard', 'Heron']);
+  assert.deepEqual(buildCatalogue(groups, items, (i) => i.meta === 2).map((b) => b.total), [1]);
+  assert.deepEqual(visibleRows(all, (id) => id < 3).map((r) => r.key), ['g1', 'g2', 'i11', 'i10', 'g3']);
+  assert.deepEqual(groupsAbove(groups, 2), [2, 1]);
+  assert.ok(nameMatcher('probe core')('Core Scanner Probe I') && !nameMatcher('probe combat')('Core Scanner Probe I'));
+  assert.ok(byName({ id: 1, name: 'Rig 2', group: 1 }, { id: 2, name: 'Rig 10', group: 1 }) < 0);
+});
+
+test('catalogo reale: ogni oggetto del mercato ha la sua categoria', () => {
+  const read = (file: string) => JSON.parse(readFileSync(new URL(`../public/data/${file}.json`, import.meta.url), 'utf8'));
+  const market: [number, string, number, number][] = read('market');
+  const total = buildCatalogue(read('tree'), market.map(([id, name, , group]) => ({ id, name, group }))).reduce((sum, b) => sum + b.total, 0);
+  assert.equal(total, market.length);
+});
+
+const buyOrder = (price: number, volume: number, minVolume = 1): Order => ({ price, volume, minVolume, station: 1, systemId: 1, range: 'station' });
+
+test('vendita: prima chi offre di più, il resto al prezzo successivo', () => {
+  const fees = { tax: 0.075, broker: brokerFee(0) };
+  const offer: Offer = { market: 'rens', buyers: [buyOrder(8000, 1e6), buyOrder(12000, 249_000)] };
+  const now = planSale(300_000, [offer], fees, 0);
+  assert.deepEqual(now.steps.map((s) => [s.price, s.amount]), [[12000, 249_000], [8000, 51_000]]);
+  assert.ok(Math.abs(now.net - (249_000 * 12000 + 51_000 * 8000) * 0.925) < 1);
+  // Un ordine a 10000 rende più di chi offre 8000, ma meno di chi offre 12000.
+  const listed = planSale(300_000, [{ ...offer, listing: { price: 10_000, daily: 10_000 } }], fees, 3);
+  assert.deepEqual(listed.steps.map((s) => [s.how, s.amount]), [['now', 249_000], ['order', 30_000], ['now', 21_000]]);
+  assert.equal(listed.steps[1].days, 3);
+  assert.ok(Math.abs(listed.steps[1].net - 30_000 * 10_000 * 0.895) < 1);
+});
+
+test('vendita: commissione minima, quantità minime e ordini validi in più stazioni', () => {
+  const fees = { tax: 0.075, broker: brokerFee(5) };
+  assert.ok(Math.abs(fees.broker - 0.015) < 1e-9);
+  assert.equal(planSale(1, [{ market: 'a', buyers: [buyOrder(50, 1)], listing: { price: 60, daily: 9 } }], fees, 1).steps[0].how, 'now');
+  assert.equal(planSale(3, [{ market: 'a', buyers: [buyOrder(50, 100, 10)] }], fees, 0).sold, 0);
+  const shared = buyOrder(50, 5);
+  assert.equal(planSale(10, [{ market: 'a', buyers: [shared] }, { market: 'b', buyers: [shared] }], fees, 0).sold, 5);
+});
+
+test('ordine di vendita: prezzo e richiesta dagli ultimi giorni', () => {
+  const day = (ago: number, highest: number, volume: number) => ({ day: NOW - ago * 86_400_000, average: highest, highest, lowest: 1, volume });
+  const history = [day(300, 9999, 1e9), day(3, 100, 700), day(2, 500, 700), day(1, 110, 0), day(4, 90, 0), day(5, 95, 1400)];
+  assert.deepEqual(listingFrom(history, undefined, NOW), { price: 100, daily: 40 });
+  assert.equal(listingFrom(history, 80, NOW)!.price, 80);
+  assert.equal(listingFrom([day(300, 10, 10)], 80, NOW), undefined);
+  assert.equal(groupsOf([1, 2, 3], 2).length, 6);
+  assert.equal(orderings([1, 2, 3]).length, 6);
 });

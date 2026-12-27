@@ -28,5 +28,14 @@ export function afterMove({ remaining, stops, here, following, safe, hopsTo }: M
   return near ? 'rejoin' : 'home';
 }
 
+/**
+ * Primo tratto della rotta senza sistemi ripetuti: il gioco rifiuta due waypoint uguali, quindi un giro
+ * con ritorno si invia a pezzi. Il sistema attuale non è una destinazione e resta fuori.
+ */
+export function firstLeg(remaining: number[]): number[] {
+  const repeat = remaining.findIndex((s, i) => remaining.indexOf(s) < i);
+  return remaining.slice(1, repeat < 0 ? undefined : repeat);
+}
+
 /** Evita di cambiare strada per differenze minime. */
 export const worthSwitching = (current: number, candidate: number): boolean => candidate < current * 0.8;

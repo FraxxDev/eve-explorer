@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Help from '../../lib/ui/Help.svelte';
   import { IMAGES } from '../../lib/config.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
@@ -9,7 +10,7 @@
 
 {#if pilot.session}
   <section class="panel">
-    <header><h2>Personaggio collegato</h2></header>
+    <header><h2>Personaggio collegato <Help about="character" /></h2></header>
     <div class="body character">
       <img src="{IMAGES}/characters/{pilot.session.characterId}/portrait?size=256" alt="" width="128" height="128" />
       <div class="stack">

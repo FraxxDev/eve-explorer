@@ -24,11 +24,18 @@ const DEFAULTS = {
   returnTrip: true,
   /** Reinvia la rotta al gioco ogni volta che cambia. */
   autoSend: false,
+  /** Angolo delle schede spostate, in pixel dentro la sezione, per "sezione/scheda" (vedi lib/ui/movable.ts). */
+  layout: {} as Record<string, [number, number]>,
   /** Oggetti osservati nel Mercato. */
   watch: [] as number[],
   marketHub: 'Jita',
   skillMode: 'alpha' as SkillMode,
   accounting: 0,
+  broker: 0,
+  /** Attesa accettata per vendere meglio: posizione in WAITS (features/sell/find-buyers.ts). */
+  saleWait: 0,
+  /** In quanti mercati si può dividere il carico. */
+  saleStops: 1,
   allowLowsecSale: false,
   defaultFit: '',
 };

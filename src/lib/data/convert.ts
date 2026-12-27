@@ -2,13 +2,14 @@
  * Converte i file JSONL dell'archivio CCP nei formati compatti dell'app.
  * Funzioni pure: usate sia da `scripts/build-data.ts` sia dal worker "Aggiorna dati".
  */
+import type { GroupRow } from '../domain/catalogue.ts';
 import { pirateOf } from './pirates.ts';
 import type { ChargeInfo, FitCatalog, GameData, HullInfo, MapData, MarketRow, ModuleInfo, SlotKind } from './types.ts';
 
 /** File dell'archivio CCP necessari alla conversione. */
 export const SDE_FILES = [
   '_sde', 'mapSolarSystems', 'mapStargates', 'mapRegions', 'mapConstellations',
-  'npcStations', 'types', 'groups', 'typeDogma', 'cloneGrades',
+  'npcStations', 'types', 'groups', 'marketGroups', 'typeDogma', 'cloneGrades',
 ] as const;
 
 export type SdeFile = (typeof SDE_FILES)[number];
@@ -89,9 +90,11 @@ async function readDogma(rows: RowReader): Promise<Map<number, DogmaRow>> {
   return dogma;
 }
 
-export async function convertTypes(rows: RowReader, build: number): Promise<{ market: MarketRow[]; fit: FitCatalog }> {
+export async function convertTypes(rows: RowReader, build: number): Promise<Pick<GameData, 'market' | 'tree' | 'fit'>> {
   const groups = new Map<number, { category: number; name: string }>();
   for await (const g of rows('groups')) groups.set(g._key, { category: g.categoryID, name: g.name.en });
+  const tree: GroupRow[] = [];
+  for await (const g of rows('marketGroups')) tree.push([g._key, g.name.en, g.parentGroupID ?? 0]);
   const dogma = await readDogma(rows);
 
   const market: MarketRow[] = [];
@@ -107,7 +110,11 @@ export async function convertTypes(rows: RowReader, build: number): Promise<{ ma
     const group = groups.get(t.groupID)!;
     const d = dogma.get(id);
     const attr = (key: number) => d?.attrs.get(key);
-    if (t.marketGroupID) market.push([id, name, t.packagedVolume ?? t.volume ?? 0]);
+    if (t.marketGroupID) {
+      const row: MarketRow = [id, name, t.packagedVolume ?? t.volume ?? 0, t.marketGroupID];
+      if (t.metaGroupID) row.push(t.metaGroupID);
+      market.push(row);
+    }
 
     if (group.category === CATEGORY.skill) skills[id] = name;
     if (group.category === CATEGORY.ship && t.marketGroupID) {
@@ -134,7 +141,7 @@ export async function convertTypes(rows: RowReader, build: number): Promise<{ ma
   }
 
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
-  return { market, fit: { build, hulls: hulls.sort(byName), modules: modules.sort(byName), charges, skills, alpha } };
+  return { market, tree, fit: { build, hulls: hulls.sort(byName), modules: modules.sort(byName), charges, skills, alpha } };
 }
 
 export async function convertAll(rows: RowReader): Promise<GameData> {

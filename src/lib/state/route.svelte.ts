@@ -30,6 +30,9 @@ class Route {
   planning = $state(false);
   status = $state('');
 
+  /** Numero dell'ultima verifica avviata: solo quella chiude l'attesa. */
+  private verifying = 0;
+
   remaining = $derived(this.path.slice(this.progress));
   next = $derived<number | undefined>(this.path[this.progress + 1]);
 
@@ -83,6 +86,7 @@ class Route {
     this.selected = -1;
     this.home = undefined;
     this.set(path, [index]);
+    void this.verify();
   }
 
   /** Aggiunge una tappa in coda alla rotta attuale, prima dell'eventuale ritorno. */
@@ -91,13 +95,49 @@ class Route {
     if (last === undefined) return this.goTo(index);
     if (this.home !== undefined) {
       this.stops = [...this.stops, index];
-      return this.reroute();
+      return this.recheck();
     }
     const leg = game.graph.path(last, index, this.search());
     if (leg.length < 2) return notify('Sistema non raggiungibile', 'warn');
     this.path = [...this.path, ...leg.slice(1)];
     this.stops = [...this.stops, index];
     this.selected = -1;
+    void this.verify();
+  }
+
+  /** Ricalcola con i rischi attuali. */
+  recheck(): void {
+    this.reroute();
+    void this.verify();
+  }
+
+  /**
+   * Scarica le kill delle 24 ore lungo la rotta e la ricalcola: con i soli dati dell'ultima ora
+   * un gate camp sembra meno pericoloso di quanto è.
+   */
+  private async verify(): Promise<void> {
+    const failed = new Set<number>();
+    const run = ++this.verifying;
+    this.planning = true;
+    try {
+      for (let round = 0; round < HOME_REFINEMENTS; round++) {
+        const { path } = this;
+        const missing = this.regionsOf(path).filter((r) => !intel.hasRegion(r) && !failed.has(r)).slice(0, MAX_REGIONS);
+        if (!missing.length) break;
+        this.status = 'Controllo le kill lungo la rotta…';
+        await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => failed.add(r))));
+        // Nel frattempo la rotta può essere cambiata.
+        if (this.path !== path) return;
+        this.reroute();
+        if (this.path.length === path.length && this.path.every((s, i) => s === path[i])) this.path = path;
+      }
+      if (failed.size) notify(`zKillboard non risponde per ${failed.size} regioni: lì il punteggio usa solo i dati dell'ultima ora`, 'warn');
+    } finally {
+      if (run === this.verifying) {
+        this.planning = false;
+        this.status = '';
+      }
+    }
   }
 
   /** Ricalcola il resto della rotta mantenendo le tappe non ancora visitate. */
@@ -227,7 +267,7 @@ class Route {
   private search() {
     const avoid = this.avoided();
     return {
-      costOf: (i: number) => (avoid.has(i) ? Infinity : travelCost(intel.scoreOf(i))),
+      costOf: (i: number) => (avoid.has(i) ? Infinity : travelCost(intel.scoreOf(i), game.graph.systems[i].band)),
       wormholes: settings.useWormholes ? intel.wormholes : [],
     };
   }

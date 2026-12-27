@@ -1,5 +1,6 @@
 <script lang="ts">
   import './market.css';
+  import Catalogue from './Catalogue.svelte';
   import ItemDetail from './ItemDetail.svelte';
   import { market } from './market.svelte.ts';
   import WatchList from './WatchList.svelte';
@@ -15,7 +16,8 @@
 </script>
 
 <div class="page market-page">
-  <WatchList {tick} />
+  <Catalogue />
   {#if market.item !== undefined}<ItemDetail item={market.item} {tick} />
-  {:else}<section class="panel"><p class="empty">Cerca un oggetto per vedere i prezzi negli hub, l'andamento nel tempo e gli ordini aperti.</p></section>{/if}
+  {:else}<section class="panel hint"><p class="empty">Scegli un oggetto dal catalogo per vedere i prezzi negli hub, l'andamento nel tempo e gli ordini aperti.</p></section>{/if}
+  <WatchList {tick} />
 </div>

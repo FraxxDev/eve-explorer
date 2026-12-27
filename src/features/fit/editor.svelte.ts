@@ -12,7 +12,10 @@ import { settings } from '../../lib/state/settings.svelte.ts';
 export interface Preset {
   id: string;
   fit: Fit;
+  /** Quando è stato salvato qui o letto dal gioco. */
   updated: number;
+  /** Identificativo nel gioco, se viene da lì e non è stato modificato. */
+  gameId?: number;
 }
 
 export interface SlotRef {
@@ -128,8 +131,11 @@ class Editor {
     notify(`Preset "${this.fit.name}" salvato`, 'good');
   }
 
-  async add(fit: Fit): Promise<void> {
-    await this.store({ id: crypto.randomUUID(), fit, updated: Date.now() });
+  /** Copia un fit salvato nel gioco, aggiornando quello già importato. */
+  async importFromGame(fit: Fit, gameId: number): Promise<void> {
+    const same = (p: Preset) => p.gameId === undefined && JSON.stringify(p.fit) === JSON.stringify(fit);
+    const known = this.presets.find((p) => p.gameId === gameId) ?? this.presets.find(same);
+    await this.store({ id: known?.id ?? crypto.randomUUID(), fit, updated: Date.now(), gameId });
   }
 
   async remove(preset: Preset): Promise<void> {

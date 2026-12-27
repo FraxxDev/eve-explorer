@@ -5,7 +5,6 @@
   import { percent, price } from '../../lib/ui/format.ts';
   import Help from '../../lib/ui/Help.svelte';
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
-  import ItemSearch from './ItemSearch.svelte';
   import { loadQuotes, market, type Quote } from './market.svelte.ts';
 
   const { tick }: { tick: number } = $props();
@@ -32,7 +31,6 @@
     <h2 class="grow">Osservati <Help about="watch" /></h2>
     <select class="input" aria-label="Hub di riferimento" bind:value={settings.marketHub}>{#each HUBS as hub (hub.name)}<option>{hub.name}</option>{/each}</select>
   </header>
-  <div class="finder"><ItemSearch onpick={(type) => (market.item = type)} /></div>
   {#if failure}<p class="note bad">Prezzi non aggiornati: {failure}</p>{/if}
   <div class="body flush list">
     {#each settings.watch as type (type)}
@@ -47,7 +45,7 @@
       </button>
     {:else}
       <div class="ideas">
-        <p class="dim">Cerca un oggetto e premi la stella per tenerlo d'occhio qui. Per esempio:</p>
+        <p class="dim">Apri un oggetto dal catalogo e premi la stella per tenerlo d'occhio qui. Per esempio:</p>
         <div class="row wrap">{#each ideas as type (type)}<button class="btn" onclick={() => (market.item = type)}>{game.typeName(type)}</button>{/each}</div>
       </div>
     {/each}

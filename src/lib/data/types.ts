@@ -1,5 +1,7 @@
 /** Formati compatti dei dati di gioco generati dall'archivio CCP. */
 
+import type { GroupRow } from '../domain/catalogue.ts';
+
 export type SlotKind = 'high' | 'medium' | 'low' | 'rig';
 
 /** [id, nome, sicurezza, x, y, indice regione, indice costellazione, stazioni NPC] */
@@ -20,8 +22,8 @@ export interface MapData {
   gates: [number, number][];
 }
 
-/** [id, nome, volume m³] per tutto ciò che si vende sul mercato. */
-export type MarketRow = [number, string, number];
+/** [id, nome, volume m³, categoria di mercato, livello tecnologico] per tutto ciò che si vende sul mercato. */
+export type MarketRow = [number, string, number, number, number?];
 
 export interface HullInfo {
   id: number;
@@ -70,5 +72,7 @@ export interface FitCatalog {
 export interface GameData {
   map: MapData;
   market: MarketRow[];
+  /** Categorie del mercato. Manca nei dati salvati da versioni vecchie dell'app. */
+  tree: GroupRow[];
   fit: FitCatalog;
 }

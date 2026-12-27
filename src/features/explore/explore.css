@@ -54,6 +54,7 @@
 
   .dock { position: absolute; z-index: 3; top: var(--gap-2); bottom: var(--gap-2); display: flex; flex-direction: column; gap: var(--gap-2); pointer-events: none; }
   .dock > * { pointer-events: auto; }
+  .dock:has(.front) { z-index: 6; }
   .dock.left { left: var(--gap-2); width: 320px; }
   .dock.right { right: var(--gap-2); width: 340px; }
 

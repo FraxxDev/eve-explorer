@@ -29,7 +29,7 @@
 
   function toggleAvoid() {
     settings.avoid = avoided ? settings.avoid.filter((id) => id !== system.id) : [...settings.avoid, system.id];
-    if (!avoided && route.remaining.includes(system.index)) route.reroute();
+    if (!avoided && route.remaining.includes(system.index)) route.recheck();
   }
 </script>
 
@@ -47,7 +47,7 @@
           {#if system.pirate}{system.pirate}{#if system.band === 'null' && RELIC_VALUE[system.pirate]}, relic da circa {dec(RELIC_VALUE[system.pirate])} M <Help about="relic" />{/if}{/if}
           {#if system.stations}· {system.stations} stazioni NPC{/if}
         </p>
-        {#if owner}{#await allianceName(owner) then name}<p class="small">Territorio di {name}</p>{:catch}{''}{/await}{/if}
+        {#if owner}{#await allianceName(owner) then name}<p class="small">Territorio di {name} <Help about="owner" /></p>{:catch}{''}{/await}{/if}
       </div>
     </div>
     {#if risk.campSuspected}<p class="note bad">Possibile gate camp: evita di saltare qui adesso. <Help about="camp" /></p>{/if}
@@ -82,7 +82,7 @@
     </div>
 
     <div>
-      <h3>Kill PvP nelle 24 ore</h3>
+      <h3>Kill PvP nelle 24 ore <Help about="kills" /></h3>
       <ul class="reasons">
         {#each kills.slice(0, 8) as kill (kill.id)}
           <li><a class="grow ellipsis" href="https://zkillboard.com/kill/{kill.id}/" target="_blank" rel="noreferrer">{game.typeName(kill.victimShip)}</a><span class="dim small">{isk(kill.value)}</span><span class="small">{ago(kill.time)}</span></li>

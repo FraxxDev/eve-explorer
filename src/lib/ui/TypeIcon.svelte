@@ -8,7 +8,7 @@
 {#if failed === source}
   <span class="fallback" style:width="{size}px" style:height="{size}px">{name.slice(0, 2)}</span>
 {:else}
-  <img src={source} alt="" width={size} height={size} draggable="false" onerror={() => (failed = source)} />
+  <img src={source} alt="" loading="lazy" width={size} height={size} draggable="false" onerror={() => (failed = source)} />
 {/if}
 
 <style>

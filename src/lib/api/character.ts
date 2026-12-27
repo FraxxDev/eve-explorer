@@ -30,7 +30,7 @@ export async function getSkills(a: Access): Promise<Record<number, number>> {
   return Object.fromEntries(skills.map((s) => [s.skill_id, s.active_skill_level]));
 }
 
-export const getFittings = (a: Access) => call<EsiFitting[]>(a, `${of(a)}/fittings`);
+export const getFittings = (a: Access) => call<(EsiFitting & { fitting_id: number })[]>(a, `${of(a)}/fittings`);
 
 export const saveFitting = (a: Access, fitting: EsiFitting) =>
   call<{ fitting_id: number }>(a, `${of(a)}/fittings`, post({ description: '', ...fitting }));
@@ -48,10 +48,20 @@ export async function getCargo(a: Access): Promise<{ typeId: number; quantity: n
   }
 }
 
-/** Imposta la rotta nel client di gioco, un waypoint alla volta. */
-export async function sendRoute(a: Access, systemIds: number[]): Promise<void> {
-  for (const [i, id] of systemIds.entries()) {
-    const query = new URLSearchParams({ destination_id: String(id), add_to_beginning: 'false', clear_other_waypoints: String(i === 0) });
-    await call(a, `/ui/autopilot/waypoint?${query}`, { method: 'POST' });
-  }
+/** Tempo lasciato al gioco per svuotare la vecchia rotta. */
+const CLEAR_PAUSE = 500;
+
+/**
+ * Sostituisce la rotta nel client di gioco, un waypoint alla volta. Il gioco rifiuta una destinazione già
+ * presente nella vecchia rotta, anche se gli si chiede di cancellarla: prima la si svuota puntando al
+ * sistema in cui si trova il pilota, l'unico modo offerto dalle API (github.com/esi/esi-issues/issues/271).
+ */
+export async function sendRoute(a: Access, here: number, systemIds: number[]): Promise<void> {
+  const waypoint = (id: number, clear: boolean) => {
+    const query = new URLSearchParams({ destination_id: String(id), add_to_beginning: 'false', clear_other_waypoints: String(clear) });
+    return call(a, `/ui/autopilot/waypoint?${query}`, { method: 'POST' });
+  };
+  await waypoint(here, true);
+  await new Promise((done) => setTimeout(done, CLEAR_PAUSE));
+  for (const id of systemIds) await waypoint(id, false);
 }

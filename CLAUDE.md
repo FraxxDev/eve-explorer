@@ -16,14 +16,17 @@ Leggi solo i file della riga che ti serve.
 | Mappa interna del sistema | `src/features/explore/SystemMap.svelte`, `src/lib/domain/orbit.ts`, dati da `scripts/build-interiors.ts` |
 | Guida al nullsec (testi e fonti / disegni) | `src/features/guide/nullsec.ts` / `Drawing.svelte` |
 | Controllo dei gate in nullsec | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` |
+| Invio dei waypoint al gioco | `src/lib/state/courier.svelte.ts`, `firstLeg` in `src/lib/domain/homing.ts` |
+| Schede trascinabili | `src/lib/ui/movable.ts` |
 | Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza | `src/lib/domain/risk.ts` |
 | Ritorno a casa e rotta che segue la posizione | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
 | Scelta del giro | `src/lib/domain/planner.ts` |
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |
 | Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
-| Dove vendere | `src/features/sell/find-buyers.ts`, `src/lib/domain/market.ts` |
+| Dove e come vendere (Vendi e calcolatore del Mercato) | `src/features/sell/find-buyers.ts`, `src/lib/domain/selling.ts`, `market.ts`; cursori in `SaleOptions.svelte` |
 | Mercato: dati / grafico / osservati | `src/features/market/market.svelte.ts` / `PriceChart.svelte` / `WatchList.svelte` |
+| Catalogo del Mercato: elenco / filtri / albero | `src/features/market/Catalogue.svelte` / `filters.svelte.ts` / `src/lib/domain/catalogue.ts` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
 | Login e permessi | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte` |
 | Hub, navi consigliate, indirizzi API | `src/lib/config.ts` |

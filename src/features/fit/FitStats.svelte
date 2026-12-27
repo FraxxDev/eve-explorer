@@ -14,7 +14,7 @@
   const rows = $derived<[string, string, HelpKey?][]>([
     ['Velocità massima', `${int(stats.speed)} m/s`, 'speed'],
     ['Allineamento', `${dec(stats.align)} s`, 'align'],
-    ['Velocità warp', `${dec(stats.warp)} AU/s`],
+    ['Velocità warp', `${dec(stats.warp)} AU/s`, 'warp'],
     ['Punti ferita effettivi', int(stats.ehp), 'ehp'],
     ['Firma', `${int(stats.signature)} m`, 'signature'],
     ['Capacitor', stats.capLasts === undefined ? `Stabile al ${int(stats.capStable)}%` : `Dura ${int(stats.capLasts)} s con tutto acceso`, 'capacitor'],

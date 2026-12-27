@@ -28,6 +28,11 @@ export function followPilot(): void {
     if (here !== undefined) untrack(() => route.arrive(here));
   });
 
+  // Il gioco non accetta due volte lo stesso sistema: il tratto successivo parte quando finisce il primo.
+  $effect(() => {
+    if (pilot.session && !courier.sending && courier.needsMore) untrack(() => void courier.send());
+  });
+
   $effect(() => {
     if (!settings.autoSend || !pilot.session || courier.sending || route.planning || route.path.length < 2 || courier.sent === route.path) return;
     const timer = setTimeout(() => courier.send(), SEND_DELAY);

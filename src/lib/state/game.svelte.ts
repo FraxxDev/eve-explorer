@@ -1,6 +1,7 @@
 /** Dati di gioco statici, disponibili dopo `loadGame()`. */
 import { latestBuild, loadGameData, type LatestBuild } from '../data/static.ts';
 import type { ChargeInfo, FitCatalog, HullInfo, ModuleInfo } from '../data/types.ts';
+import type { CatalogueItem, GroupRow } from '../domain/catalogue.ts';
 import { StarGraph } from '../domain/graph.ts';
 
 class Game {
@@ -14,15 +15,22 @@ class Game {
   charges = new Map<number, ChargeInfo>();
   skills: FitCatalog['skills'] = {};
   alpha: FitCatalog['alpha'] = {};
+  /** Oggetti in vendita e categorie del mercato. */
+  items: CatalogueItem[] = [];
+  groups: GroupRow[] = [];
+  private byId = new Map<number, CatalogueItem>();
   private names = new Map<number, string>();
   private volumes = new Map<number, number>();
   private ids = new Map<string, number>();
 
   async load(): Promise<void> {
-    const { map, market, fit } = await loadGameData();
+    const { map, market, tree, fit } = await loadGameData();
     this.graph = new StarGraph(map);
     this.build = map.build;
     this.released = map.released;
+    this.groups = tree;
+    this.items = market.map(([id, name, , group, meta]) => ({ id, name, group, meta }));
+    for (const item of this.items) this.byId.set(item.id, item);
     for (const [id, name, volume] of market) {
       this.names.set(id, name);
       this.volumes.set(id, volume);
@@ -43,15 +51,7 @@ class Game {
     this.latest = await latestBuild().catch(() => undefined);
   }
 
-  /** Oggetti del mercato il cui nome contiene il testo: prima quelli che iniziano così. */
-  searchTypes(text: string, limit = 10): number[] {
-    const query = text.trim().toLowerCase();
-    if (query.length < 2) return [];
-    const found = [...this.ids].filter(([name]) => name.includes(query));
-    const rank = (name: string) => (name.startsWith(query) ? 0 : 1000) + name.length;
-    return found.sort((a, b) => rank(a[0]) - rank(b[0])).slice(0, limit).map(([, id]) => id);
-  }
-
+  item = (id: number): CatalogueItem | undefined => this.byId.get(id);
   typeName = (id: number): string => this.names.get(id) ?? this.skills[id] ?? `#${id}`;
   typeVolume = (id: number): number => this.volumes.get(id) ?? 0;
   typeId = (name: string): number | undefined => this.ids.get(name.toLowerCase());

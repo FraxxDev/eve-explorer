@@ -20,4 +20,4 @@ for (const [name, value] of Object.entries(data)) writeFileSync(join(out, `${nam
 copyFileSync(join(import.meta.dirname, '../node_modules/@eveshipfit/sde/dist/sde.dat'), join(out, 'sde.dat'));
 
 console.log(`build ${data.map.build}: ${data.map.systems.length} sistemi, ${data.map.gates.length} gate, ${data.market.length} oggetti, ${data.fit.hulls.length} navi, ${data.fit.modules.length} moduli, ${data.fit.charges.length} cariche`);
-for (const f of ['map.json', 'market.json', 'fit.json', 'sde.dat']) console.log(f, Math.round(statSync(join(out, f)).size / 1024), 'KB');
+for (const f of ['map.json', 'market.json', 'tree.json', 'fit.json', 'sde.dat']) console.log(f, Math.round(statSync(join(out, f)).size / 1024), 'KB');

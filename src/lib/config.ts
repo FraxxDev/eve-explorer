@@ -41,6 +41,7 @@ export const NEVER_VISIT = new Set([30100000]);
 
 export const BASE_SALES_TAX = 0.075;
 export const ACCOUNTING_SKILL = 16622;
+export const BROKER_SKILL = 3446;
 
 /** Navi da exploration economiche: fregate T1 e corvette. */
 export const EXPLORER_HULLS = [605, 607, 586, 29248];

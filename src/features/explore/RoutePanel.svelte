@@ -23,6 +23,22 @@
   }));
   const nextRisk = $derived(next && intel.riskOf(next));
 
+  /** Cosa aspetta la conferma: l'app non può vedere se nel gioco c'è già una rotta. */
+  let asking = $state<'once' | 'always' | undefined>();
+
+  function confirmSend() {
+    if (asking === 'always') settings.autoSend = true;
+    else void courier.send();
+    asking = undefined;
+  }
+
+  function toggleAuto(event: Event & { currentTarget: HTMLInputElement }) {
+    if (event.currentTarget.checked) {
+      event.currentTarget.checked = false;
+      asking = 'always';
+    } else settings.autoSend = false;
+  }
+
   async function copy() {
     await navigator.clipboard.writeText(route.path.map((i) => systems[i].name).join('\n'));
     notify('Elenco dei sistemi copiato', 'good');
@@ -33,7 +49,7 @@
   <header>
     <h2 class="grow">Rotta <span class="dim">{route.progress}/{route.path.length - 1} salti</span> <Help about="route" /></h2>
     <button class="btn icon quiet" title="Copia l'elenco" aria-label="Copia l'elenco dei sistemi" onclick={copy}><Icon name="copy" /></button>
-    <button class="btn icon quiet" title="Ricalcola con i rischi attuali" aria-label="Ricalcola la rotta" onclick={() => route.reroute()}><Icon name="refresh" /></button>
+    <button class="btn icon quiet" title="Ricalcola con i rischi attuali" aria-label="Ricalcola la rotta" onclick={() => route.recheck()}><Icon name="refresh" /></button>
     <button class="btn icon quiet" title="Cancella la rotta" aria-label="Cancella la rotta" onclick={() => route.clear()}><Icon name="close" /></button>
   </header>
   {#if next && nextRisk}
@@ -71,9 +87,14 @@
     {/each}
   </ol>
   <footer>
-    {#if pilot.session}
-      <button class="btn primary" onclick={() => courier.send()} disabled={courier.sending || route.remaining.length < 2}><Icon name="send" />{courier.sending ? 'Invio…' : 'Imposta nel gioco'}</button>
-      <div class="row auto"><label class="switch"><input type="checkbox" bind:checked={settings.autoSend} /> Invia da sola quando cambia</label><Help about="autoSend" /></div>
+    {#if pilot.session && asking}
+      <div class="note warn stack" role="alertdialog" aria-label="Conferma l'invio al gioco">
+        <p><b class="bright">La rotta che hai in EVE verrà cancellata</b> e sostituita con questa{asking === 'always' ? ', ogni volta che questa cambia, senza chiederlo di nuovo' : ''}. Non si può recuperare.</p>
+        <div class="row"><button class="btn grow" onclick={() => (asking = undefined)}>Annulla</button><button class="btn primary grow" onclick={confirmSend}>{asking === 'always' ? 'Attiva' : 'Cancella e imposta'}</button></div>
+      </div>
+    {:else if pilot.session}
+      <button class="btn primary" onclick={() => (asking = 'once')} disabled={courier.sending || route.remaining.length < 2}><Icon name="send" />{courier.sending ? 'Invio…' : 'Imposta nel gioco'}</button>
+      <div class="row auto"><label class="switch"><input type="checkbox" checked={settings.autoSend} onchange={toggleAuto} /> Invia da sola quando cambia</label><Help about="autoSend" /></div>
     {:else}
       <p class="dim small">Con il <a href="#/profile">login EVE</a> la rotta va nel gioco e la posizione si aggiorna da sola.</p>
     {/if}

@@ -15,9 +15,9 @@ export async function loadGameData(): Promise<GameData> {
     db.get<GameData>('gamedata', 'data'),
     bundled('map.json').then((r) => r.json()) as Promise<GameData['map']>,
   ]);
-  if (saved && saved.map.build > map.build) return saved;
-  const [market, fit] = await Promise.all(['market.json', 'fit.json'].map(async (f) => (await bundled(f)).json()));
-  return { map, market, fit };
+  if (saved?.tree && saved.map.build > map.build) return saved;
+  const [market, tree, fit] = await Promise.all(['market.json', 'tree.json', 'fit.json'].map(async (f) => (await bundled(f)).json()));
+  return { map, market, tree, fit };
 }
 
 export async function loadEngineData(build: number): Promise<Uint8Array> {

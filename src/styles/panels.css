@@ -10,6 +10,23 @@
 .panel > .body { padding: var(--gap-3); overflow: auto; min-height: 0; flex: 1; }
 .panel > .body.flush { padding: 0; }
 
+/* Schede spostate dall'utente (lib/ui/movable.ts). */
+.wide-only { display: none; }
+@media (min-width: 961px) {
+  .wide-only { display: inline-flex; }
+  .content .panel > header { cursor: grab; touch-action: none; user-select: none; }
+  .content .study .panel > header { cursor: auto; touch-action: auto; user-select: auto; }
+  .content .panel.front > header:active { cursor: grabbing; }
+  .panel.moved { z-index: 4; max-height: calc(100% - var(--topbar)); box-shadow: 0 8px 28px rgb(0 0 0 / 55%); }
+  .panel.front { z-index: 6; }
+  /* Tolta la prima scheda, il resto rimane nella sua colonna. */
+  :is(.sell-page, .sites-page, .market-page, .profile-page) > :nth-child(2) { grid-column: 2; }
+}
+@media (min-width: 1081px) {
+  .fit-page > .fitting { grid-column: 2; }
+  .fit-page > .side { grid-column: 3; }
+}
+
 /* Riga con barra ciano a sinistra, come i menu del gioco. */
 .list { display: flex; flex-direction: column; gap: 2px; }
 .item {

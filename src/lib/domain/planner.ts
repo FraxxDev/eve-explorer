@@ -1,6 +1,6 @@
 /** Cerca i giri nullsec più tranquilli partendo da un sistema. */
 import { RELIC_VALUE } from '../data/pirates.ts';
-import { StarGraph, type PathTree, type Wormhole } from './graph.ts';
+import { StarGraph, type Band, type PathTree, type Wormhole } from './graph.ts';
 
 export interface PlannerOptions {
   start: number;
@@ -26,7 +26,7 @@ export interface Tour {
   /** Salti dall'ultima tappa alla partenza; 0 se il ritorno non è richiesto. */
   returnJumps: number;
   averageScore: number;
-  /** Punteggio più basso incontrato lungo il percorso. */
+  /** Punteggio più basso incontrato lungo il percorso, highsec escluso. */
   worst: number;
   rating: number;
   region: string;
@@ -41,9 +41,15 @@ type ScoreOf = (index: number) => number;
  * dal 56% (la più corta) al 28%. Oltre 40 la strada si allunga senza diventare più sicura.
  */
 const DANGER_COST = 40;
-export function travelCost(score: number): number {
+/**
+ * In highsec si va quasi per la via più corta: nelle stesse 24 ore c'era una kill ogni 6800 salti,
+ * contro 270 in lowsec e 310 in nullsec. Il peso, 25 volte più basso, serve solo tra strade simili.
+ */
+const HIGHSEC_DANGER_COST = DANGER_COST / 25;
+
+export function travelCost(score: number, band: Band): number {
   const danger = (100 - score) / 100;
-  return 1 + DANGER_COST * danger * danger;
+  return 1 + (band === 'high' ? HIGHSEC_DANGER_COST : DANGER_COST) * danger * danger;
 }
 
 const MAX_STEP = 3;
@@ -51,7 +57,7 @@ const MAX_ENTRIES = 80;
 
 export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions): Tour[] {
   const { start, maxJumps, minScore, avoid, wormholes } = options;
-  const costOf = (i: number) => (avoid.has(i) ? Infinity : travelCost(scoreOf(i)));
+  const costOf = (i: number) => (avoid.has(i) ? Infinity : travelCost(scoreOf(i), graph.systems[i].band));
   const isTarget = (i: number) => {
     const s = graph.systems[i];
     return s.band === 'null' && s.pirate !== '' && !avoid.has(i) && scoreOf(i) >= minScore;
@@ -113,11 +119,11 @@ function buildTour(
   const returnJumps = Math.max(0, back.length - 1);
 
   const averageScore = stops.reduce((sum, i) => sum + scoreOf(i), 0) / stops.length;
-  const worst = Math.min(...path.slice(1).map(scoreOf), 100);
+  const worst = Math.min(...path.slice(1).filter((i) => graph.systems[i].band !== 'high').map(scoreOf), 100);
   const relic = RELIC_VALUE[graph.systems[entry].pirate] ?? 10;
   const travelJumps = approach.length - 1;
   /** Pericolo sommato su tutta la strada, in salti equivalenti. */
-  const exposure = path.slice(1).reduce((sum, i) => sum + travelCost(scoreOf(i)) - 1, 0);
+  const exposure = path.slice(1).reduce((sum, i) => sum + travelCost(scoreOf(i), graph.systems[i].band) - 1, 0);
   const rating = averageScore + relic * 0.6 + stops.length * 4 - travelJumps * 1.1 - wander * 1.2 - returnJumps * 0.8 - exposure * 2 - (100 - worst) * 0.35;
   const { region, pirate } = graph.systems[entry];
   return { path, stops, entry, travelJumps, returnJumps, averageScore, worst, rating, region, pirate };

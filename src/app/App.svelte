@@ -14,6 +14,7 @@
   import { pilot } from '../lib/state/pilot.svelte.ts';
   import { autosaveSettings, loadSettings, settings } from '../lib/state/settings.svelte.ts';
   import Icon from '../lib/ui/Icon.svelte';
+  import { movablePanels } from '../lib/ui/movable.ts';
   import { followPilot } from './follow-pilot.svelte.ts';
   import Neocom from './Neocom.svelte';
   import Notices from './Notices.svelte';
@@ -98,7 +99,7 @@
   <div class={['shell', { entering }]}>
     <Neocom />
     <TopBar />
-    <main class="content">
+    <main class="content" {@attach movablePanels(() => router.section)}>
       {#if router.section === 'explore'}<ExplorePage />
       {:else if router.section === 'fit'}<FitPage />
       {:else if router.section === 'sell'}<SellPage />

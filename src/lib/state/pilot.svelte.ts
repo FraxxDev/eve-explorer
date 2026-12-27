@@ -2,7 +2,7 @@
 import type { Access } from '../api/character.ts';
 import { getLocation, getShip, getSkills, getWallet } from '../api/character.ts';
 import { finishLogin, LoginExpired, refresh, type Session } from '../auth/sso.ts';
-import { ACCOUNTING_SKILL } from '../config.ts';
+import { ACCOUNTING_SKILL, BROKER_SKILL } from '../config.ts';
 import { db } from '../db.ts';
 import { game } from './game.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
@@ -82,6 +82,7 @@ class Pilot {
       this.wallet = wallet;
       this.skills = skills;
       settings.accounting = skills[ACCOUNTING_SKILL] ?? 0;
+      settings.broker = skills[BROKER_SKILL] ?? 0;
     });
     void locate();
     void details();

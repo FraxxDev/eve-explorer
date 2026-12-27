@@ -64,6 +64,8 @@ export async function loadQuotes(types: number[]): Promise<Map<number, Quote>> {
 class Market {
   /** Oggetto aperto. Resta aperto passando da una sezione all'altra. */
   item = $state<number | undefined>();
+  /** Pezzi da vendere nel calcolatore. */
+  quantity = $state<number | null | undefined>();
   hub = $derived(this.item === undefined ? HUBS[0] : favourite(this.item));
 }
 

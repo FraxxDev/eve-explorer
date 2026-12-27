@@ -35,6 +35,7 @@ export const CHAPTERS: Chapter[] = [
     steps: [
       'Warpa a un pianeta qualsiasi, a 70 km. Cambia ogni tanto distanza: 20, 30, 70.',
       'Appena parti premi Ctrl+B e scrivi il nome. Conferma **a metà del viaggio**: il punto si salva dove sei quando confermi.',
+      'Controlla sulla mappa del sistema: i **cerchi bianchi** sono le orbite dei pianeti. Se il punto cade nello spazio vuoto tra due cerchi va bene, ma conta che sia lontano dai pianeti e dalle stazioni, non dagli anelli: sono solo linee disegnate.',
       'Torna su quel punto, meglio a 10 km o più che a 0: se qualcuno lo trova, non ti atterra addosso. Lancia le sonde e, se hai un cloak, occultati. Altrimenti resta in movimento verso il sole, pronto a warpare.',
       'Centra le sonde su un pianeta con raggio 4 AU, analizza, poi riduci il raggio e ricentra finché il sito è al 100%.',
       'Tieni la local visibile sopra la mappa e ripeti spesso lo scan. Se compaiono **Combat Scanner Probe**, stanno cercando una nave: vai via.',
@@ -93,6 +94,7 @@ export const SOURCES: [string, string][] = [
   ['Video di FragFroGG, da 53:08', 'https://www.youtube.com/watch?v=KBfEDv-R1Ic&t=3188s'],
   ['Scanner direzionale', 'https://wiki.eveuniversity.org/Directional_scanning'],
   ['Segnalibri e safe spot', 'https://wiki.eveuniversity.org/Bookmarks'],
+  ['Safe spot non allineati (Learning to EVE)', 'https://learningtoeve.wordpress.com/2017/12/06/tip-create-unaligned-safe-spots/'],
   ['Salvare un punto durante il warp (Learning to EVE)', 'https://learningtoeve.wordpress.com/2017/12/04/tip-save-bookmarks-in-warp/'],
   ['Bolle', 'https://wiki.eveuniversity.org/Tackling'],
   ['Gate camp', 'https://wiki.eveuniversity.org/Gate_camps'],
