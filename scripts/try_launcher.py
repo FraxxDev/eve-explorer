@@ -18,7 +18,7 @@ def fetch(path: str = "") -> bytes:
         return page.read()
 
 
-def run(folder: pathlib.Path, label: str) -> None:
+def run(folder: pathlib.Path, label: str) -> float:
     script = folder / ("avvia.bat" if WINDOWS else "avvia.sh")
     # Toglie uv dal PATH, per provare anche la sua installazione.
     clean = [p for p in os.environ["PATH"].split(os.pathsep) if not shutil.which("uv", path=p)]
@@ -38,7 +38,9 @@ def run(folder: pathlib.Path, label: str) -> None:
                     sys.exit(f"{label}: l'app non risponde")
                 time.sleep(0.5)
         assert len(fetch("data/sde.dat")) > 1_000_000
-        print(f"{label}: pronta in {time.monotonic() - started:.1f} s", flush=True)
+        elapsed = time.monotonic() - started
+        print(f"{label}: pronta in {elapsed:.1f} s", flush=True)
+        return elapsed
     finally:
         if WINDOWS:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
@@ -53,4 +55,5 @@ for name in ("avvia.bat", "avvia.sh"):
     shutil.copy(SOURCE / name, folder)
 run(folder, "Prima apertura")
 assert (folder / "EVE-Explorer/.venv").is_dir(), "manca il venv"
-run(folder, "Seconda apertura")
+for n in range(3):
+    assert run(folder, f"Riapertura {n + 1}") < 20, "riapertura troppo lenta"

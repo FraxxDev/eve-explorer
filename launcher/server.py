@@ -1,6 +1,7 @@
 """Server locale di EVE Explorer: serve solo i file dell'app, solo a questo PC."""
 import http.server
 import pathlib
+import socketserver
 import sys
 import threading
 import urllib.request
@@ -32,6 +33,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 class Server(http.server.ThreadingHTTPServer):
     # Su Windows il riuso dell'indirizzo permetterebbe due server sulla stessa porta.
     allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self):
+        # Quello di HTTPServer cerca il nome del PC in rete: su macOS può bloccarsi per 35 secondi.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "localhost", PORT
 
 
 def already_running() -> bool:
