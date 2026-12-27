@@ -3,10 +3,9 @@
   import { game } from '../lib/state/game.svelte.ts';
   import { intel } from '../lib/state/intel.svelte.ts';
   import { pilot } from '../lib/state/pilot.svelte.ts';
-  import { settings } from '../lib/state/settings.svelte.ts';
   import { ago, isk } from '../lib/ui/format.ts';
-  import Icon from '../lib/ui/Icon.svelte';
   import Sec from '../lib/ui/Sec.svelte';
+  import PanelMenu from './PanelMenu.svelte';
 
   let now = $state(Date.now());
   $effect(() => {
@@ -23,7 +22,7 @@
   <span class={['live', { on: intel.live }]} title="Kill in tempo reale da zKillboard"><span class="optional">{intel.live ? 'Kill in diretta' : 'Diretta spenta'}</span></span>
   <span class="dim optional">Traffico CCP: {intel.updated ? ago(intel.updated, now) : 'in arrivo…'} <Help about="traffic" /></span>
   <span class="grow"></span>
-  {#if Object.keys(settings.layout).length}<button class="btn quiet wide-only" onclick={() => (settings.layout = {})}><Icon name="refresh" size={15} />Rimetti a posto le schede</button>{/if}
+  <PanelMenu />
   {#if pilot.session}
     {#if here}<span><Sec value={here.security} /> {here.name}</span>{/if}
     {#if pilot.wallet !== undefined}<span class="optional">{isk(pilot.wallet)} ISK</span>{/if}

@@ -4,14 +4,14 @@
 
   const { history }: { history: DayPrice[] } = $props();
   const RANGES = [[30, '1 mese'], [90, '3 mesi'], [400, '1 anno']] as const;
-  const PRICES = 210;
   const GAP = 26;
   const VOLUMES = 56;
   const AXIS = 20;
   const LEFT = 64;
   const RIGHT = 10;
   const TOP = 8;
-  const HEIGHT = TOP + PRICES + GAP + VOLUMES + AXIS;
+  /** Sotto questa altezza il grafico non si legge. */
+  const LOWEST = 190;
   const DAY = 86_400_000;
   const short = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -19,8 +19,12 @@
 
   let range = $state<number>(90);
   let width = $state(700);
+  let space = $state(320);
   let at = $state<number | undefined>();
 
+  // Il grafico riempie la scheda, anche quando la si allarga.
+  const height = $derived(Math.max(LOWEST, space));
+  const prices = $derived(height - TOP - GAP - VOLUMES - AXIS);
   const days = $derived(lastDays(history, range));
   const first = $derived(days[0].day);
   const span = $derived(Math.max(DAY, days[days.length - 1].day - first));
@@ -33,9 +37,9 @@
     const margin = Math.max((high - low) * 0.35, high * 0.02);
     return { low: Math.max(0, low - margin), high: high + margin };
   });
-  const y = $derived((value: number) => TOP + PRICES * (1 - (value - scale.low) / (scale.high - scale.low)));
+  const y = $derived((value: number) => TOP + prices * (1 - (value - scale.low) / (scale.high - scale.low)));
   const ticks = $derived.by(() => {
-    const raw = (scale.high - scale.low) / 4;
+    const raw = (scale.high - scale.low) / Math.max(3, Math.floor(prices / 45));
     const unit = 10 ** Math.floor(Math.log10(raw));
     const step = [1, 2, 2.5, 5, 10].map((m) => m * unit).find((s) => s >= raw)!;
     const start = Math.ceil(scale.low / step);
@@ -46,7 +50,7 @@
     return Array.from({ length: n }, (_, i) => first + (span * i) / (n - 1));
   });
   const peak = $derived(Math.max(1, ...days.map((d) => d.volume)));
-  const base = TOP + PRICES + GAP + VOLUMES;
+  const base = $derived(TOP + prices + GAP + VOLUMES);
   const bar = $derived(Math.max(1, Math.min(14, ((width - LEFT - RIGHT) / (span / DAY + 1)) - 2)));
 
   const line = $derived(days.map((d, i) => `${i ? 'L' : 'M'}${x(d.day).toFixed(1)} ${y(d.average).toFixed(1)}`).join(''));
@@ -69,18 +73,18 @@
   <div class="row ranges" role="group" aria-label="Periodo">
     {#each RANGES as [value, label] (value)}<button class={['btn', { on: range === value }]} aria-pressed={range === value} onclick={() => { range = value; at = undefined; }}>{label}</button>{/each}
   </div>
-  <div class="plot" bind:clientWidth={width}>
+  <div class="plot" bind:clientWidth={width} bind:clientHeight={space}>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-    <svg {width} height={HEIGHT} role="img" aria-label="Prezzo medio giornaliero e pezzi scambiati. Frecce per scorrere i giorni." tabindex="0"
+    <svg {width} {height} role="img" aria-label="Prezzo medio giornaliero e pezzi scambiati. Frecce per scorrere i giorni." tabindex="0"
       onpointermove={move} onpointerdown={move} onpointerleave={() => (at = undefined)} onblur={() => (at = undefined)} onkeydown={key}>
-      <clipPath id={uid}><rect x={LEFT} y={TOP} width={Math.max(0, width - LEFT - RIGHT)} height={PRICES} /></clipPath>
+      <clipPath id={uid}><rect x={LEFT} y={TOP} width={Math.max(0, width - LEFT - RIGHT)} height={prices} /></clipPath>
       {#each ticks as tick (tick)}<line class="grid" x1={LEFT} x2={width - RIGHT} y1={y(tick)} y2={y(tick)} /><text x={LEFT - 8} y={y(tick)} dy="0.32em" text-anchor="end">{tick >= 1e6 ? isk(tick) : price(tick)}</text>{/each}
       <g clip-path="url(#{uid})"><path class="band" d={band} /><path class="average" d={line} /></g>
-      <text x={LEFT} y={TOP + PRICES + GAP - 8}>Pezzi scambiati al giorno</text>
+      <text x={LEFT} y={TOP + prices + GAP - 8}>Pezzi scambiati al giorno</text>
       <text x={LEFT - 8} y={base - VOLUMES} dy="0.7em" text-anchor="end">{int(peak)}</text>
       {#each days as d, i (d.day)}<rect class={['volume', { on: at === i }]} x={x(d.day) - bar / 2} width={bar} y={base - (d.volume / peak) * VOLUMES} height={(d.volume / peak) * VOLUMES} />{/each}
       <line class="grid" x1={LEFT} x2={width - RIGHT} y1={base} y2={base} />
-      {#each dates as date, i (i)}<text x={x(date)} y={HEIGHT - 5} text-anchor={i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle'}>{short.format(date)}</text>{/each}
+      {#each dates as date, i (i)}<text x={x(date)} y={height - 5} text-anchor={i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle'}>{short.format(date)}</text>{/each}
       {#if shown}<line class="cross" x1={x(shown.day)} x2={x(shown.day)} y1={TOP} y2={base} /><circle class="point" cx={x(shown.day)} cy={y(shown.average)} r="4.5" />{/if}
     </svg>
     {#if shown}

@@ -7,6 +7,7 @@
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
   import { COLOR_MODES, view, type ColorMode } from './view.svelte.ts';
 
+  const { inset }: { inset: { left: number; right: number } } = $props();
   const here = $derived(pilot.systemId ? game.graph.get(pilot.systemId) : undefined);
 
   /** Interno del sistema scelto, altrimenti di dove sei o di dove parti. */
@@ -21,7 +22,7 @@
   }
 </script>
 
-<div class="map-toolbar">
+<div class="map-toolbar" style:left="{inset.left + 8}px" style:right="{inset.right + 8}px">
   <SystemSearch placeholder="Cerca sulla mappa" onpick={(s) => show(s.index)} />
   <select class="input" bind:value={view.mode} aria-label="Colora la mappa per">
     {#each Object.entries(COLOR_MODES) as [mode, label] (mode)}<option value={mode as ColorMode}>{label}</option>{/each}

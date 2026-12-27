@@ -6,6 +6,7 @@
   import { notify, notifyError } from '../../lib/state/notices.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
+  import Dock from '../../lib/ui/Dock.svelte';
   import Help from '../../lib/ui/Help.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import CargoEditor from './CargoEditor.svelte';
@@ -52,8 +53,9 @@
   }
 </script>
 
-<div class="fit-page">
-  <FitBrowser />
+{#snippet browser()}<FitBrowser />{/snippet}
+
+{#snippet fitting()}
   <section class="panel fitting">
     <header>
       <input class="input name" aria-label="Nome del fit" value={editor.fit.name} onchange={(e) => editor.rename(e.currentTarget.value)} />
@@ -64,13 +66,22 @@
       {#if editor.presetId}<button class="btn" onclick={() => editor.save(true)}><Icon name="plus" />Duplica</button>{/if}
       <button class="btn primary" onclick={() => editor.save()}><Icon name="save" />Salva</button>
     </header>
-    <FitRing stats={result.stats} />
+    <div class="ring-space"><FitRing stats={result.stats} /></div>
     <SlotEditor />
   </section>
-  <div class="side">
-    {#if result.stats}<FitStats stats={result.stats} />
-    {:else}<section class="panel"><p class="empty">{result.error ?? 'Carico i dati delle navi…'}</p></section>{/if}
-    <CargoEditor />
-    <FitPrices />
-  </div>
-</div>
+{/snippet}
+
+{#snippet stats()}
+  {#if result.stats}<FitStats stats={result.stats} />
+  {:else}<section class="panel"><p class="empty">{result.error ?? 'Carico i dati delle navi…'}</p></section>{/if}
+{/snippet}
+{#snippet hold()}<CargoEditor />{/snippet}
+{#snippet prices()}<FitPrices />{/snippet}
+
+<Dock page="fit" columns={[{ width: 290, panels: [{ id: 'browser' }] }, { panels: [{ id: 'fitting' }] }, { width: 340, panels: [{ id: 'stats' }, { id: 'hold' }, { id: 'prices' }] }]} panels={[
+  { id: 'fitting', title: 'Fit aperto', view: fitting, min: 320 },
+  { id: 'stats', title: 'Statistiche', view: stats, fit: true, min: 200 },
+  { id: 'hold', title: 'Nella stiva', view: hold, fit: true, min: 150 },
+  { id: 'prices', title: 'Costo', view: prices, fit: true, min: 130 },
+  { id: 'browser', title: 'Navi, moduli e preset', view: browser, min: 240 },
+]} />

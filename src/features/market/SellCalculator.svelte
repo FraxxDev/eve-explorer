@@ -40,7 +40,8 @@
 </script>
 
 <section class="panel calculator">
-  <header><h2 class="grow">Quanto ci guadagni <Help about="selling" /></h2><span class="dim small">Netto, tasse e commissioni già tolte</span></header>
+  <header><h2 class="grow">Quanto ci guadagni <Help about="selling" /></h2><span class="dim small">Netto, tasse già tolte</span></header>
+  <div class="body flush">
   <div class="options">
     <label class="field"><span>Quanti ne vuoi vendere{quantity ? ` · ${dec(quantity * game.typeVolume(item))} m³` : ''}</span><input class="input" type="number" min="1" step="1" placeholder="Es. 300000" bind:value={market.quantity} /></label>
     <div class="field"><span>Parti da</span><SystemSearch value={origin} placeholder="Sistema attuale" onpick={(s) => (cargo.origin = s.id)} /></div>
@@ -49,4 +50,5 @@
   {#if failure}<p class="note bad">Confronto non riuscito: {failure}</p>
   {:else if !quantity}<p class="empty">Scrivi quanti pezzi hai: confronto gli hub e i mercati vicini a te.</p>
   {:else}<BuyerList {buyers} empty={current ? 'Nessuno lo compra a un prezzo onesto. Prova ad aumentare l\'attesa.' : 'Confronto i mercati…'} ontravel={(b) => travelTo(b, origin!.index)} />{/if}
+  </div>
 </section>

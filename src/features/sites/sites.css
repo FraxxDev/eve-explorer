@@ -1,6 +1,5 @@
 /* Sezione Siti. */
 @layer features {
-  .sites-page { grid-template-columns: minmax(300px, 2fr) 3fr; grid-template-rows: minmax(0, 1fr); }
   .site, .site-row { --tone: var(--text-dim); }
   .site.go, .site-row.go { --tone: var(--good); }
   .site.care, .site-row.care { --tone: var(--warn); }
@@ -9,10 +8,8 @@
   .verdict { color: var(--tone); font-weight: 600; margin-right: 4px; }
   .tips { list-style: decimal; padding: var(--gap-3) var(--gap-3) var(--gap-3) 30px; display: grid; gap: var(--gap-2); max-width: 70ch; }
 
-  .sites-page .part { padding: var(--gap-3) var(--gap-3) 0; }
+  .names .part { padding: var(--gap-3) var(--gap-3) 0; }
   .words { margin: 0; padding: var(--gap-2) var(--gap-3) var(--gap-3); display: grid; gap: var(--gap-2); max-width: 80ch; }
   .words dt { color: var(--text-bright); }
   .words dd { margin: 0; color: var(--text-dim); }
-
-  @media (max-width: 860px) { .sites-page { grid-template: none / minmax(0, 1fr); } }
 }

@@ -10,22 +10,54 @@
 .panel > .body { padding: var(--gap-3); overflow: auto; min-height: 0; flex: 1; }
 .panel > .body.flush { padding: 0; }
 
-/* Schede spostate dall'utente (lib/ui/movable.ts). */
-.wide-only { display: none; }
-@media (min-width: 961px) {
-  .wide-only { display: inline-flex; }
-  .content .panel > header { cursor: grab; touch-action: none; user-select: none; }
-  .content .study .panel > header { cursor: auto; touch-action: auto; user-select: auto; }
-  .content .panel.front > header:active { cursor: grabbing; }
-  .panel.moved { z-index: 4; max-height: calc(100% - var(--topbar)); box-shadow: 0 8px 28px rgb(0 0 0 / 55%); }
-  .panel.front { z-index: 6; }
-  /* Tolta la prima scheda, il resto rimane nella sua colonna. */
-  :is(.sell-page, .sites-page, .market-page, .profile-page) > :nth-child(2) { grid-column: 2; }
+/* Schede componibili (lib/ui/Dock.svelte). */
+.dock { height: 100%; padding: var(--gap-2); overflow: hidden; }
+.dock:is(.tall, .flow) { overflow: hidden auto; }
+.dock-area { position: relative; }
+.dock-panel { position: absolute; display: flex; flex-direction: column; min-width: 0; }
+.dock-panel > .panel { flex: 1 1 auto; min-width: 0; }
+.dock-panel:has(> .dock-hide) > .panel > header { padding-right: 32px; }
+.dock-panel > .panel > header { cursor: grab; touch-action: none; user-select: none; }
+.dock-panel > .panel > header h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-panel.floating > .panel { box-shadow: 0 8px 28px rgb(0 0 0 / 60%); border-color: var(--line-strong); background-color: #0d1012; }
+.dock-panel.held > .panel { opacity: 0.8; border-color: var(--accent); }
+.dragging, .dragging * { cursor: grabbing !important; }
+.dragging .dock-panel:not(.held) { transition: left var(--ease), top var(--ease), width var(--ease), height var(--ease); }
+.dock-hide {
+  position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  background: none; border: 0; color: var(--text-dim); cursor: pointer;
 }
-@media (min-width: 1081px) {
-  .fit-page > .fitting { grid-column: 2; }
-  .fit-page > .side { grid-column: 3; }
-}
+.dock-hide:hover { color: var(--text-bright); background: var(--row-hover); }
+
+/* Bordi: tra due schede, e attorno a quelle libere. */
+.divider { position: absolute; z-index: 5; cursor: row-resize; touch-action: none; }
+.divider.upright { cursor: col-resize; }
+.divider::after { content: ''; position: absolute; inset: 3px 0; background: var(--accent); opacity: 0; transition: opacity var(--ease); }
+.divider.upright::after { inset: 0 3px; }
+.divider:is(:hover, :active, :focus-visible)::after { opacity: 0.8; }
+.edge { position: absolute; z-index: 2; touch-action: none; }
+.edge:is(.n, .s) { left: 8px; right: 8px; height: 8px; cursor: ns-resize; }
+.edge:is(.e, .w) { top: 8px; bottom: 8px; width: 8px; cursor: ew-resize; }
+.edge:is(.ne, .nw, .se, .sw) { width: 14px; height: 14px; }
+.edge:is(.n, .ne, .nw) { top: -4px; }
+.edge:is(.s, .se, .sw) { bottom: -4px; }
+.edge:is(.e, .ne, .se) { right: -4px; }
+.edge:is(.w, .nw, .sw) { left: -4px; }
+.edge:is(.ne, .sw) { cursor: nesw-resize; }
+.edge:is(.nw, .se) { cursor: nwse-resize; }
+
+/* Durante il trascinamento: i posti liberi e quello che la scheda occuperà. */
+.dock-slot { position: absolute; z-index: 80; background: var(--accent); opacity: 0.35; pointer-events: none; }
+.dock-slot.on { opacity: 1; box-shadow: 0 0 12px var(--accent); }
+.dock-preview { position: absolute; z-index: 79; background: var(--accent-soft); border: 1px dashed var(--accent); pointer-events: none; }
+
+/* Su schermi stretti le schede stanno una sotto l'altra. */
+.dock.flow .dock-area { display: flex; flex-direction: column; gap: var(--gap-2); }
+.dock.flow .dock-panel { position: relative; }
+.dock.flow .dock-panel > .panel > header { cursor: auto; touch-action: auto; user-select: auto; }
+
+.menu { position: fixed; inset: auto; margin: 0; padding: var(--gap-3); background: #0a0d0f; border: 1px solid var(--line-strong); color: var(--text); box-shadow: 0 8px 28px rgb(0 0 0 / 60%); }
+.menu:popover-open { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 220px; }
 
 /* Riga con barra ciano a sinistra, come i menu del gioco. */
 .list { display: flex; flex-direction: column; gap: 2px; }

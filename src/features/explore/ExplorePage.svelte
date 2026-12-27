@@ -1,5 +1,6 @@
 <script lang="ts">
   import './explore.css';
+  import type { DockColumn, Rect } from '../../lib/domain/dock.ts';
   import { route } from '../../lib/state/route.svelte.ts';
   import HomePanel from './HomePanel.svelte';
   import MapLegend from './MapLegend.svelte';
@@ -9,24 +10,40 @@
   import StarMap from './StarMap.svelte';
   import SystemMap from './SystemMap.svelte';
   import SystemPanel from './SystemPanel.svelte';
+  import Dock from '../../lib/ui/Dock.svelte';
   import { settings } from '../../lib/state/settings.svelte.ts';
   import { systemAt, view } from './view.svelte.ts';
 
+  /** Parte di mappa lasciata libera dalle colonne; assente quando le schede stanno sotto la mappa. */
+  let hole = $state<Rect | undefined>();
   let width = $state(1200);
   const selected = $derived(systemAt(view.selected));
   const inside = $derived(systemAt(view.inside));
-  // Sotto questa larghezza i pannelli stanno sotto la mappa.
-  const inset = $derived(width > 900 ? { left: 320, right: 340 } : { left: 0, right: 0 });
+  const inset = $derived(hole ? { left: hole.x, right: Math.max(0, width - hole.x - hole.w) } : width > 900 ? { left: 328, right: 348 } : { left: 0, right: 0 });
+  const COLUMNS: DockColumn[] = [
+    { width: 320, panels: [{ id: 'planner' }, { id: 'home' }] },
+    // In cima c'è la barra della mappa.
+    { hole: true, top: 38, panels: [{ id: 'interior' }, { id: 'legend' }] },
+    { width: 340, panels: [{ id: 'system' }, { id: 'route' }] },
+  ];
 </script>
 
 <div class="explore" bind:clientWidth={width}>
   <StarMap {inset} />
-  <MapToolbar />
-  {#if inside}<SystemMap system={inside} />
-  {:else if settings.showLegend}<MapLegend />{/if}
-  <div class="dock left"><PlannerPanel /><HomePanel /></div>
-  <div class="dock right">
-    {#if selected}<SystemPanel system={selected} />{/if}
-    {#if route.path.length > 1}<RoutePanel />{/if}
-  </div>
+  <MapToolbar {inset} />
+  <Dock page="explore" columns={COLUMNS} bind:hole panels={[
+    { id: 'interior', title: 'Interno del sistema', view: interior, when: !!inside, min: 300, own: true },
+    { id: 'legend', title: 'Legenda', view: legend, when: !inside && settings.showLegend, fit: true, own: true },
+    { id: 'system', title: 'Sistema scelto', view: system, when: !!selected, fit: true, min: 220, own: true },
+    { id: 'route', title: 'Rotta', view: path, when: route.path.length > 1, min: 200 },
+    { id: 'planner', title: 'Pianifica il giro', view: planner, fit: true, min: 420 },
+    { id: 'home', title: 'Ritorno a casa', view: home, fit: true },
+  ]} />
 </div>
+
+{#snippet interior()}<SystemMap system={inside!} />{/snippet}
+{#snippet legend()}<MapLegend />{/snippet}
+{#snippet system()}<SystemPanel system={selected!} />{/snippet}
+{#snippet path()}<RoutePanel />{/snippet}
+{#snippet planner()}<PlannerPanel />{/snippet}
+{#snippet home()}<HomePanel />{/snippet}

@@ -62,10 +62,23 @@ export const regionOrders = (region: number, type: number, side: Side) =>
     }));
   });
 
-/** Ordini di più oggetti in più regioni, con concorrenza limitata. */
-export async function ordersFor(regions: number[], types: number[], side: Side): Promise<Map<string, Order[]>> {
+/**
+ * Ordini di più oggetti in più regioni, con concorrenza limitata.
+ * Con `report` una richiesta fallita vale come "nessun ordine": un elenco lungo non si perde per una sola risposta.
+ */
+export async function ordersFor(regions: number[], types: number[], side: Side, report?: (ok: boolean) => void): Promise<Map<string, Order[]>> {
   const keys = regions.flatMap((region) => types.map((type) => ({ region, type })));
-  const lists = await pool(keys, 8, ({ region, type }) => regionOrders(region, type, side));
+  const lists = await pool(keys, 12, async ({ region, type }) => {
+    if (!report) return regionOrders(region, type, side);
+    try {
+      const orders = await regionOrders(region, type, side);
+      report(true);
+      return orders;
+    } catch {
+      report(false);
+      return [];
+    }
+  });
   return new Map(keys.map(({ region, type }, i) => [`${region}:${type}`, lists[i]]));
 }
 

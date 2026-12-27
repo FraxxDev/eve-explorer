@@ -34,6 +34,8 @@ export interface Markets {
   tree: PathTree;
   /** Vero se contiene lo storico, necessario per stimare gli ordini. */
   withHistory: boolean;
+  /** Richieste a cui CCP non ha risposto: per quegli oggetti il confronto è incompleto. */
+  failed: number;
 }
 
 export interface SoldLine extends CargoLine {
@@ -91,7 +93,7 @@ async function safeTree(origin: number): Promise<PathTree> {
   return travelTree(origin);
 }
 
-export async function loadMarkets(cargo: CargoLine[], origin: number): Promise<Markets> {
+export async function loadMarkets(cargo: CargoLine[], origin: number, progress: (done: number, total: number) => void = () => {}): Promise<Markets> {
   const { graph } = game;
   await intel.refresh();
   const tree = await safeTree(origin);
@@ -102,11 +104,20 @@ export async function loadMarkets(cargo: CargoLine[], origin: number): Promise<M
   const reference = await averagePrices();
   const worth = (c: CargoLine) => (reference[c.typeId] ?? 0) * c.quantity;
   const main = [...cargo].sort((a, b) => worth(b) - worth(a)).slice(0, HISTORY_TYPES).map((c) => c.typeId);
+  const regions = [...new Set([...hubRegions, ...nearby])];
+  const total = regions.length * types.length + (withHistory ? hubRegions.length * main.length : 0);
+  let [done, failed] = [0, 0];
+  const report = (ok: boolean) => {
+    if (!ok) failed++;
+    progress(++done, total);
+  };
   const [buy, sell, histories] = await Promise.all([
-    ordersFor([...new Set([...hubRegions, ...nearby])], types, 'buy'),
-    withHistory ? ordersFor(hubRegions, main, 'sell') : new Map<string, Order[]>(),
+    ordersFor(regions, types, 'buy', report),
+    withHistory ? ordersFor(hubRegions, main, 'sell', report) : new Map<string, Order[]>(),
     withHistory ? loadHistories(hubRegions, main) : new Map<string, DayPrice[]>(),
   ]);
+
+  if (failed === total) throw new Error('CCP non risponde');
 
   const describe = (region: number, station: number, system: StarSystem, hubName?: string): Market => {
     const reach = jumpsFrom(system.index);
@@ -122,7 +133,7 @@ export async function loadMarkets(cargo: CargoLine[], origin: number): Promise<M
     return market;
   };
 
-  const context: Markets = { cargo, origin, tree, withHistory, list: [] };
+  const context: Markets = { cargo, origin, tree, withHistory, failed, list: [] };
   const hubs = HUBS.map((h) => describe(h.region, h.station, graph.get(h.system)!, h.name));
   const locals = nearby.flatMap((region) => {
     const stations = localStations(types.flatMap((t) => buy.get(`${region}:${t}`)!));

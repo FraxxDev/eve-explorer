@@ -1,5 +1,7 @@
 /** Spiegazioni mostrate dai "?" dell'app. Per chiarire una voce basta modificare il testo qui. */
 export const HELP = {
+  // Tutte le pagine
+  panels: 'Trascina una scheda dal titolo: le barre azzurre sono gli slot in cui inserirla, altrove resta libera e si aggancia ai bordi vicini. Per cambiare misura trascina lo spazio tra due schede, o i bordi di una libera; un doppio clic tra due schede rimette la misura automatica. Il trattino in alto a destra la nasconde, da qui la riaccendi. Ogni pagina ricorda la sua disposizione.',
   // Esplora
   start: 'Scrivi il nome di un sistema. Cliccando nel campo compaiono i luoghi che hai salvato: vale per ogni ricerca dell\'app.',
   places: 'Dai un nome ai sistemi in cui torni spesso, per esempio "Casa". Li vedi in oro sulla mappa e li scegli al volo come partenza, destinazione o posizione in Vendi.',
@@ -45,7 +47,7 @@ export const HELP = {
   cost: 'Somma dei prezzi di vendita più bassi in ogni hub, letti ora dal mercato. L\'asterisco segnala che lì manca qualcosa. "Multibuy" copia la lista: nel gioco incollala in Multibuy, nel mercato.',
 
   // Vendi
-  cargo: 'Per la stiva: nel gioco aprila, clicca dentro, Ctrl+A e Ctrl+C. Va bene anche un hangar o un container. Usa la vista a elenco o a dettagli: con le icone la copia può non funzionare. "Leggi dalla nave" usa invece i dati di CCP, che possono essere vecchi fino a un\'ora: se hai appena raccolto qualcosa, incolla.',
+  cargo: 'Per la stiva: nel gioco aprila, clicca dentro, Ctrl+A e Ctrl+C. Va bene anche un hangar o un container, anche con centinaia di oggetti: ci mette circa mezzo minuto. Usa la vista a elenco o a dettagli: con le icone la copia può non funzionare. "Leggi dalla nave" usa invece i dati di CCP, che possono essere vecchi fino a un\'ora: se hai appena raccolto qualcosa, incolla.',
   accounting: 'Skill che riduce la tassa sulle vendite dell\'11% per livello: dal 7,5% senza skill al 3,4% circa a livello 5. Con il login viene letta da sola. Questa tassa si paga sempre, sia vendendo subito sia con un tuo ordine.',
   lowsec: 'Aggiunge altri compratori, ma lungo la strada e fuori dalla stazione possono attaccarti.',
   selling: '"Vendi subito" va a chi sta già comprando, un prezzo alla volta partendo dal più alto. Il gioco vende tutto al prezzo che scrivi tu: se lo abbassi per vendere più pezzi in un colpo, anche chi offriva di più paga il prezzo basso. Quindi nel gioco vendi prima i pezzi della prima riga al loro prezzo, poi passa alla successiva. "Tuo ordine" vuol dire metterli in vendita e aspettare un compratore. Quello che nessuno compra, o solo a meno di metà del prezzo normale, è da tenere. "Consigliato" bilancia guadagno, salti (500 mila ISK l\'uno) e rischio; in highsec il rischio non conta.',

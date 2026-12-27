@@ -50,7 +50,7 @@
     <h2 class="grow">Rotta <span class="dim">{route.progress}/{route.path.length - 1} salti</span> <Help about="route" /></h2>
     <button class="btn icon quiet" title="Copia l'elenco" aria-label="Copia l'elenco dei sistemi" onclick={copy}><Icon name="copy" /></button>
     <button class="btn icon quiet" title="Ricalcola con i rischi attuali" aria-label="Ricalcola la rotta" onclick={() => route.recheck()}><Icon name="refresh" /></button>
-    <button class="btn icon quiet" title="Cancella la rotta" aria-label="Cancella la rotta" onclick={() => route.clear()}><Icon name="close" /></button>
+    <button class="btn icon quiet" title="Cancella la rotta" aria-label="Cancella la rotta" onclick={() => route.clear()}><Icon name="trash" /></button>
   </header>
   {#if next && nextRisk}
     <button class="next {nextRisk.level}" onclick={() => { view.selected = next.index; view.focus([next.index]); }}>

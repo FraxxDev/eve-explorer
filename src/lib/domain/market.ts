@@ -25,18 +25,37 @@ function parseQuantity(text: string | undefined): number {
   return /^\d+$/.test(digits) ? Number(digits) : 1;
 }
 
+/** Perché una riga non si può vendere: copia di un progetto, nave con un nome proprio, fuori mercato, nome ignoto. */
+export type SkipReason = 'blueprint' | 'ship' | 'offmarket' | 'unknown';
+
 export interface ParsedCargo {
   lines: CargoLine[];
-  unknown: string[];
+  /** Nomi lasciati fuori, senza ripetizioni. */
+  skipped: Record<SkipReason, string[]>;
+  /** Oggetti montati o usati: il mercato li accetta solo dopo averli riconfezionati. */
+  assembled: string[];
+  /** Righe lette, vuote escluse. */
+  rows: number;
 }
 
-/** Accetta il testo copiato dall'inventario (Ctrl+A, Ctrl+C) o righe "Nome x10". */
-export function parseCargo(text: string, idOf: (name: string) => number | undefined): ParsedCargo {
+/** Dall'inventario ogni riga ha nome, quantità, gruppo e altre colonne. */
+const GAME_COLUMNS = 3;
+
+/**
+ * Accetta il testo copiato dall'inventario (Ctrl+A, Ctrl+C) o righe "Nome x10".
+ * Il gioco lascia vuota la quantità degli oggetti non impacchettati.
+ */
+export function parseCargo(text: string, idOf: (name: string) => number | undefined, isShipGroup: (group: string) => boolean = () => false): ParsedCargo {
   const found = new Map<number, CargoLine>();
-  const unknown: string[] = [];
+  const skipped = { blueprint: new Set<string>(), ship: new Set<string>(), offmarket: new Set<string>(), unknown: new Set<string>() };
+  const assembled = new Set<string>();
+  let rows = 0;
   for (const raw of text.split(/\r?\n/)) {
     if (!raw.trim()) continue;
+    rows++;
     const columns = raw.split('\t');
+    const fromGame = columns.length >= GAME_COLUMNS;
+    const loose = fromGame && !columns[1].trim();
     let name = columns[0].trim().replace(/\*$/, '');
     let quantity = parseQuantity(columns[1]);
     if (columns.length === 1 && idOf(name) === undefined) {
@@ -45,14 +64,22 @@ export function parseCargo(text: string, idOf: (name: string) => number | undefi
     }
     const typeId = idOf(name);
     if (typeId === undefined) {
-      unknown.push(name);
+      skipped[!fromGame ? 'unknown' : isShipGroup(columns[2].trim()) ? 'ship' : 'offmarket'].add(name);
       continue;
     }
+    if (loose && / Blueprint$/i.test(name)) {
+      skipped.blueprint.add(name);
+      continue;
+    }
+    if (loose) assembled.add(name);
     const line = found.get(typeId);
     if (line) line.quantity += quantity;
     else found.set(typeId, { typeId, name, quantity });
   }
-  return { lines: [...found.values()], unknown };
+  return {
+    lines: [...found.values()], assembled: [...assembled], rows,
+    skipped: { blueprint: [...skipped.blueprint], ship: [...skipped.ship], offmarket: [...skipped.offmarket], unknown: [...skipped.unknown] },
+  };
 }
 
 /** Vero se l'ordine d'acquisto accetta merce nella stazione indicata. */

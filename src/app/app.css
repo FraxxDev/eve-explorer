@@ -46,13 +46,13 @@
 
   /* Ingresso dell'app dopo il benvenuto: la mappa emerge, il resto arriva dai bordi. */
   .entering { --from-left: translateX(-40px); --from-right: translateX(40px); overflow: hidden; }
-  .entering :is(.neocom, .topbar, .dock, .map-toolbar, .legend) { animation: enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .entering :is(.neocom, .topbar, .explore .dock-panel, .map-toolbar) { animation: enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .entering .neocom { --from: var(--from-left); animation-delay: 200ms; }
   .entering .topbar { --from: translateY(-100%); animation-delay: 200ms; }
-  .entering .dock.left { --from: var(--from-left); animation-delay: 500ms; }
-  .entering .dock.right { --from: var(--from-right); animation-delay: 500ms; }
+  .entering .explore .dock-panel { --from: var(--from-left); animation-delay: 500ms; }
+  .entering .explore .dock-panel:is([data-panel='system'], [data-panel='route']) { --from: var(--from-right); }
+  .entering .explore .dock-panel[data-panel='legend'] { --from: translateY(40px); animation-delay: 800ms; }
   .entering .map-toolbar { --from: translateY(-24px); animation-delay: 650ms; }
-  .entering .legend { --from: translateY(40px); animation-delay: 800ms; }
   .entering .map { animation: emerge 1300ms cubic-bezier(0.15, 0.7, 0.2, 1) both; }
   .entering .content > :not(.explore) { --from: translateY(24px); animation: enter 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 350ms both; }
   @keyframes enter { from { opacity: 0; transform: var(--from); } }

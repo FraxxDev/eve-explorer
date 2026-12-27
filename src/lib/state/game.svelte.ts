@@ -18,6 +18,7 @@ class Game {
   /** Oggetti in vendita e categorie del mercato. */
   items: CatalogueItem[] = [];
   groups: GroupRow[] = [];
+  private shipGroups = new Set<string>();
   private byId = new Map<number, CatalogueItem>();
   private names = new Map<number, string>();
   private volumes = new Map<number, number>();
@@ -36,7 +37,10 @@ class Game {
       this.volumes.set(id, volume);
       this.ids.set(name.toLowerCase(), id);
     }
-    for (const h of fit.hulls) this.hulls.set(h.id, h);
+    for (const h of fit.hulls) {
+      this.hulls.set(h.id, h);
+      this.shipGroups.add(h.group);
+    }
     for (const m of fit.modules) this.modules.set(m.id, m);
     for (const c of fit.charges) this.charges.set(c.id, c);
     this.skills = fit.skills;
@@ -52,6 +56,8 @@ class Game {
   }
 
   item = (id: number): CatalogueItem | undefined => this.byId.get(id);
+  /** Vero per i gruppi di navi, come "Frigate". */
+  isShipGroup = (group: string): boolean => this.shipGroups.has(group);
   typeName = (id: number): string => this.names.get(id) ?? this.skills[id] ?? `#${id}`;
   typeVolume = (id: number): number => this.volumes.get(id) ?? 0;
   typeId = (name: string): number | undefined => this.ids.get(name.toLowerCase());

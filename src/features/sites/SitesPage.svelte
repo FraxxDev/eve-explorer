@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Dock from '../../lib/ui/Dock.svelte';
   import Help from '../../lib/ui/Help.svelte';
   import './sites.css';
   import { parseSignatures, type Verdict } from '../../lib/domain/sites.ts';
@@ -9,7 +10,7 @@
   const signatures = $derived(parseSignatures(text));
 </script>
 
-<div class="page sites-page">
+{#snippet finder()}
   <section class="panel">
     <header><h2>Riconosci un sito <Help about="siteKinds" /></h2></header>
     <div class="body stack">
@@ -23,7 +24,10 @@
       {/each}
     </div>
   </section>
-  <section class="panel">
+{/snippet}
+
+{#snippet names()}
+  <section class="panel names">
     <header><h2>Guida rapida ai nomi</h2></header>
     <div class="body flush">
       <table class="table"><thead><tr><th>Il nome contiene</th><th>Dove</th><th>Cosa fare</th></tr></thead><tbody>
@@ -35,4 +39,9 @@
       <dl class="words">{#each WORDS as [word, meaning] (word)}<div><dt>{word}</dt><dd>{meaning}</dd></div>{/each}</dl>
     </div>
   </section>
-</div>
+{/snippet}
+
+<Dock page="sites" columns={[{ grow: 2, panels: [{ id: 'finder' }] }, { grow: 3, panels: [{ id: 'names' }] }]} panels={[
+  { id: 'finder', title: 'Riconosci un sito', view: finder },
+  { id: 'names', title: 'Guida rapida ai nomi', view: names },
+]} />

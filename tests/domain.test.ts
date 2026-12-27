@@ -107,9 +107,24 @@ test('mercato: raggio, tasse, trappole', () => {
 
 test('cargo incollato dal gioco', () => {
   const ids: Record<string, number> = { 'Logic Circuit': 1, 'Heron': 2, 'Zero Point Condensate': 3 };
-  const { lines, unknown } = parseCargo('Logic Circuit\t1.234\tSalvage\nHeron\nZero Point Condensate x 10\nLogic Circuit\t6\nBoh\t3', (n) => ids[n]);
+  const { lines, skipped } = parseCargo('Logic Circuit\t1.234\tSalvage\nHeron\nZero Point Condensate x 10\nLogic Circuit\t6\nBoh\t3', (n) => ids[n]);
   assert.deepEqual(lines.map((l) => [l.typeId, l.quantity]), [[1, 1240], [2, 1], [3, 10]]);
-  assert.deepEqual(unknown, ['Boh']);
+  assert.deepEqual(skipped.unknown, ['Boh']);
+});
+
+test('elenco del gioco: distingue ciò che non si può vendere e perché', () => {
+  const ids: Record<string, number> = { 'Miner I': 1, 'Algos Blueprint': 2, 'Tritanium': 3 };
+  const row = (name: string, quantity: string, group: string) => [name, quantity, group, '', '', '5 m3', '1,00 ISK'].join('\t');
+  const text = [
+    row('Tritanium', '30.000', 'Mineral'), row('Miner I', '', 'Mining Laser'), row('Miner I', '2', 'Mining Laser'),
+    row('Algos Blueprint', '', 'Destroyer Blueprint'), row('Algos Blueprint', '1', 'Destroyer Blueprint'),
+    row('Nave di prova', '', 'Cruiser'), row('Radioactive Waste', '10', 'Radioactive'), row('Radioactive Waste', '3', 'Radioactive'),
+  ].join('\r\n');
+  const { lines, skipped, assembled, rows } = parseCargo(text, (n) => ids[n], (g) => g === 'Cruiser');
+  assert.deepEqual(lines.map((l) => [l.typeId, l.quantity]), [[3, 30_000], [1, 3], [2, 1]]);
+  assert.deepEqual(skipped, { blueprint: ['Algos Blueprint'], ship: ['Nave di prova'], offmarket: ['Radioactive Waste'], unknown: [] });
+  assert.deepEqual(assembled, ['Miner I']);
+  assert.equal(rows, 8);
 });
 
 test('interno del sistema: nessun oggetto sovrapposto o fuori dal disegno', () => {

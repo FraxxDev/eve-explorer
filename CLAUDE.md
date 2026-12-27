@@ -17,15 +17,16 @@ Leggi solo i file della riga che ti serve.
 | Guida al nullsec (testi e fonti / disegni) | `src/features/guide/nullsec.ts` / `Drawing.svelte` |
 | Controllo dei gate in nullsec | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` |
 | Invio dei waypoint al gioco | `src/lib/state/courier.svelte.ts`, `firstLeg` in `src/lib/domain/homing.ts` |
-| Schede trascinabili | `src/lib/ui/movable.ts` |
+| Schede: posizioni, slot, misure / disegno e trascinamento / menu | `src/lib/domain/dock.ts` / `src/lib/ui/Dock.svelte` / `src/app/PanelMenu.svelte` |
 | Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza | `src/lib/domain/risk.ts` |
 | Ritorno a casa e rotta che segue la posizione | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
 | Scelta del giro | `src/lib/domain/planner.ts` |
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |
 | Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
+| Elenco incollato in Vendi: lettura / cosa resta fuori | `parseCargo` in `src/lib/domain/market.ts` / `src/features/sell/LeftOut.svelte` |
 | Dove e come vendere (Vendi e calcolatore del Mercato) | `src/features/sell/find-buyers.ts`, `src/lib/domain/selling.ts`, `market.ts`; cursori in `SaleOptions.svelte` |
-| Mercato: dati / grafico / osservati | `src/features/market/market.svelte.ts` / `PriceChart.svelte` / `WatchList.svelte` |
+| Mercato: disposizione / dati / hub / grafico / osservati | `src/features/market/MarketPage.svelte` / `market.svelte.ts`, `item.svelte.ts` / `HubPrices.svelte` / `PriceChart.svelte` / `WatchList.svelte` |
 | Catalogo del Mercato: elenco / filtri / albero | `src/features/market/Catalogue.svelte` / `filters.svelte.ts` / `src/lib/domain/catalogue.ts` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
 | Login e permessi | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte` |
@@ -38,6 +39,7 @@ Leggi solo i file della riga che ti serve.
 - `lib/domain` è logica pura, senza rete né Svelte: ogni modifica ha un test in `tests/`.
 - Le chiamate di rete stanno solo in `lib/api`, `lib/auth`, `lib/data`. Un nuovo dominio va aggiunto anche a `POLICY` in `vite.config.ts`.
 - Un file CSS per sezione, dentro `@layer features`; valori ripetuti solo in `tokens.css`.
+- Ogni pagina con schede usa `<Dock>`: una scheda nuova è uno snippet, una voce in `panels` e un posto in `columns`.
 - Nuova sezione: cartella in `features/`, voce in `router.svelte.ts`, `Neocom.svelte`, `App.svelte`.
 - I dati dell'utente stanno solo in IndexedDB (`lib/db.ts`), mai nei file del progetto.
 - Rispetta i limiti: zKillboard cache di 1 ora, R2Z2 almeno 6 s dopo un 404 (i 404 in console sono normali).

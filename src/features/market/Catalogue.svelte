@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { averagePrices } from '../../lib/api/esi.ts';
   import { buildCatalogue, byName, groupsAbove, nameMatcher, visibleRows, type CatalogueItem } from '../../lib/domain/catalogue.ts';
   import { game } from '../../lib/state/game.svelte.ts';
@@ -43,7 +44,7 @@
   // Un oggetto aperto da un'altra scheda si ritrova al suo posto nell'elenco.
   $effect(() => {
     const item = market.item === undefined ? undefined : game.item(market.item);
-    if (item) open = new Set([...open, ...groupsAbove(game.groups, item.group)]);
+    if (item) open = new Set([...untrack(() => open), ...groupsAbove(game.groups, item.group)]);
   });
 
   const flipped = (set: Set<number>, id: number) => new Set(set.has(id) ? [...set].filter((x) => x !== id) : [...set, id]);

@@ -11,12 +11,11 @@
   .tooltip { position: absolute; z-index: 5; min-width: 220px; padding: var(--gap-2) var(--gap-3); background: rgb(4 5 6 / 94%); border: 1px solid var(--line-strong); pointer-events: none; }
   .tooltip strong { font-weight: 500; color: var(--text-bright); }
 
-  .map-toolbar { position: absolute; z-index: 4; top: var(--gap-2); left: calc(320px + var(--gap-2) * 2); right: calc(340px + var(--gap-2) * 2); display: flex; justify-content: center; gap: var(--gap-2); pointer-events: none; }
+  .map-toolbar { position: absolute; z-index: 4; top: var(--gap-2); display: flex; justify-content: center; gap: var(--gap-2); pointer-events: none; }
   .map-toolbar > * { pointer-events: auto; }
   .map-toolbar > .search { max-width: 220px; }
   .map-toolbar > select { width: 170px; }
 
-  .legend { position: absolute; z-index: 3; bottom: var(--gap-2); left: calc(320px + var(--gap-2) * 2); right: calc(340px + var(--gap-2) * 2); max-width: 640px; max-height: 60%; margin: 0 auto; }
   .legend h3 { margin-bottom: var(--gap-1); font-size: var(--size-m); }
   .legend .scale { height: 8px; }
   .legend .ends { display: flex; justify-content: space-between; margin: 2px 0; font-size: var(--size-s); }
@@ -29,7 +28,6 @@
   .legend .kill .wave { stroke: var(--bad); stroke-width: 2; transform-origin: center; animation: legend-wave 900ms linear infinite; }
   @keyframes legend-wave { from { transform: scale(0.3); } }
 
-  .interior { position: absolute; z-index: 3; top: 46px; bottom: var(--gap-2); left: calc(320px + var(--gap-2) * 2); right: calc(340px + var(--gap-2) * 2); max-width: 900px; margin: 0 auto; }
   .interior > .body { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--gap-3); }
   .orbits { flex: 1 1 340px; min-width: 0; display: grid; justify-content: center; }
   .orbits svg { display: block; }
@@ -52,22 +50,15 @@
   .bubbles h3:not(:first-child), .bubbles a { margin-top: var(--gap-1); }
   .route-tag { color: var(--route); border-color: currentColor; }
 
-  .dock { position: absolute; z-index: 3; top: var(--gap-2); bottom: var(--gap-2); display: flex; flex-direction: column; gap: var(--gap-2); pointer-events: none; }
-  .dock > * { pointer-events: auto; }
-  .dock:has(.front) { z-index: 6; }
-  .dock.left { left: var(--gap-2); width: 320px; }
-  .dock.right { right: var(--gap-2); width: 340px; }
+  .explore .dock { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+  .explore :is(.dock-panel, .divider) { pointer-events: auto; }
 
-  .planner { flex: 0 1 auto; min-height: 0; }
-  .home { flex: none; }
   .home .btn { max-width: 150px; }
   .planner > .body { flex: none; overflow: visible; }
   .tours-title { padding: var(--gap-2) var(--gap-3) var(--gap-1); border-top: 1px solid var(--line); font-size: var(--size-m); }
   .tours { padding: 2px 0; overflow: auto; }
   .tour { min-height: 48px; line-height: 1.35; }
 
-  .system { flex: 0 1 auto; max-height: 100%; }
-  .dock.right:has(.route) .system { max-height: 58%; }
   .system h3 { font-size: var(--size-s); color: var(--text-dim); margin-bottom: var(--gap-1); }
   .system-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-1); }
   .system-actions .btn { justify-content: flex-start; }
@@ -86,7 +77,6 @@
   .pilots .input { flex: none; width: 58px; min-height: 24px; padding: 0 4px; text-align: center; }
   .item .pilots .input { width: 40px; }
 
-  .route { flex: 1 1 0; min-height: 200px; }
   .route > footer { padding: var(--gap-2) var(--gap-3); border-top: 1px solid var(--line); }
   .route > footer .btn { width: 100%; }
   .route > footer .auto { margin-top: var(--gap-2); }
@@ -104,15 +94,9 @@
   .step .mark { width: 16px; color: var(--route); font-weight: 600; text-align: center; }
 
   @media (max-width: 960px) {
-    .explore { overflow: auto; display: flex; flex-direction: column; gap: var(--gap-2); padding: 0 var(--gap-2) var(--gap-2); }
-    .map { position: relative; inset: auto; flex: none; height: 56vh; margin: 0 calc(var(--gap-2) * -1); }
-    .map-toolbar { left: var(--gap-2); right: var(--gap-2); }
-    .interior { position: static; flex: none; max-width: none; margin: 0; order: -2; }
-    .legend { position: static; flex: none; max-width: none; max-height: none; margin: 0; order: -2; }
-    .dock { position: static; width: auto !important; }
-    .dock.right { order: -1; }
-    .map { order: -2; }
-    .route { flex: none; max-height: 70vh; }
-    .system { max-height: none !important; }
+    .explore { overflow: auto; }
+    .map { position: relative; inset: auto; height: 56vh; }
+    .explore .dock { position: static; height: auto; overflow: visible; pointer-events: auto; }
+    .route { max-height: 70vh; }
   }
 }

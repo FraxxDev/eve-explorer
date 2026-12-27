@@ -22,7 +22,7 @@
   ]);
 </script>
 
-<section class="panel">
+<section class="panel facts">
   <header>
     <h2 class="grow">Statistiche <Help about="skills" /></h2>
     <select class="input skills" aria-label="Skill usate nei calcoli" bind:value={settings.skillMode}>
