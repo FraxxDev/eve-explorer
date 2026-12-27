@@ -14,15 +14,15 @@ export const REFERENCE: { name: string; where: string; verdict: Verdict; why: st
 export const TIPS = [
   'Prima di iniziare guarda la local: se entra qualcuno che non conosci, allontanati.',
   'Durante l\'hack guarda spesso la local e usa lo scanner direzionale: se arriva qualcuno, warpa subito via.',
-  'Lancia le sonde da un safe spot, non dal gate.',
+  'Lancia le sonde da un safe spot, non dal gate. Come crearlo è spiegato in Guida.',
   'Dopo due hack falliti il contenitore si distrugge. Un Cargo Scanner I nello slot libero ti mostra prima cosa contiene.',
   'Quando la stiva vale più di quanto vuoi rischiare, vai a vendere.',
 ];
 
 export const WORDS: [string, string][] = [
   ['Local', 'La chat che elenca chi è nel tuo sistema. Nei wormhole non mostra nessuno finché non scrive.'],
-  ['Safe spot', 'Un punto nello spazio salvato da te, lontano da gate e pianeti: lì è molto più difficile trovarti.'],
-  ['Scanner direzionale', 'Mostra navi e sonde vicine, fino a circa 14 AU. Le sonde da combattimento vogliono dire che ti stanno cercando.'],
+  ['Safe spot', 'Un punto salvato da te con Ctrl+B durante un warp, lontano da gate e pianeti. Per raggiungerti lì servono di norma le sonde da combattimento.'],
+  ['Scanner direzionale', 'Mostra navi e sonde vicine, fino a 14,3 AU, ma non quelle occultate. Le sonde da combattimento vogliono dire che ti stanno cercando.'],
   ['Gate camp', 'Giocatori appostati a un gate per distruggere chi arriva.'],
   ['Highsec, lowsec, nullsec', 'Sistemi da 0.5 in su, da 0.1 a 0.4, da 0.0 in giù. Solo in highsec la polizia (CONCORD) punisce chi ti attacca.'],
   ['Hub', 'Le stazioni dove si concentra il commercio: Jita, Amarr, Dodixie, Rens e Hek.'],

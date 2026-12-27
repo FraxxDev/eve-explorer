@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { StarSystem } from '../../lib/domain/graph.ts';
-  import type { Detour } from '../../lib/domain/orbit.ts';
+  import { DSCAN_AU } from '../../lib/domain/orbit.ts';
   import { hasPerch, setPerch } from '../../lib/state/perches.ts';
+  import { dec } from '../../lib/ui/format.ts';
   import Help from '../../lib/ui/Help.svelte';
 
   interface Props {
@@ -10,55 +11,40 @@
     from?: StarSystem;
     /** Sistema oltre il gate da prendere. */
     to?: StarSystem;
-    detour?: Detour<{ name: string }>;
+    /** Distanza in AU tra il gate di arrivo e quello da prendere. */
+    distance?: number;
+    /** Pianeta da cui lo scanner vede il gate da prendere. */
+    lookout?: { name: string };
   }
-  const { system, from, to, detour }: Props = $props();
+  const { system, from, to, distance, lookout }: Props = $props();
   /** Le bolle esistono solo in nullsec e nei wormhole. */
   const bubbles = $derived(system.band === 'null');
-  /** Primo sistema nullsec: il punto fatto qui serve anche per tornare a casa. */
-  const entering = $derived(bubbles && from && from.band !== 'null' ? from : undefined);
+  /** Primo sistema nullsec: i punti fatti qui servono per tornare a casa. */
+  const entering = $derived(from && from.band !== 'null' ? from : undefined);
+  const prepared = $derived(to && to.band !== 'null' && hasPerch(system, to));
 </script>
 
-{#snippet perch(gate: StarSystem)}
-  <label class="switch"><input type="checkbox" checked={hasPerch(system, gate)} onchange={(e) => setPerch(system, gate, e.currentTarget.checked)} /> Punto a 500 km salvato nel gioco</label>
-{/snippet}
-
-{#if entering}
-  <div class={['note bubbles', { warn: !hasPerch(system, entering) }]}>
-    <h3>Appena entrato, dal gate per {entering.name} <Help about="perch" /></h3>
-    {#if hasPerch(system, entering)}
-      <p>Al ritorno warpa prima al <b class="bright">tuo punto</b>, guarda chi c'è al gate, poi scendi a 0 e salta.</p>
-    {:else}
-      <ol>
-        <li>Non muoverti subito: resti invisibile per circa un minuto. Guarda la local e se c'è una bolla.</li>
-        <li>Se è libero, allontanati <b class="bright">oltre 500 km</b> dal gate, non in direzione degli altri gate.</li>
-        <li>Salva il punto con Ctrl+B: ti servirà per rientrare da qui.</li>
-      </ol>
-    {/if}
-    {@render perch(entering)}
-  </div>
-{/if}
-
-{#if to && bubbles}
-  {const saved = $derived(hasPerch(system, to))}
-  <div class={['note bubbles', { warn: !saved }]}>
-    <h3>Verso il gate per {to.name} <Help about="bubbles" /></h3>
-    <ol>
-      {#if saved}
-        <li>Warpa al <b class="bright">tuo punto a 500 km</b> e guarda chi c'è al gate.</li>
-      {:else if detour}
-        <li>Non warpare dritto. Passa da <b class="bright">{detour.via.name}</b>: arrivi al gate di lato, a {Math.round(detour.angle)}° dalle linee tra i gate.</li>
-      {:else}
-        <li>Non warpare dritto. Qui nessun pianeta permette di arrivare di lato: passa da un tuo punto fuori linea.</li>
-      {/if}
-      {#if !saved && detour?.scannable}<li>Da lì punta lo scanner direzionale verso il gate: cerca «Mobile Warp Disruptor» e navi in attesa.</li>{/if}
-      <li>Se è libero, warpa al gate a 0 e salta.</li>
-    </ol>
-    {#if to !== entering}{@render perch(to)}{/if}
-  </div>
-{:else if to?.band === 'null'}
+{#if bubbles ? from || to : to?.band === 'null'}
   <div class="note bubbles">
-    <h3>Verso il gate per {to.name} <Help about="bubbles" /></h3>
-    <p>Qui le bolle non funzionano, di là sì: è l'ultimo sistema prima del nullsec. Dopo il salto controlla la griglia e fai il tuo punto a 500 km.</p>
+    {#if !bubbles}
+      <p>Ultimo sistema prima del nullsec: di là le bolle funzionano.</p>
+    {:else}
+      {#if entering}
+        <h3>Primo sistema nullsec <Help about="perch" /></h3>
+        <p>Prepara qui i due punti per il ritorno: uno a 500 km dal gate, uno entro 14 AU.</p>
+        <label class="switch"><input type="checkbox" checked={hasPerch(system, entering)} onchange={(e) => setPerch(system, entering, e.currentTarget.checked)} /> Punti di uscita salvati nel gioco</label>
+      {/if}
+      {#if to}
+        <h3>Gate per {to.name} <Help about="bubbles" /></h3>
+        {#if prepared}
+          <p>Controllalo dal tuo punto entro 14 AU. Se vedi qualcosa, passa a quello a 500 km.</p>
+        {:else if distance !== undefined && distance <= DSCAN_AU}
+          <p>A {dec(distance)} AU: lo scanner lo vede <b class="bright">già da dove arrivi</b>.</p>
+        {:else}
+          <p>{distance === undefined ? '' : `A ${dec(distance)} AU, fuori dalla portata dello scanner. `}{#if lookout}Lo vedi da <b class="bright">{lookout.name.split(',')[0]}</b>.{:else}Nessun pianeta è abbastanza vicino per controllarlo.{/if}</p>
+        {/if}
+      {/if}
+    {/if}
+    <a href="#/guide">Come si fa: guida al nullsec</a>
   </div>
 {/if}

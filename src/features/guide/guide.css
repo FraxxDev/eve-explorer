@@ -1,0 +1,25 @@
+/* Sezione Guida. */
+@layer features {
+  .study { width: min(100%, 900px); margin: 0 auto; display: grid; gap: var(--gap-3); padding: var(--gap-3) 0 var(--gap-4); }
+  .study h1 { font-size: var(--size-xl); font-weight: 500; color: var(--text-bright); }
+  .chapter { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--accent); color: var(--accent); }
+  .lesson { display: grid; gap: var(--gap-3); line-height: 1.5; font-size: 14px; }
+  .lesson.drawn { grid-template-columns: minmax(0, 1fr) 320px; align-items: center; }
+  .lesson ol { display: grid; gap: var(--gap-2); padding-left: 22px; list-style: decimal; max-width: 72ch; }
+  .lesson li::marker { color: var(--accent); }
+  .lesson .note { grid-column: 1 / -1; }
+
+  .drawing { width: 100%; max-width: 320px; background: #0a0c0e; border: 1px solid var(--line); }
+  .drawing text { fill: var(--text); font-size: 12px; text-anchor: middle; }
+  .drawing .side { text-anchor: end; }
+  .drawing .strong { fill: var(--good); }
+  .drawing .gate { fill: #0b0e10; stroke: var(--accent); stroke-width: 2; }
+  .drawing .planet { fill: #d0a878; }
+  .drawing .point { fill: #0b0e10; stroke: var(--good); stroke-width: 1.5; }
+  .drawing .bubble { fill: rgb(227 93 79 / 18%); stroke: var(--bad); }
+  .drawing .line { fill: none; stroke: var(--text-dim); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  .drawing .line.bad { stroke: var(--bad); }
+  .drawing .line.good { stroke: var(--good); }
+
+  @media (max-width: 760px) { .lesson.drawn { grid-template-columns: minmax(0, 1fr); } }
+}

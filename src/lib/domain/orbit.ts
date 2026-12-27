@@ -46,35 +46,8 @@ export function arrange(spots: Spot[], radius: number, gap: number): { x: number
   return placed;
 }
 
-/** Angolo, in gradi, tra le direzioni con cui si arriva a `target` partendo da `a` e da `b`. */
-export function approachAngle(target: Spot, a: Spot, b: Spot): number {
-  const [u, v] = [a, b].map((s) => s.map((n, i) => n - target[i]));
-  const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-  const size = Math.hypot(...u) * Math.hypot(...v);
-  return size ? (Math.acos(Math.max(-1, Math.min(1, dot / size))) * 180) / Math.PI : 0;
-}
-
-/** Sotto questo angolo una bolla messa sulla linea tra due gate può ancora prendere la nave. */
-const SAFE_ANGLE = 20;
-/** Più vicino di così la direzione non è affidabile: le posizioni sono arrotondate al centesimo di AU. */
-const MIN_AU = 1;
-
-export interface Detour<T> {
-  via: T;
-  /** Scostamento minimo dalle linee che arrivano dagli altri gate. */
-  angle: number;
-  /** Da qui lo scanner direzionale vede il gate. */
-  scannable: boolean;
-}
-
-/**
- * Tappa intermedia da cui arrivare a un gate fuori dalla linea degli altri gate, dove si mettono
- * di solito le bolle. Preferisce i punti da cui si può controllare il gate con lo scanner.
- */
-export function safeDetour<T extends { spot: Spot }>(target: Spot, gates: Spot[], candidates: T[]): Detour<T> | undefined {
-  const lines = gates.filter((g) => distanceAu(g, target) > 0);
-  const options = candidates.filter((c) => distanceAu(c.spot, target) >= MIN_AU).map((via) => ({
-    via, angle: Math.min(180, ...lines.map((g) => approachAngle(target, g, via.spot))), scannable: distanceAu(via.spot, target) <= DSCAN_AU,
-  })).filter((o) => o.angle >= SAFE_ANGLE);
-  return options.sort((a, b) => Number(b.scannable) - Number(a.scannable) || b.angle - a.angle)[0];
+/** Pianeta più vicino a un gate, se da lì lo scanner lo vede: è il posto da cui controllarlo prima di arrivarci. */
+export function findLookout<T extends { spot: Spot }>(planets: T[], gate: Spot): T | undefined {
+  const [nearest] = planets.toSorted((a, b) => distanceAu(a.spot, gate) - distanceAu(b.spot, gate));
+  return nearest && distanceAu(nearest.spot, gate) <= DSCAN_AU ? nearest : undefined;
 }

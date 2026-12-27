@@ -1,11 +1,10 @@
 <script lang="ts">
   import { stationNames } from '../../lib/api/esi.ts';
   import { loadInteriors, type Interior } from '../../lib/data/interiors.ts';
-  import { arrange, distanceAu, DSCAN_AU, safeDetour, type Spot } from '../../lib/domain/orbit.ts';
+  import { arrange, distanceAu, DSCAN_AU, findLookout, type Spot } from '../../lib/domain/orbit.ts';
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
-  import { hasPerch } from '../../lib/state/perches.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
   import { ago, dec, securityColor } from '../../lib/ui/format.ts';
@@ -102,11 +101,13 @@
   const reference = $derived(bodies.find((b) => b.key === chosen) ?? bodies.find((b) => b.role === 'in') ?? bodies.find((b) => b.role === 'out') ?? bodies[0]);
   /** Gate da prendere: quello della rotta, altrimenti quello scelto. */
   const exit = $derived(bodies.find((b) => b.role === 'out') ?? (reference?.kind === 'gate' && step < 0 ? reference : undefined));
-  const detour = $derived(exit && safeDetour(exit.spot, bodies.filter((b) => b.kind === 'gate').map((b) => b.spot), bodies.filter((b) => b.kind !== 'gate')));
-  /** Strada consigliata sul disegno: gate di arrivo, deviazione, gate di uscita. */
+  const entry = $derived(bodies.find((b) => b.role === 'in'));
+  const distance = $derived(entry && exit && distanceAu(entry.spot, exit.spot));
+  const lookout = $derived(exit && findLookout(bodies.filter((b) => b.kind === 'planet'), exit.spot));
+  /** Strada consigliata sul disegno: gate di arrivo, pianeta da cui controllare, gate di uscita. */
   const way = $derived.by(() => {
-    if (!exit?.to || !detour || system.band !== 'null' || hasPerch(system, exit.to)) return [];
-    const stops = [bodies.find((b) => b.role === 'in'), detour.via, exit];
+    if (!exit || system.band !== 'null') return [];
+    const stops = [entry, distance !== undefined && distance <= DSCAN_AU ? undefined : lookout, exit];
     return stops.flatMap((b) => (b && marks.find((m) => m.group.includes(b))) ?? []);
   });
   const away = (b: Body) => (reference ? distanceAu(reference.spot, b.spot) : 0);
@@ -153,7 +154,7 @@
         </svg>
       </div>
       <div class="places">
-        <BubbleCheck {system} from={bodies.find((b) => b.role === 'in')?.to} to={exit?.to} {detour} />
+        <BubbleCheck {system} from={entry?.to} to={exit?.to} {distance} {lookout} />
         {#if reference}<p class="dim small">Distanze da: <b class="bright">{reference.kind === 'gate' ? `gate per ${reference.name}` : reference.name}</b>. Clicca un altro punto per cambiare.</p>{/if}
         <div class="list">
           {#each rows as b (b.key)}

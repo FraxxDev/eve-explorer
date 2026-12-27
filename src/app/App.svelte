@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import ExplorePage from '../features/explore/ExplorePage.svelte';
   import FitPage from '../features/fit/FitPage.svelte';
+  import GuidePage from '../features/guide/GuidePage.svelte';
   import MarketPage from '../features/market/MarketPage.svelte';
   import ProfilePage from '../features/profile/ProfilePage.svelte';
   import SellPage from '../features/sell/SellPage.svelte';
@@ -100,6 +101,7 @@
       {:else if router.section === 'sell'}<SellPage />
       {:else if router.section === 'market'}<MarketPage />
       {:else if router.section === 'sites'}<SitesPage />
+      {:else if router.section === 'guide'}<GuidePage />
       {:else}<ProfilePage />{/if}
     </main>
   </div>

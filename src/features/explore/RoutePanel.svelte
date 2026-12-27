@@ -4,7 +4,6 @@
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
   import { notify, notifyError } from '../../lib/state/notices.svelte.ts';
-  import { hasPerch } from '../../lib/state/perches.ts';
   import { placeName } from '../../lib/state/places.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
@@ -20,9 +19,8 @@
   /** Gate del nullsec ancora da raggiungere in warp: è lì che si trovano le bolle. */
   const bubbleGates = $derived(route.remaining.slice(0, -1).flatMap((index, i) => {
     const [from, to] = [systems[index], systems[route.remaining[i + 1]]];
-    return from.band === 'null' && game.graph.neighbours[index].includes(to.index) ? [{ from, to }] : [];
+    return from.band === 'null' && game.graph.neighbours[index].includes(to.index) ? [index] : [];
   }));
-  const covered = $derived(bubbleGates.filter((g) => hasPerch(g.from, g.to)).length);
   const nextRisk = $derived(next && intel.riskOf(next));
   let sending = $state(false);
   const AUTO_DELAY = 1500;
@@ -72,8 +70,8 @@
     </button>
   {/if}
   {#if bubbleGates.length}
-    <button class="item small" title="Apri la mappa interna del primo" onclick={() => (view.selected = view.inside = (bubbleGates.find((g) => !hasPerch(g.from, g.to)) ?? bubbleGates[0]).from.index)}>
-      <Icon name="orbit" size={15} /><span class="grow">Gate con possibili bolle: {bubbleGates.length}</span><span class={covered === bubbleGates.length ? 'good' : 'dim'}>{covered} con il tuo punto</span>
+    <button class="item small" title="Apri la mappa interna del primo" onclick={() => (view.selected = view.inside = bubbleGates[0])}>
+      <Icon name="orbit" size={15} /><span class="grow">Gate con possibili bolle: {bubbleGates.length}</span><span class="dim">controllali</span>
     </button>
   {/if}
   <ol class="body flush list steps">

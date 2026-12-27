@@ -9,6 +9,7 @@
     { section: 'sell', label: 'Vendi' },
     { section: 'market', label: 'Mercato' },
     { section: 'sites', label: 'Siti' },
+    { section: 'guide', label: 'Guida' },
     { section: 'profile', label: 'Profilo' },
   ];
 </script>
