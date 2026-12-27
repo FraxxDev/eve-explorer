@@ -19,4 +19,16 @@ export const ui: typeof it = {
     connect: 'Connect character',
     renew: 'Update permissions',
   },
+  retry: 'Try again',
+  structure: 'Player structure',
+  openInMarket: 'Open in the Market',
+  gameWindow: {
+    button: 'Open in game',
+    hint: 'Open in the game market',
+    named: (name) => `Open ${name} in the game market`,
+    opened: (name) => `${name}: opened in the game market`,
+    offline: 'CCP says you are not in the game right now: the window only opens while EVE is running.',
+    permission: 'Opening windows in the game needs a new permission: update it from Profile',
+    failed: 'Opening in game',
+  },
 };

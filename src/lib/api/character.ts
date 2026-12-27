@@ -1,6 +1,8 @@
 /** API CCP del personaggio collegato. Ogni funzione riceve chi fornisce il token. */
 import type { EsiFitting } from '@eveshipfit/dogma-engine';
+import type { AssetRow } from '../domain/assets.ts';
 import type { Attributes, Known, Queued } from '../domain/skills.ts';
+import type { Entry, MyOrder } from '../domain/wallet.ts';
 import { esi } from './esi.ts';
 
 export interface Access {
@@ -70,15 +72,8 @@ export const saveFitting = (a: Access, fitting: EsiFitting) =>
 
 /** Contenuto della stiva della nave attuale (CCP lo aggiorna ogni ora). */
 export async function getCargo(a: Access): Promise<{ typeId: number; quantity: number }[]> {
-  const { ship_item_id } = await getShip(a);
-  const cargo: { typeId: number; quantity: number }[] = [];
-  for (let page = 1; ; page++) {
-    const rows = await call<any[]>(a, `${of(a)}/assets?page=${page}`);
-    for (const r of rows) {
-      if (r.location_id === ship_item_id && r.location_flag === 'Cargo') cargo.push({ typeId: r.type_id, quantity: r.quantity });
-    }
-    if (rows.length < 1000) return cargo;
-  }
+  const [{ ship_item_id }, rows] = await Promise.all([getShip(a), getAssets(a)]);
+  return rows.filter((r) => r.location_id === ship_item_id && r.location_flag === 'Cargo').map((r) => ({ typeId: r.type_id, quantity: r.quantity }));
 }
 
 export interface Colony {
@@ -150,6 +145,20 @@ async function pages<T>(a: Access, path: string): Promise<T[]> {
   return rows;
 }
 
+export const getAssets = (a: Access) => pages<AssetRow>(a, `${of(a)}/assets`);
+
+/** CCP accetta al massimo 1000 oggetti per volta, tutti ancora esistenti. */
+const NAMES_AT_ONCE = 1000;
+/** Nomi dati dal giocatore a navi e contenitori. Chi non ne ha uno manca dall'elenco. */
+export async function getAssetNames(a: Access, ids: number[]): Promise<Map<number, string>> {
+  const names = new Map<number, string>();
+  for (let i = 0; i < ids.length; i += NAMES_AT_ONCE) {
+    const rows = await call<{ item_id: number; name: string }[]>(a, `${of(a)}/assets/names`, post(ids.slice(i, i + NAMES_AT_ONCE)));
+    for (const { item_id, name } of rows) if (name && name !== 'None') names.set(item_id, name);
+  }
+  return names;
+}
+
 export const getBlueprints = (a: Access) => pages<OwnedBlueprint>(a, `${of(a)}/blueprints`);
 
 export interface MiningEntry {
@@ -161,6 +170,40 @@ export interface MiningEntry {
 }
 
 export const getMining = (a: Access) => pages<MiningEntry>(a, `${of(a)}/mining`);
+
+/** Movimenti degli ultimi 30 giorni. */
+export const getJournal = async (a: Access): Promise<Entry[]> =>
+  (await pages<{ id: number; date: string; amount?: number; ref_type: string }>(a, `${of(a)}/wallet/journal`))
+    .map((r) => ({ id: r.id, date: Date.parse(r.date), amount: r.amount ?? 0, type: r.ref_type }));
+
+export interface Trade {
+  id: number;
+  date: number;
+  type: number;
+  buy: boolean;
+  quantity: number;
+  price: number;
+  place: number;
+}
+
+/** Gli acquisti e le vendite più recenti: ne basta una pagina. */
+export const getTrades = async (a: Access): Promise<Trade[]> =>
+  (await call<any[]>(a, `${of(a)}/wallet/transactions`)).map((r) => ({
+    id: r.transaction_id, date: Date.parse(r.date), type: r.type_id, buy: r.is_buy, quantity: r.quantity, price: r.unit_price, place: r.location_id,
+  })).sort((x, y) => y.date - x.date);
+
+export const getOrders = async (a: Access): Promise<MyOrder[]> =>
+  (await call<any[]>(a, `${of(a)}/orders`)).map((r) => ({
+    id: r.order_id, type: r.type_id, buy: !!r.is_buy_order, price: r.price, left: r.volume_remain, total: r.volume_total,
+    station: r.location_id, region: r.region_id, ends: Date.parse(r.issued) + r.duration * 86_400_000, escrow: r.escrow ?? 0,
+  }));
+
+export const getStructure = (a: Access, id: number) => call<{ name: string; solar_system_id: number }>(a, `/universe/structures/${id}`);
+
+export const getOnline = async (a: Access) => (await call<{ online: boolean }>(a, `${of(a)}/online`)).online;
+
+/** Apre nel client di gioco la scheda di mercato di un oggetto. */
+export const openMarketDetails = (a: Access, type: number) => call(a, `/ui/openwindow/marketdetails?type_id=${type}`, { method: 'POST' });
 
 /** Tempo lasciato al gioco per svuotare la vecchia rotta. */
 const CLEAR_PAUSE = 500;

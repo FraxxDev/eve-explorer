@@ -6,6 +6,7 @@
   import type { SkillData } from '../../lib/data/types.ts';
   import type { DockColumn } from '../../lib/domain/dock.ts';
   import { t } from '../../lib/i18n/index.ts';
+  import { notifyError } from '../../lib/state/notices.svelte.ts';
   import Dock from '../../lib/ui/Dock.svelte';
   import { editor } from '../fit/editor.svelte.ts';
   import BoostPanel from './BoostPanel.svelte';
@@ -17,7 +18,8 @@
   let failure = $state('');
   onMount(async () => {
     try {
-      await editor.load();
+      // I fit arrivano quando sono pronti: l'editor aspetta anche un prezzo dalla rete.
+      editor.load().catch((error) => notifyError(error, t.fit.page.engineError));
       data = await loadTraining();
     } catch (error) {
       failure = error instanceof Error ? error.message : String(error);

@@ -52,7 +52,6 @@ export const sell: typeof it = {
     pieces: 'Units',
     price: 'Price',
     net: 'Net',
-    openInMarket: 'Open in Market',
     showAll: (n) => `Show all ${n} sales`,
     precious: (value) => `You are carrying ${value} ISK of goods: cargo like this can draw attacks even in highsec. Consider several trips.`,
     routeTo: (names) => `Route to ${names}`,

@@ -5,7 +5,7 @@
   import { dec, duration, int, isk } from '../../../lib/ui/format.ts';
   import Help from '../../../lib/ui/Help.svelte';
   import TypeIcon from '../../../lib/ui/TypeIcon.svelte';
-  import { openItem } from '../../market/market.svelte.ts';
+  import ItemLink from '../../market/ItemLink.svelte';
   import { choice, type Calculation } from './calculator.svelte.ts';
 
   const { calc }: { calc: Calculation } = $props();
@@ -29,7 +29,7 @@
 <section class="panel result">
   <header><h2 class="grow">{t.industry.panels.result} <Help about="industryProfit" /></h2></header>
   <div class="body flush">
-    <div class="product"><TypeIcon id={product} {name} size={32} /><div class="grow"><button class="link bright" onclick={() => openItem(product)}>{name}</button><div class="dim small">{t.industry.result.makes(calc.units, int(calc.units), duration(calc.seconds * 1000))}{calc.reaction ? ` ${t.industry.result.noBonus}` : ''}</div></div></div>
+    <div class="product"><TypeIcon id={product} {name} size={32} /><div class="grow"><ItemLink type={product} bright /><div class="dim small">{t.industry.result.makes(calc.units, int(calc.units), duration(calc.seconds * 1000))}{calc.reaction ? ` ${t.industry.result.noBonus}` : ''}</div></div></div>
     {#if failure}<div class="note bad">{t.industry.unavailable(failure)} <button class="link" onclick={calc.retry}>{t.industry.retry}</button></div>{/if}
     <table class="table"><tbody>
       <tr><td>{t.industry.result.materials}</td><td class="num">{@render cost(calc.materials)}</td></tr>

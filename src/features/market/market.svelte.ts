@@ -67,6 +67,8 @@ class Market {
   item = $state<number | undefined>();
   /** Pezzi da vendere nel calcolatore. */
   quantity = $state<number | null | undefined>();
+  /** Pezzi da comprare in «Compra vicino». */
+  buying = $state<number | null>(1);
   hub = $derived(this.item === undefined ? HUBS[0] : favourite(this.item));
 }
 

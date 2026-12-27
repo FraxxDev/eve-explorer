@@ -4,6 +4,7 @@
   import { game } from '../../lib/state/game.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
   import { int, price } from '../../lib/ui/format.ts';
+  import GameLink from '../../lib/ui/GameLink.svelte';
   import Help from '../../lib/ui/Help.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
@@ -23,6 +24,7 @@
 <section class="panel item-head">
   <header>
     <TypeIcon id={item} {name} size={26} /><h2 class="grow">{name} <span class="dim small">{size.format(game.typeVolume(item))} m³</span> <Help about="volume" /></h2>
+    <GameLink type={item} label />
     <button class={['btn', { on: watched }]} aria-pressed={watched} onclick={() => toggleWatch(item)}><Icon name="star" />{watched ? t.market.watched : t.market.hubs.watch}</button>
   </header>
   <div class="body flush">

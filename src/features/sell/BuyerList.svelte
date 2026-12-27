@@ -7,7 +7,7 @@
   import Icon from '../../lib/ui/Icon.svelte';
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
-  import { openItem } from '../market/market.svelte.ts';
+  import ItemLink from '../market/ItemLink.svelte';
   import type { Buyer, SoldLine, Stop } from './find-buyers.ts';
 
   const { buyers, empty, ontravel }: { buyers: Buyer[]; empty: string; ontravel: (buyer: Buyer) => void } = $props();
@@ -79,7 +79,7 @@
             <p>{#if stop.station}{t.sell.buyers.dockAt} <b class="bright">{stop.station}</b>{:else}<b class="bright">{stop.name}</b>{/if}</p>
             <div class="wide"><table class="table"><thead><tr>{#if buyer.lines.length > 1}<th>{t.sell.buyers.item}</th>{/if}<th>{t.sell.buyers.how}</th><th class="num">{t.sell.buyers.pieces}</th><th class="num">{t.sell.buyers.price}</th><th class="num">{t.sell.buyers.net}</th></tr></thead><tbody>
               {#each shown as row, n (n)}
-                <tr>{#if buyer.lines.length > 1}<td><button class="link" title={t.sell.buyers.openInMarket} onclick={() => openItem(row.line.typeId)}>{row.line.name}</button></td>{/if}<td>{row.how}</td><td class="num">{int(row.amount)}</td><td class="num">{row.at}</td><td class="num bright">{isk(row.net)}</td></tr>
+                <tr>{#if buyer.lines.length > 1}<td><ItemLink type={row.line.typeId} /></td>{/if}<td>{row.how}</td><td class="num">{int(row.amount)}</td><td class="num">{row.at}</td><td class="num bright">{isk(row.net)}</td></tr>
               {/each}
             </tbody></table></div>
             {#if shown.length < sales.length}<button class="btn quiet" onclick={() => showAll(id)}>{t.sell.buyers.showAll(sales.length)}</button>{/if}

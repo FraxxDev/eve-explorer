@@ -20,7 +20,10 @@
   .hub-table .tag { margin-left: var(--gap-1); }
   .hub-table tr.on td { background: var(--accent-soft); }
 
-  .calculator .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
+  :is(.calculator, .buy) .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
+
+  .buy .more { padding: var(--gap-2); }
+  .buy .tag { margin-top: 2px; }
 
   .chart { flex: 1; min-width: 0; min-height: 100%; height: max-content; display: flex; flex-direction: column; gap: var(--gap-2); }
   .chart .ranges .btn { min-height: 24px; }

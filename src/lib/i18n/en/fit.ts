@@ -63,7 +63,6 @@ export const fit: typeof it = {
     unavailable: (reason) => `Prices unavailable: ${reason}`,
     missing: (n) => (n === 1 ? '1 item not for sale' : `${n} items not for sale`),
     allAvailable: 'Everything available',
-    openInMarket: 'Open in Market',
     notForSale: 'not for sale',
   },
   ring: {

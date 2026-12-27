@@ -35,6 +35,11 @@ Leggi solo i file della riga che ti serve.
 | Catalogo del Mercato: elenco / filtri / albero | `src/features/market/Catalogue.svelte` / `filters.svelte.ts` / `src/lib/domain/catalogue.ts` |
 | Produzione: schede in alto | `src/features/production/ProductionPage.svelte` |
 | Pianeti: conti e resa degli estrattori / calcolatore / colonie vere e avvisi | `src/lib/domain/planets.ts` / `src/features/production/planets/planner.svelte.ts` / `src/lib/state/colonies.svelte.ts` |
+| Aprire un oggetto nel gioco: comando / icona / nome con i due collegamenti | `src/lib/state/game-window.ts` / `src/lib/ui/GameLink.svelte` / `src/features/market/ItemLink.svelte` |
+| "Compra vicino": conti / scheda | `src/lib/domain/buying.ts` / `src/features/market/BuyNearby.svelte` |
+| Nomi di stazioni e strutture | `src/lib/state/locations.ts` |
+| Hangar: conti / dati e ricerca / schede | `src/lib/domain/assets.ts` / `src/features/hangar/stock.svelte.ts` / `PlaceList.svelte`, `PlaceContents.svelte` |
+| Portafoglio: categorie, ordini superati / dati e archivio dei movimenti / schede | `src/lib/domain/wallet.ts` / `src/features/wallet/sources.ts` / `*Panel.svelte` |
 | Skill: conti (tempi, requisiti, ordine del piano) / livelli e coda veri, avvisi / obiettivo e piano salvato | `src/lib/domain/skills.ts` / `src/lib/state/training.svelte.ts` / `src/features/skills/goal.svelte.ts` |
 | Skill consigliate per esplorare: elenco / effetti sul fit | `EXPLORATION_SKILLS`, `PILOT_SKILLS` in `src/lib/config.ts` / `src/features/skills/BoostPanel.svelte` |
 | Dati personali letti da CCP con un permesso: caricamento / scheda "manca il permesso" | `src/lib/state/personal.svelte.ts` / `src/lib/ui/NeedsAccess.svelte` |

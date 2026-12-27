@@ -71,4 +71,6 @@ input[type='range']:disabled { opacity: 0.45; cursor: default; }
 
 /* Nome di un oggetto che ne apre la scheda nel Mercato. */
 .link { padding: 0; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.game-link { display: inline-grid; place-items: center; width: 20px; height: 18px; margin-left: 2px; padding: 0; vertical-align: -3px; background: none; border: 0; color: var(--text-dim); opacity: 0.7; cursor: pointer; }
+.game-link:hover, .game-link:focus-visible { color: var(--accent); opacity: 1; }
 .link:hover { color: var(--accent); text-decoration: underline; }

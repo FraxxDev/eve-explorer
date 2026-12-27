@@ -1,0 +1,9 @@
+/* Sezione Portafoglio. */
+@layer features {
+  .summary .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--gap-3); padding: var(--gap-3); }
+  .summary .numbers b { font-size: var(--size-l); }
+  .summary .periods { flex-wrap: wrap; padding: var(--gap-2) var(--gap-3); border-block: 1px solid var(--line); }
+  .summary .periods .btn { flex: 1; min-height: 26px; }
+  .orders .tag { margin-left: var(--gap-1); }
+  .trades .more { padding: var(--gap-2); }
+}

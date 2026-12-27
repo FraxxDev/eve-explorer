@@ -3,7 +3,7 @@
   import { game } from '../../../lib/state/game.svelte.ts';
   import { int, isk, price } from '../../../lib/ui/format.ts';
   import TypeIcon from '../../../lib/ui/TypeIcon.svelte';
-  import { openItem } from '../../market/market.svelte.ts';
+  import ItemLink from '../../market/ItemLink.svelte';
   import type { Calculation } from './calculator.svelte.ts';
 
   const { calc }: { calc: Calculation } = $props();
@@ -17,7 +17,7 @@
       {#each calc.lines as line (line.type)}
         {const name = $derived(game.typeName(line.type))}
         <tr>
-          <td><span class="row"><TypeIcon id={line.type} {name} size={22} />{#if game.item(line.type)}<button class="link" onclick={() => openItem(line.type)}>{name}</button>{:else}{name}{/if}</span></td>
+          <td><span class="row"><TypeIcon id={line.type} {name} size={22} /><span><ItemLink type={line.type} /></span></span></td>
           <td class="num">{int(line.quantity)}</td>
           {#if line.price === undefined}<td class={['num', calc.loading ? 'dim' : 'warn']} colspan="2">{calc.loading ? '…' : t.industry.materials.noPrice}</td>
           {:else}<td class="num">{price(line.price)}</td><td class="num bright">{isk(line.total!)}</td>{/if}

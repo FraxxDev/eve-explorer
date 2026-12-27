@@ -5,7 +5,7 @@
   import { notify } from '../../lib/state/notices.svelte.ts';
   import { isk } from '../../lib/ui/format.ts';
   import Icon from '../../lib/ui/Icon.svelte';
-  import { openItem } from '../market/market.svelte.ts';
+  import ItemLink from '../market/ItemLink.svelte';
   import { editor } from './editor.svelte.ts';
   import { t } from '../../lib/i18n/index.ts';
 
@@ -58,7 +58,7 @@
     <div class="body flush">
       <table class="table"><tbody>
         {#each list as [id, quantity] (id)}
-          <tr><td><button class="link" title={t.fit.prices.openInMarket} onclick={() => openItem(id)}>{game.typeName(id)}</button>{#if quantity > 1}<span class="dim"> ×{quantity}</span>{/if}</td><td class="num">{#if !fresh}…{:else if quote.lines.has(id)}{isk(quote.lines.get(id)!)}{:else}<span class="warn">{t.fit.prices.notForSale}</span>{/if}</td></tr>
+          <tr><td><ItemLink type={id} />{#if quantity > 1}<span class="dim"> ×{quantity}</span>{/if}</td><td class="num">{#if !fresh}…{:else if quote.lines.has(id)}{isk(quote.lines.get(id)!)}{:else}<span class="warn">{t.fit.prices.notForSale}</span>{/if}</td></tr>
         {/each}
       </tbody></table>
     </div>

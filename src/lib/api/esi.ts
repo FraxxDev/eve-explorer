@@ -104,7 +104,7 @@ export const priceHistory = (region: number, type: number) => cached<DayPrice[]>
     day: Date.parse(d.date), average: d.average, highest: d.highest, lowest: d.lowest, volume: d.volume,
   })));
 
-/** Nomi di stazioni NPC, per id. */
+/** Nomi di stazioni NPC, oggetti, personaggi e corporazioni, per id. CCP rifiuta tutto se un id non esiste. */
 export const stationNames = (ids: number[]) => cached<Record<number, string>>(`stations:${[...ids].sort()}`, 24 * 60 * MINUTE, async () => {
   const response = await esi('/universe/names', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ids) });
   return Object.fromEntries((await response.json() as { id: number; name: string }[]).map((s) => [s.id, s.name]));

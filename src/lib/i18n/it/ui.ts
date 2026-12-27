@@ -18,4 +18,16 @@ export const ui = {
     connect: 'Collega il personaggio',
     renew: 'Aggiorna i permessi',
   },
+  retry: 'Riprova',
+  structure: 'Struttura di giocatori',
+  openInMarket: 'Apri nel Mercato',
+  gameWindow: {
+    button: 'Apri nel gioco',
+    hint: 'Apri nel mercato del gioco',
+    named: (name: string) => `Apri ${name} nel mercato del gioco`,
+    opened: (name: string) => `${name}: aperto nel mercato del gioco`,
+    offline: 'Per CCP adesso non sei in gioco: la finestra si apre solo con EVE acceso.',
+    permission: 'Per aprire finestre nel gioco serve un permesso nuovo: aggiornalo dal Profilo',
+    failed: 'Apertura nel gioco',
+  },
 };

@@ -3,6 +3,8 @@
   import { onMount } from 'svelte';
   import ExplorePage from '../features/explore/ExplorePage.svelte';
   import FitPage from '../features/fit/FitPage.svelte';
+  import HangarPage from '../features/hangar/HangarPage.svelte';
+  import WalletPage from '../features/wallet/WalletPage.svelte';
   import GuidePage from '../features/guide/GuidePage.svelte';
   import MarketPage from '../features/market/MarketPage.svelte';
   import { jobs } from '../features/production/industry/jobs.svelte.ts';
@@ -124,6 +126,8 @@
       {:else if router.section === 'market'}<MarketPage />
       {:else if router.section === 'production'}<ProductionPage />
       {:else if router.section === 'skills'}<SkillsPage />
+      {:else if router.section === 'hangar'}<HangarPage />
+      {:else if router.section === 'wallet'}<WalletPage />
       {:else if router.section === 'sites'}<SitesPage />
       {:else if router.section === 'guide'}<GuidePage />
       {:else}<ProfilePage />{/if}

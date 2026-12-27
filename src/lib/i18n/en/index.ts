@@ -12,10 +12,12 @@ import { planets } from './planets.ts';
 import { industry } from './industry.ts';
 import { mining } from './mining.ts';
 import { skills } from './skills.ts';
+import { hangar } from './hangar.ts';
+import { wallet } from './wallet.ts';
 import { fit } from './fit.ts';
 import { profile } from './profile.ts';
 import { data } from './data.ts';
 import { help } from './help.ts';
 import { guide } from './guide.ts';
 
-export const en: Texts = { app, ui, domain, sites, route, explore, sell, market, production, planets, industry, mining, skills, fit, profile, data, help, guide };
+export const en: Texts = { app, ui, domain, sites, route, explore, sell, market, production, planets, industry, mining, skills, hangar, wallet, fit, profile, data, help, guide };

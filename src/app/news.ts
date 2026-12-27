@@ -13,6 +13,24 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    id: 3,
+    date: '2026-12-28',
+    items: {
+      it: [
+        { title: 'Compra vicino', text: 'Nel Mercato: chi vende un oggetto entro i salti che scegli, con il totale per i pezzi che ti servono e la rotta pronta.' },
+        { title: 'Apri nel gioco', text: 'L\'icona dello schermo accanto agli oggetti apre il mercato vero di EVE. Compare con il personaggio collegato.' },
+        { title: 'Hangar', text: 'Cosa possiedi, dove si trova e quanto vale, anche dentro navi e contenitori. Da lì lo porti in Vendi.' },
+        { title: 'Portafoglio', text: 'Entrate e uscite per origine, i tuoi ordini con l\'avviso se qualcuno ti ha superato, acquisti e vendite.' },
+      ],
+      en: [
+        { title: 'Buy nearby', text: 'In the Market: who sells an item within the jumps you choose, with the total for the units you need and the route ready.' },
+        { title: 'Open in game', text: 'The screen icon next to items opens the real EVE market. It shows up once your character is connected.' },
+        { title: 'Hangar', text: 'What you own, where it is and what it is worth, including what is inside ships and containers. From there you can take it to Sell.' },
+        { title: 'Wallet', text: 'Income and expenses by source, your orders with a warning when somebody beats them, purchases and sales.' },
+      ],
+    },
+  },
+  {
     id: 2,
     date: '2026-12-28',
     items: {

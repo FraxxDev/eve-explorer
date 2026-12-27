@@ -61,7 +61,6 @@ export const fit = {
     unavailable: (reason: string) => `Prezzi non disponibili: ${reason}`,
     missing: (n: number) => `${n} oggetti non in vendita`,
     allAvailable: 'Tutto disponibile',
-    openInMarket: 'Apri nel Mercato',
     notForSale: 'non in vendita',
   },
   ring: {

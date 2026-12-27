@@ -1,7 +1,7 @@
 import type { app as it } from '../it/app.ts';
 
 export const app: typeof it = {
-  sections: { explore: 'Explore', fit: 'Fit', sell: 'Sell', market: 'Market', production: 'Production', skills: 'Skills', sites: 'Sites', guide: 'Guide', profile: 'Profile' },
+  sections: { explore: 'Explore', fit: 'Fit', sell: 'Sell', market: 'Market', production: 'Production', skills: 'Skills', hangar: 'Hangar', wallet: 'Wallet', sites: 'Sites', guide: 'Guide', profile: 'Profile' },
   sectionList: 'Sections',
   gameTime: 'In-game time',
   liveHint: 'Real-time kills from zKillboard',

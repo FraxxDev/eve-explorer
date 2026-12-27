@@ -6,7 +6,7 @@
   import { duration, int } from '../../../lib/ui/format.ts';
   import Help from '../../../lib/ui/Help.svelte';
   import TypeIcon from '../../../lib/ui/TypeIcon.svelte';
-  import { openItem } from '../../market/market.svelte.ts';
+  import ItemLink from '../../market/ItemLink.svelte';
   import NeedsAccess from '../../../lib/ui/NeedsAccess.svelte';
   import { activityName, jobs, subjectOf } from './jobs.svelte.ts';
   import { nameOf } from './names.ts';
@@ -27,7 +27,7 @@
         <div class="item job">
           <TypeIcon id={type} name={nameOf(data, type)} size={28} />
           <div class="grow">
-            <div class="row"><span class="grow ellipsis">{#if game.item(type)}<button class="link" onclick={() => openItem(type)}>{nameOf(data, type)}</button>{:else}{nameOf(data, type)}{/if}</span>
+            <div class="row"><span class="grow ellipsis"><ItemLink {type} name={nameOf(data, type)} /></span>
               <b class={['small', done ? 'good' : job.status === 'paused' ? 'warn' : 'bright']}>{done ? t.industry.jobs.ready : job.status === 'paused' ? t.industry.jobs.paused : duration(Date.parse(job.end_date) - jobs.now)}</b></div>
             <div class="dim small">{activityName(job.activity_id)} · {t.industry.runs(job.runs, int(job.runs))}</div>
             <progress class={{ done }} max="1" value={jobProgress(job, jobs.now)} aria-label={t.industry.jobs.progress}></progress>

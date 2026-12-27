@@ -10,7 +10,7 @@
   import Icon from '../../lib/ui/Icon.svelte';
   import TypeSearch from '../../lib/ui/TypeSearch.svelte';
   import { editor } from '../fit/editor.svelte.ts';
-  import { openItem } from '../market/market.svelte.ts';
+  import ItemLink from '../market/ItemLink.svelte';
   import { addToPlan, needsFor, planSteps, target, timesFor } from './goal.svelte.ts';
 
   const { data }: { data: SkillData } = $props();
@@ -63,7 +63,7 @@
           {const have = $derived(levelOf(training.known, id))}
           {const time = $derived(timesFor(data, [[id, level]]).at(-1)?.end)}
           <tr>
-            <td>{#if game.item(id)}<button class="link" title={t.skills.openBook} onclick={() => openItem(id)}>{game.typeName(id)}</button>{:else}{game.typeName(id)}{/if} <b class="bright">{level}</b>{#if level > (game.alpha[id] ?? 0)} <span class="tag">{t.skills.omega}</span>{/if}</td>
+            <td><ItemLink type={id} title={t.skills.openBook} /> <b class="bright">{level}</b>{#if level > (game.alpha[id] ?? 0)} <span class="tag">{t.skills.omega}</span>{/if}</td>
             <td class={['num', have >= level ? 'good' : 'warn']}>{have}</td>
             <td class="num">{time ? duration(time) : '✓'}</td>
           </tr>

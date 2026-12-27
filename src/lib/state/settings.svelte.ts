@@ -49,7 +49,14 @@ const DEFAULTS = {
   docks: {} as Record<string, DockLayout>,
   /** Oggetti osservati nel Mercato. */
   watch: [] as number[],
+  /** Hangar: valore vendendo subito o con propri ordini, nell'hub preferito. */
+  hangarSale: 'now' as 'now' | 'order',
+  /** Giorni riassunti nel Portafoglio; 0 per tutto ciò che è salvato. */
+  walletDays: 30,
   marketHub: 'Jita',
+  /** Dove cercare chi vende vicino: salti e tipo di sistemi. */
+  buyJumps: 10,
+  buyBand: 'high' as 'high' | 'any',
   /** Parte aperta della Produzione. */
   productionTab: 'planets' as 'planets' | 'industry' | 'mining',
   /** Tassa mostrata dall'ufficio doganale, in percentuale. */

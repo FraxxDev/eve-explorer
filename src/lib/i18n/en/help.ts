@@ -74,6 +74,7 @@ export const help: typeof it = {
   // Mercato
   catalogue: 'Everything sold in the game, in the same categories as the EVE market. You can search several words together, even in a different order. The price next to the name is the average across all New Eden worked out by CCP: it gives you an idea, and you see the real price at each hub by opening the item. A dash means CCP has no average. The tier filter leaves out anything without one, such as many SKINs and blueprints. The star marks the items you are watching.',
   hubs: '"Buy at" is the lowest offer from sellers in the main station. "Sell at" is what the best buyer offers, but only for the units they want: the others offer less. "Wanted" adds up the units of all buyers, even at much lower prices. There is always a gap between "Buy at" and "Sell at": if it is large, it can pay to place an order instead of selling at once.',
+  buyNearby: 'Who sells within the jumps you chose, lowest total first for the units you want: if the cheapest seller has only a few, the sum goes on with the next prices in the same station. "Take me there" prepares the route on the map; the purchase is up to you, because CCP does not let apps do it. Only NPC stations are listed: markets in player structures can only be seen in the game. Outside highsec a very low price can be bait: check the safety next to the system.',
   watch: 'Press the star on an item to keep it here. You see the lowest price at the chosen hub and how much the average of the last week has changed compared with the one before. It updates every 5 minutes.',
   history: 'Line: average price of each day across the region. Light band: from the lowest to the highest paid that day. CCP publishes the data once a day.',
   book: 'Open orders in the hub station, grouped by price. Buy orders include buyers from further away who accept delivery there. Some buyers ask for a minimum quantity, which is not shown here. CCP data can be up to 5 minutes old.',
@@ -102,6 +103,15 @@ export const help: typeof it = {
   skillQueue: 'The real queue, read every 5 minutes. While the app is open you get a notice when a level finishes and when less than an hour of queue is left. CCP does not let apps change it. Attributes already include your implants.',
   skillClone: 'An Alpha clone, the free one, trains at half speed, has a maximum level for each skill and stops at 5 million points. CCP does not tell apps which one you are: the speed of your queue gives it away. If the queue is stopped and the guess is wrong, choose it yourself.',
   skillBoost: 'The next level of every useful skill, quickest first. The numbers are calculated on the fit open in the Fit section with your current skills: another fit gives other numbers. The last entries are about the taxes you pay when selling.',
+
+  // Hangar
+  hangar: 'Everything you own, including what is inside ships and containers: open the rows with the arrow. CCP updates the list every hour, so something you just moved may still show where it was. The name of a player structure can only be read if you are allowed to dock there. "Take to Sell" picks what the market accepts as it is: assembled ships, fitted or used modules and blueprint copies stay out.',
+  hangarValue: '"Selling right away" uses what buyers pay now at the chosen hub; "with your own orders" uses the price of the sellers, which is higher but means waiting. Taxes are not taken off. It is a guide: many units at once push the price down. Blueprint copies cannot be sold on the market and count as zero.',
+
+  // Portafoglio
+  walletSummary: 'Every movement in your wallet, grouped by where it comes from. CCP only shows the last 30 days: the app keeps them in this browser each time you open this page, so over time you can look further back. "Order deposits" are the ISK locked when you place a buy order. Data can be up to an hour old.',
+  walletOrders: '"Beaten" means that somebody in the same station offers a better price than yours, and gets served first. The icon next to the name opens the item in the game, where you can change the order: every change has a cost. In player structures the comparison is not possible. The list can be up to 20 minutes old.',
+  walletTrades: 'Your latest market trades, before taxes and fees. Contracts and direct trades are not included. Times are EVE time. Data can be up to an hour old.',
 
   // Profilo
   character: 'Position every 10 seconds, ship, ISK and skills every 5 minutes; CCP may keep some data older. "Disconnect" removes the login from this PC. To also remove the permission given to the app, revoke it from your account on the EVE website.',

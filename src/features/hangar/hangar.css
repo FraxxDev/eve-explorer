@@ -1,0 +1,17 @@
+/* Sezione Hangar. */
+@layer features {
+  .places .options, .contents .tools { display: flex; flex-wrap: wrap; align-items: end; gap: var(--gap-2) var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
+  .places .options .field { flex: 1 1 120px; }
+  .places .item { flex: none; min-height: 46px; line-height: 1.35; }
+  .places .item > .grow { min-width: 0; }
+  .places .item .grow > span { display: block; }
+  .places .sum b { font-size: var(--size-l); }
+
+  .contents .tools .btn:first-of-type { margin-left: auto; }
+  .contents td.name { padding-left: calc(var(--gap-2) + var(--depth, 0) * 22px); }
+  .contents .arrow { width: 16px; padding: 0; background: none; border: 0; color: var(--text-dim); cursor: pointer; transition: transform var(--ease); }
+  .contents .arrow[aria-expanded='true'] { transform: rotate(90deg); }
+  .contents .gap { width: 16px; }
+  .contents .tag { margin-left: var(--gap-1); }
+  .contents .more { padding: var(--gap-2); }
+}

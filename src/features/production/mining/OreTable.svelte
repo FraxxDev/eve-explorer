@@ -6,7 +6,7 @@
   import { price } from '../../../lib/ui/format.ts';
   import Help from '../../../lib/ui/Help.svelte';
   import TypeIcon from '../../../lib/ui/TypeIcon.svelte';
-  import { openItem } from '../../market/market.svelte.ts';
+  import ItemLink from '../../market/ItemLink.svelte';
   import type { OreValues } from './values.svelte.ts';
 
   const { values }: { values: OreValues } = $props();
@@ -43,7 +43,7 @@
     <table class="table"><thead><tr>{@render head('name', t.mining.table.name)}{@render head('top', t.mining.table.top)}{#each forms as form (form)}{@render head(form, t.mining.forms[form])}{/each}</tr></thead><tbody>
       {#each rows as { ore, name, value } (ore.id)}
         <tr>
-          <td><span class="row"><TypeIcon id={ore.id} {name} size={22} /><button class="link" onclick={() => openItem(ore.id)}>{name}</button></span></td>
+          <td><span class="row"><TypeIcon id={ore.id} {name} size={22} /><span><ItemLink type={ore.id} /></span></span></td>
           {#if values.ready && value.top === undefined}<td class="num dim" colspan={forms.length + 1}>{t.mining.table.noData}</td>
           {:else}
             <td class="num bright">{value.top === undefined ? '…' : price(value.top)}</td>

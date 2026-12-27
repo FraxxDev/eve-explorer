@@ -1,6 +1,6 @@
 /** Cornice dell'app: barre, benvenuto, novità, avvisi generali. */
 export const app = {
-  sections: { explore: 'Esplora', fit: 'Fit', sell: 'Vendi', market: 'Mercato', production: 'Produzione', skills: 'Skill', sites: 'Siti', guide: 'Guida', profile: 'Profilo' },
+  sections: { explore: 'Esplora', fit: 'Fit', sell: 'Vendi', market: 'Mercato', production: 'Produzione', skills: 'Skill', hangar: 'Hangar', wallet: 'Portafoglio', sites: 'Siti', guide: 'Guida', profile: 'Profilo' },
   sectionList: 'Sezioni',
   gameTime: 'Ora di gioco',
   liveHint: 'Kill in tempo reale da zKillboard',

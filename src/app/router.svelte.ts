@@ -1,5 +1,5 @@
 /** Navigazione tra le sezioni tramite l'hash dell'indirizzo (#/explore). */
-export const SECTIONS = ['explore', 'fit', 'sell', 'market', 'production', 'skills', 'sites', 'guide', 'profile'] as const;
+export const SECTIONS = ['explore', 'fit', 'sell', 'market', 'production', 'skills', 'hangar', 'wallet', 'sites', 'guide', 'profile'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const read = (): Section => {

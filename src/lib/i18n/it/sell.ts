@@ -50,7 +50,6 @@ export const sell = {
     pieces: 'Pezzi',
     price: 'Prezzo',
     net: 'Netto',
-    openInMarket: 'Apri nel Mercato',
     showAll: (n: number) => `Mostra tutte le ${n} vendite`,
     precious: (value: string) => `Porti merce per ${value} ISK: un carico così può attirare attacchi anche in highsec. Valuta più viaggi.`,
     routeTo: (names: string) => `Rotta per ${names}`,
