@@ -1,0 +1,28 @@
+# Prova su Mac la versione appena pubblicata. Non blocca gli aggiornamenti: se fallisce, GitHub avvisa.
+name: Prova su Mac
+
+on:
+  workflow_run:
+    workflows: [Pubblica]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: try-mac
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            launcher
+            scripts
+      - run: python3 scripts/try_launcher.py "$RUNNER_TEMP/cartella di prova"

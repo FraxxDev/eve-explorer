@@ -1,4 +1,5 @@
-# A ogni push su main: controlla, compila, prova l'avvio su tre sistemi e pubblica.
+# A ogni push su main: controlla, compila, prova l'avvio su Linux e Windows e pubblica.
+# Il Mac si prova dopo, in try-mac.yml: la sua coda su GitHub può durare molti minuti.
 # candidate = versione in prova, stable = quella che ricevono gli utenti.
 name: Pubblica
 
@@ -53,7 +54,7 @@ jobs:
     needs: build
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     env:

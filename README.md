@@ -31,7 +31,7 @@ Servono Node 26 e [uv](https://docs.astral.sh/uv/).
 | `npm run bundle` | Controlli, build e file da pubblicare in `bundle/` |
 | `npm run data -- <cartella SDE>` | Rigenera `public/data` dall'archivio JSONL di CCP estratto |
 
-Un push su `main` pubblica: GitHub compila, prova il file di avvio su Windows, Mac e Linux e, se funziona, aggiorna il ramo `stable` che ricevono gli utenti.
+Un push su `main` pubblica: GitHub compila, prova il file di avvio su Windows e Linux e, se funziona, aggiorna il ramo `stable` che ricevono gli utenti. La prova su Mac parte dopo e non blocca.
 
 ## Note
 
