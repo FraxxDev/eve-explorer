@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { bandOf, displaySecurity, StarGraph } from '../src/lib/domain/graph.ts';
 import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, sellInto, weeklyChange, type Order } from '../src/lib/domain/market.ts';
-import { arrange, distanceAu, type Spot } from '../src/lib/domain/orbit.ts';
+import { approachAngle, arrange, distanceAu, safeDetour, type Spot } from '../src/lib/domain/orbit.ts';
 import { planTours } from '../src/lib/domain/planner.ts';
 import { assess, isCamped, killHeat, spreadHeat, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
 import { classifySite, parseSignatures } from '../src/lib/domain/sites.ts';
@@ -124,6 +124,16 @@ test('interno del sistema: nessun oggetto sovrapposto o fuori dal disegno', () =
       for (const b of placed.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 9, s.name);
     }
   }
+});
+
+test('deviazione anti-bolle: di lato rispetto ai gate, meglio se il gate è a portata di scanner', () => {
+  const target: Spot = [0, 0, 0];
+  const at = (x: number, z: number) => ({ spot: [x, 0, z] as Spot });
+  assert.equal(Math.round(approachAngle(target, [100, 0, 0], [0, 0, 500])), 90);
+  const [inLine, near, far, tooClose] = [at(900, 10), at(0, 1000), at(-3000, 0), at(0, 50)];
+  assert.equal(safeDetour(target, [[2000, 0, 0]], [inLine, far, near, tooClose])?.via, near);
+  assert.equal(safeDetour(target, [[2000, 0, 0]], [inLine, tooClose]), undefined);
+  assert.equal(safeDetour(target, [target, [2000, 0, 0]], [far])?.scannable, false);
 });
 
 test('siti riconosciuti dal nome', () => {

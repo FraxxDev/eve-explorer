@@ -1,16 +1,18 @@
 <script lang="ts">
   import { stationNames } from '../../lib/api/esi.ts';
   import { loadInteriors, type Interior } from '../../lib/data/interiors.ts';
-  import { arrange, distanceAu, DSCAN_AU, type Spot } from '../../lib/domain/orbit.ts';
+  import { arrange, distanceAu, DSCAN_AU, safeDetour, type Spot } from '../../lib/domain/orbit.ts';
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
+  import { hasPerch } from '../../lib/state/perches.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
   import { ago, dec, securityColor } from '../../lib/ui/format.ts';
   import Help from '../../lib/ui/Help.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
+  import BubbleCheck from './BubbleCheck.svelte';
   import { view } from './view.svelte.ts';
 
   const { system }: { system: StarSystem } = $props();
@@ -98,6 +100,15 @@
     return list.map((group, i) => ({ group, body: group[0], x: size / 2 + spots[i].x, y: size / 2 + spots[i].y }));
   });
   const reference = $derived(bodies.find((b) => b.key === chosen) ?? bodies.find((b) => b.role === 'in') ?? bodies.find((b) => b.role === 'out') ?? bodies[0]);
+  /** Gate da prendere: quello della rotta, altrimenti quello scelto. */
+  const exit = $derived(bodies.find((b) => b.role === 'out') ?? (reference?.kind === 'gate' && step < 0 ? reference : undefined));
+  const detour = $derived(exit && safeDetour(exit.spot, bodies.filter((b) => b.kind === 'gate').map((b) => b.spot), bodies.filter((b) => b.kind !== 'gate')));
+  /** Strada consigliata sul disegno: gate di arrivo, deviazione, gate di uscita. */
+  const way = $derived.by(() => {
+    if (!exit?.to || !detour || system.band !== 'null' || hasPerch(system, exit.to)) return [];
+    const stops = [bodies.find((b) => b.role === 'in'), detour.via, exit];
+    return stops.flatMap((b) => (b && marks.find((m) => m.group.includes(b))) ?? []);
+  });
   const away = (b: Body) => (reference ? distanceAu(reference.spot, b.spot) : 0);
   const rows = $derived(bodies.filter((b) => b.kind !== 'planet').sort((a, b) => Number(a.kind === 'station') - Number(b.kind === 'station') || away(a) - away(b)));
   const seen = $derived((void intel.version, intel.hasRegion(system.regionId)));
@@ -124,6 +135,7 @@
       <div class="orbits" bind:clientWidth={width}>
         <svg width={size} height={size} role="group" aria-label="Stella, pianeti, gate e stazioni">
           {#each marks.filter((m) => m.body.kind === 'planet') as m (m.body.key)}<circle class="orbit" cx={size / 2} cy={size / 2} r={Math.hypot(m.x - size / 2, m.y - size / 2)} />{/each}
+          {#if way.length > 1}<polyline class="way" points={way.map((m) => `${m.x},${m.y}`).join(' ')} />{/if}
           <circle class="star" cx={size / 2} cy={size / 2} r="8" />
           {#each marks as { group, body, x, y } (body.key)}
             {const hot = $derived(group.some((b) => b.kills.length))}
@@ -141,6 +153,7 @@
         </svg>
       </div>
       <div class="places">
+        <BubbleCheck {system} from={bodies.find((b) => b.role === 'in')?.to} to={exit?.to} {detour} />
         {#if reference}<p class="dim small">Distanze da: <b class="bright">{reference.kind === 'gate' ? `gate per ${reference.name}` : reference.name}</b>. Clicca un altro punto per cambiare.</p>{/if}
         <div class="list">
           {#each rows as b (b.key)}

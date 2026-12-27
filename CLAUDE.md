@@ -14,6 +14,7 @@ Leggi solo i file della riga che ti serve.
 | Legenda della mappa (se cambi un simbolo o un colore, aggiornala) | `src/features/explore/MapLegend.svelte`, `SCALES` in `view.svelte.ts` |
 | Testi dei "?" (voce nuova o ambigua: aggiungi qui e metti `<Help about="…" />`) | `src/lib/ui/help-texts.ts` |
 | Mappa interna del sistema | `src/features/explore/SystemMap.svelte`, `src/lib/domain/orbit.ts`, dati da `scripts/build-interiors.ts` |
+| Controllo anti-bolle ai gate | `src/features/explore/BubbleCheck.svelte`, `safeDetour` in `src/lib/domain/orbit.ts` |
 | Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza | `src/lib/domain/risk.ts` |
 | Scelta del giro | `src/lib/domain/planner.ts` |

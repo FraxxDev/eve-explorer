@@ -15,6 +15,8 @@ const DEFAULTS = {
   showLegend: true,
   avoid: [] as number[],
   places: [] as Place[],
+  /** Gate con un punto a 500 km salvato nel gioco (vedi perches.ts). */
+  perches: [] as string[],
   returnTrip: true,
   /** Reinvia la rotta al gioco ogni volta che cambia. */
   autoSend: false,
