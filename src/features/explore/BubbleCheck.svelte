@@ -21,7 +21,8 @@
   const bubbles = $derived(system.band === 'null');
   /** Primo sistema nullsec: i punti fatti qui servono per tornare a casa. */
   const entering = $derived(from && from.band !== 'null' ? from : undefined);
-  const prepared = $derived(to && to.band !== 'null' && hasPerch(system, to));
+  const leaving = $derived(to && to.band !== 'null' ? to : undefined);
+  const prepared = $derived(leaving && hasPerch(system, leaving));
 </script>
 
 {#if bubbles ? from || to : to?.band === 'null'}
@@ -41,7 +42,7 @@
         {:else if distance !== undefined && distance <= DSCAN_AU}
           <p>A {dec(distance)} AU: lo scanner lo vede <b class="bright">già da dove arrivi</b>.</p>
         {:else}
-          <p>{distance === undefined ? '' : `A ${dec(distance)} AU, fuori dalla portata dello scanner. `}{#if lookout}Lo vedi da <b class="bright">{lookout.name.split(',')[0]}</b>.{:else}Nessun pianeta è abbastanza vicino per controllarlo.{/if}</p>
+          <p>{distance === undefined ? '' : `A ${dec(distance)} AU, fuori dalla portata dello scanner. `}{#if lookout}Lo vedi da <b class="bright">{lookout.name.split(',')[0]}</b>.{:else}Nessun pianeta è abbastanza vicino per controllarlo{leaving ? ': senza un tuo punto ci arrivi alla cieca. Se in local c\'è qualcuno, valuta un\'altra uscita' : ''}.{/if}</p>
         {/if}
       {/if}
     {/if}

@@ -7,6 +7,10 @@ export type SkillMode = 'none' | 'alpha' | 'all5' | 'pilot';
 const DEFAULTS = {
   clientId: '',
   startSystem: 30000142,
+  /** Dove tornare; finché non lo scegli è la partenza che avevi salvato. */
+  homeSystem: 30000142,
+  /** Tiene pronta la strada di casa dalla posizione attuale. */
+  autoHome: false,
   maxJumps: 25,
   stops: 6,
   minScore: 70,
@@ -34,7 +38,8 @@ export type Settings = typeof DEFAULTS;
 export const settings = $state<Settings>(structuredClone(DEFAULTS));
 
 export async function loadSettings(): Promise<void> {
-  Object.assign(settings, await db.get<Partial<Settings>>('settings', 'main'));
+  const saved = await db.get<Partial<Settings>>('settings', 'main');
+  Object.assign(settings, saved?.startSystem && { homeSystem: saved.startSystem }, saved);
 }
 
 /** Da chiamare una volta in un componente: salva a ogni modifica. */

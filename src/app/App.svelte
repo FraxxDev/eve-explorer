@@ -14,6 +14,7 @@
   import { pilot } from '../lib/state/pilot.svelte.ts';
   import { autosaveSettings, loadSettings, settings } from '../lib/state/settings.svelte.ts';
   import Icon from '../lib/ui/Icon.svelte';
+  import { followPilot } from './follow-pilot.svelte.ts';
   import Neocom from './Neocom.svelte';
   import Notices from './Notices.svelte';
   import { router } from './router.svelte.ts';
@@ -38,6 +39,8 @@
     entering = true;
     setTimeout(() => (entering = false), ENTRANCE);
   }
+
+  followPilot();
 
   const greet = (name?: string) => (greeting ??= name ?? 'pilota');
 

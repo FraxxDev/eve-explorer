@@ -18,6 +18,7 @@ Leggi solo i file della riga che ti serve.
 | Controllo dei gate in nullsec | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` |
 | Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza | `src/lib/domain/risk.ts` |
+| Ritorno a casa e rotta che segue la posizione | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
 | Scelta del giro | `src/lib/domain/planner.ts` |
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |
 | Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |

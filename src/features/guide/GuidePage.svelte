@@ -22,6 +22,6 @@
         </div>
       </section>
     {/each}
-    <p class="dim small">Fonti: {#each SOURCES as [name, url], i (url)}{i ? ', ' : ''}<a href={url} target="_blank" rel="noreferrer">{name}</a>{/each}. Per scanner, segnalibri, bolle, gate camp e occultamento la fonte è EVE University.</p>
+    <p class="dim small">Fonti: {#each SOURCES as [name, url], i (url)}{i ? ', ' : ''}<a href={url} target="_blank" rel="noreferrer">{name}</a>{/each}. Dove non c'è un autore la fonte è EVE University. Salti e gate visibili sono calcolati sulla mappa di CCP.</p>
   </div>
 </div>

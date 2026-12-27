@@ -8,6 +8,7 @@ export const HELP = {
   minScore: 'Scarta le tappe sotto questo punteggio. I sistemi che attraversi per arrivarci possono essere più rischiosi: li vedi nella rotta.',
   wormholes: 'Thera e Turnur sono collegati a tutta la mappa da passaggi temporanei, segnalati dai volontari di EVE-Scout. Accorciano molto il viaggio, ma devi trovarli con le sonde e possono chiudersi mentre sei via.',
   returnTrip: 'Aggiunge la strada più sicura per tornare alla partenza e la conta nel confronto tra i giri. Usa solo i gate, perché un wormhole può chiudersi mentre esplori.',
+  home: 'Calcola la strada più sicura verso casa, usando solo i gate. Con "Tienilo pronto" l\'app segue la tua posizione: se finisci fuori rotta, per esempio con un filamento, prepara subito il ritorno; se sei ancora vicino al giro, lo riprende. Cambia strada da sola se ne trova una molto più sicura. Per mandarla ogni volta nel gioco attiva anche "Invia da sola quando cambia", sotto la rotta.',
   tours: 'Il numero è la sicurezza media delle tappe. La fazione decide che bottino trovi. Il triangolo rosso avvisa che lungo il viaggio attraversi almeno un sistema sotto 50.',
   score: 'Si parte da 100 e si tolgono punti per ogni segnale di pericolo elencato sotto, comprese le kill fino a 3 salti di distanza: chi caccia si sposta. Da 75 in su è tranquillo, da 50 a 74 serve attenzione, sotto 50 è pericoloso. È una stima: in nullsec guarda sempre la local.',
   relic: 'Valore medio di un sito relic di questa fazione in nullsec, in milioni di ISK. Il singolo sito può valere molto di più o quasi niente.',

@@ -74,14 +74,30 @@ export const CHAPTERS: Chapter[] = [
       'In lowsec le bolle non ci sono, ma i gate camp sì: tieni d\'occhio la local fino all\'highsec.',
     ],
   },
+  {
+    title: 'Entrare con un filamento Needlejack',
+    intro: 'Ti porta in un sistema nullsec a caso. Eviti il viaggio di andata, ma arrivi senza aver preparato l\'uscita.',
+    steps: [
+      'Compra un **Noise-5**, che porta dove c\'è poca attività, e magari uno di scorta. Evita i Signal: portano dove c\'è gente. Per il ritorno prendi anche un Internal-5 «Pochven» e un Glorification-1 «Devana», che basta per una nave.',
+      'Per attivarlo serve una flotta, anche con te solo, e la sicurezza della nave su giallo. Devi essere a **oltre 1000 km** da gate, stazioni e strutture: va bene vicino a un pianeta. Tornato in highsec, rimetti la sicurezza su verde.',
+      'Arrivi vicino a un pianeta a caso, non a un gate. Guarda la local, warpa via e crea subito un safe spot.',
+      'Per **15 minuti** non puoi usare un altro filamento, e se esci dal gioco la nave resta nello spazio. Intanto esplora come nei capitoli 3 e 4.',
+      '**Uscire dai gate:** il primo highsec è di solito a 17 salti, uno su dieci supera i 30. In Esplora, «Ritorno a casa» calcola la strada da dove sei.',
+      '**Uscire da Pochven:** aspetta la fine dei 15 minuti in un safe spot e usa l\'Internal. A Pochven fai un altro safe spot, aspetta altri 15 minuti e usa il Glorification: esci in un lowsec o highsec a caso. Resta fermo accanto alla traccia finché non salti.',
+    ],
+    note: 'Qui il punto a 500 km non c\'è, perché si crea entrando da un gate. Pesa all\'uscita: 23 dei 35 gate che escono dal nullsec non si vedono da nessun pianeta. Scegli un\'uscita dove hai già i tuoi punti o che si vede da un pianeta (lo dice la mappa interna), oppure passa da Pochven. La traccia del filamento è visibile e si può raggiungere: attivalo lontano da tutto e con la local tranquilla.',
+  },
 ];
 
 export const SOURCES: [string, string][] = [
   ['Video di FragFroGG, da 53:08', 'https://www.youtube.com/watch?v=KBfEDv-R1Ic&t=3188s'],
   ['Scanner direzionale', 'https://wiki.eveuniversity.org/Directional_scanning'],
   ['Segnalibri e safe spot', 'https://wiki.eveuniversity.org/Bookmarks'],
-  ['Salvare un punto durante il warp', 'https://learningtoeve.wordpress.com/2017/12/04/tip-save-bookmarks-in-warp/'],
+  ['Salvare un punto durante il warp (Learning to EVE)', 'https://learningtoeve.wordpress.com/2017/12/04/tip-save-bookmarks-in-warp/'],
   ['Bolle', 'https://wiki.eveuniversity.org/Tackling'],
   ['Gate camp', 'https://wiki.eveuniversity.org/Gate_camps'],
   ['Occultamento', 'https://wiki.eveuniversity.org/Cloaking'],
+  ['Needlejack', 'https://wiki.eveuniversity.org/Needlejack_filaments'],
+  ['Filamenti', 'https://wiki.eveuniversity.org/Filament'],
+  ['Pochven', 'https://wiki.eveuniversity.org/Pochven'],
 ];

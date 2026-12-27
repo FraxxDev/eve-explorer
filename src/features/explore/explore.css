@@ -57,7 +57,9 @@
   .dock.left { left: var(--gap-2); width: 320px; }
   .dock.right { right: var(--gap-2); width: 340px; }
 
-  .planner { max-height: 100%; }
+  .planner { flex: 0 1 auto; min-height: 0; }
+  .home { flex: none; }
+  .home .btn { max-width: 150px; }
   .planner > .body { flex: none; overflow: visible; }
   .tours-title { padding: var(--gap-2) var(--gap-3) var(--gap-1); border-top: 1px solid var(--line); font-size: var(--size-m); }
   .tours { padding: 2px 0; overflow: auto; }

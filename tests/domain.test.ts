@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { bandOf, displaySecurity, StarGraph } from '../src/lib/domain/graph.ts';
+import { afterMove, worthSwitching } from '../src/lib/domain/homing.ts';
 import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, sellInto, weeklyChange, type Order } from '../src/lib/domain/market.ts';
 import { arrange, distanceAu, findLookout, type Spot } from '../src/lib/domain/orbit.ts';
 import { planTours } from '../src/lib/domain/planner.ts';
@@ -131,6 +132,21 @@ test('controllo di un gate: il pianeta più vicino, solo se lo scanner arriva', 
   assert.equal(findLookout([far, near], [4010, 0, 0]), near);
   assert.equal(findLookout([far], [4010, 0, 0]), undefined);
   assert.equal(findLookout([], [0, 0, 0]), undefined);
+});
+
+test('cambio di sistema: segue la rotta, la riprende da vicino, altrimenti torna a casa', () => {
+  const move = { remaining: [1, 2, 3], stops: [3], here: 9, following: true, safe: false, hopsTo: () => -1 };
+  assert.equal(afterMove({ ...move, here: 2 }), 'keep');
+  assert.equal(afterMove({ ...move, hopsTo: (i) => (i === 2 ? 4 : -1) }), 'rejoin');
+  assert.equal(afterMove(move), 'home');
+  // Senza tappe rimaste non c'è un giro da riprendere.
+  assert.equal(afterMove({ ...move, stops: [], hopsTo: () => 1 }), 'home');
+  // Un giro pianificato da un altro punto e mai iniziato non viene sostituito.
+  assert.equal(afterMove({ ...move, following: false }), 'keep');
+  assert.equal(afterMove({ ...move, remaining: [], following: false }), 'home');
+  assert.equal(afterMove({ ...move, remaining: [], following: false, safe: true }), 'keep');
+  assert.equal(afterMove({ ...move, remaining: [3], safe: true }), 'keep');
+  assert.ok(worthSwitching(100, 70) && !worthSwitching(100, 95));
 });
 
 test('siti riconosciuti dal nome', () => {

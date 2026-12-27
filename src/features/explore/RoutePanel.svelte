@@ -1,9 +1,9 @@
 <script lang="ts">
   import Help from '../../lib/ui/Help.svelte';
-  import { sendRoute } from '../../lib/api/character.ts';
+  import { courier } from '../../lib/state/courier.svelte.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
-  import { notify, notifyError } from '../../lib/state/notices.svelte.ts';
+  import { notify } from '../../lib/state/notices.svelte.ts';
   import { placeName } from '../../lib/state/places.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
@@ -22,32 +22,6 @@
     return from.band === 'null' && game.graph.neighbours[index].includes(to.index) ? [index] : [];
   }));
   const nextRisk = $derived(next && intel.riskOf(next));
-  let sending = $state(false);
-  const AUTO_DELAY = 1500;
-  /** Ultima rotta inviata, per non ripeterla. */
-  let sent: number[] | undefined;
-
-  async function send() {
-    if (!pilot.access || sending) return;
-    sending = true;
-    sent = route.path;
-    try {
-      // Ogni sistema è un waypoint: il gioco segue esattamente questo percorso.
-      await sendRoute(pilot.access, route.remaining.slice(1).map((i) => systems[i].id));
-      notify('Rotta impostata nel gioco', 'good');
-    } catch (error) {
-      notifyError(error, 'Invio della rotta');
-    } finally {
-      sending = false;
-    }
-  }
-
-  // Il ritardo evita invii doppi mentre il giro si perfeziona.
-  $effect(() => {
-    if (!settings.autoSend || !pilot.session || sending || route.planning || route.path.length < 2 || sent === route.path) return;
-    const timer = setTimeout(send, AUTO_DELAY);
-    return () => clearTimeout(timer);
-  });
 
   async function copy() {
     await navigator.clipboard.writeText(route.path.map((i) => systems[i].name).join('\n'));
@@ -98,7 +72,7 @@
   </ol>
   <footer>
     {#if pilot.session}
-      <button class="btn primary" onclick={send} disabled={sending || route.remaining.length < 2}><Icon name="send" />{sending ? 'Invio…' : 'Imposta nel gioco'}</button>
+      <button class="btn primary" onclick={() => courier.send()} disabled={courier.sending || route.remaining.length < 2}><Icon name="send" />{courier.sending ? 'Invio…' : 'Imposta nel gioco'}</button>
       <div class="row auto"><label class="switch"><input type="checkbox" bind:checked={settings.autoSend} /> Invia da sola quando cambia</label><Help about="autoSend" /></div>
     {:else}
       <p class="dim small">Con il <a href="#/profile">login EVE</a> la rotta va nel gioco e la posizione si aggiorna da sola.</p>

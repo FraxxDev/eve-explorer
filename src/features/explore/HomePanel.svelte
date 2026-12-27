@@ -1,0 +1,32 @@
+<script lang="ts">
+  import { game } from '../../lib/state/game.svelte.ts';
+  import { pilot } from '../../lib/state/pilot.svelte.ts';
+  import { route } from '../../lib/state/route.svelte.ts';
+  import { settings } from '../../lib/state/settings.svelte.ts';
+  import Help from '../../lib/ui/Help.svelte';
+  import Icon from '../../lib/ui/Icon.svelte';
+  import SystemSearch from '../../lib/ui/SystemSearch.svelte';
+  import { view } from './view.svelte.ts';
+
+  const home = $derived(game.graph.get(settings.homeSystem));
+  /** Con il login la posizione vera, altrimenti quella segnata sulla rotta o il sistema scelto sulla mappa. */
+  const from = $derived((pilot.systemId ? game.graph.get(pilot.systemId)?.index : undefined) ?? view.selected ?? route.path[route.progress]);
+
+  async function goHome() {
+    if (from === undefined) return;
+    await route.goHome(from);
+    if (route.path.length) view.focus(route.path);
+  }
+</script>
+
+<section class="panel home">
+  <header><h2>Ritorno a casa <Help about="home" /></h2></header>
+  <div class="body stack">
+    <div class="row">
+      <SystemSearch value={home} placeholder="Sistema di casa" onpick={(s) => (settings.homeSystem = s.id)} />
+      <button class="btn" onclick={goHome} disabled={from === undefined || route.planning}><Icon name="flag" />{from === undefined ? 'Scegli dove sei' : `Da ${game.graph.systems[from].name}`}</button>
+    </div>
+    {#if pilot.session}<label class="switch"><input type="checkbox" bind:checked={settings.autoHome} /> Tienilo pronto da dove sono</label>
+    {:else}<p class="dim small">Senza <a href="#/profile">login</a> scegli sulla mappa il sistema in cui sei.</p>{/if}
+  </div>
+</section>

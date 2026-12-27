@@ -1,4 +1,5 @@
 /** Rotta attiva, proposte del pianificatore e avanzamento. */
+import { afterMove, worthSwitching } from '../domain/homing.ts';
 import { planTours, travelCost, type Tour } from '../domain/planner.ts';
 import { game } from './game.svelte.ts';
 import { intel } from './intel.svelte.ts';
@@ -8,6 +9,11 @@ import { settings } from './settings.svelte.ts';
 /** Quante volte ripianificare: ogni proposta va confermata con le kill di tutte le regioni che attraversa. */
 const REFINEMENTS = 10;
 const MAX_REGIONS = 10;
+const HOME_REFINEMENTS = 4;
+/** Oltre questa distanza un sistema non è più "vicino" alla rotta. */
+const NEARBY = 5;
+/** Peso in più di ogni salto verso casa: a rischio quasi uguale vince la strada più corta. */
+const HOME_JUMP = 0.25;
 
 class Route {
   path = $state.raw<number[]>([]);
@@ -95,10 +101,9 @@ class Route {
   }
 
   /** Ricalcola il resto della rotta mantenendo le tappe non ancora visitate. */
-  reroute(): void {
-    const here = this.path[this.progress];
+  reroute(here = this.path[this.progress], stops = this.stops): void {
     if (here === undefined) return;
-    const left = this.stops.filter((s) => !this.done.has(s) && !settings.avoid.includes(game.graph.systems[s].id));
+    const left = stops.filter((s) => !this.done.has(s) && !settings.avoid.includes(game.graph.systems[s].id));
     let path = [here];
     const kept: number[] = [];
     for (const stop of left) {
@@ -108,7 +113,7 @@ class Route {
       kept.push(stop);
     }
     const outward = path.length - 1;
-    if (this.home !== undefined) path = [...path, ...game.graph.path(path.at(-1)!, this.home, { ...this.search(), wormholes: [] }).slice(1)];
+    if (this.home !== undefined) path = [...path, ...this.pathHome(path.at(-1)!, this.home).slice(1)];
     this.set(path, kept, this.home === undefined ? undefined : outward);
   }
 
@@ -118,6 +123,67 @@ class Route {
     const at = ahead >= 0 ? ahead : this.path.indexOf(index);
     if (at < 0) return;
     this.progress = at;
+  }
+
+  /** Reagisce a un cambio di sistema: segue la rotta, la riprende o prepara il ritorno. */
+  follow(here: number, previous?: number): void {
+    this.arrive(here);
+    if (!settings.autoHome) return;
+    const near = game.graph.explore(here, { maxHops: NEARBY });
+    const stops = this.stops.filter((s) => !this.done.has(s) && this.remaining.includes(s));
+    const next = afterMove({
+      remaining: this.remaining, stops, here, following: previous !== undefined && this.path.includes(previous),
+      safe: game.graph.systems[here].band === 'high', hopsTo: (i) => near.hops[i],
+    });
+    if (next === 'rejoin') {
+      this.reroute(here, stops);
+      notify('Sei fuori rotta: giro ricalcolato da qui');
+    } else if (next === 'home') void this.goHome(here);
+    else this.review();
+  }
+
+  /** Strada più sicura verso casa da `from`, controllando le kill delle regioni che attraversa. */
+  async goHome(from: number): Promise<void> {
+    const home = game.graph.get(settings.homeSystem);
+    if (!home || this.planning) return;
+    if (from === home.index) return notify(`Sei già a ${home.name}`);
+    const failed = new Set<number>();
+    this.planning = true;
+    try {
+      for (let round = 0; round < HOME_REFINEMENTS; round++) {
+        const path = this.pathHome(from, home.index);
+        if (!path.length) return notify('Da qui nessun gate porta a casa: serve un wormhole o un filamento', 'warn');
+        this.selected = -1;
+        this.home = home.index;
+        this.set(path, [], 0);
+        const missing = this.regionsOf(path).filter((r) => !intel.hasRegion(r) && !failed.has(r)).slice(0, MAX_REGIONS);
+        if (!missing.length) break;
+        this.status = `Controllo le kill verso ${home.name}…`;
+        await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => failed.add(r))));
+        // Nel frattempo la rotta può essere cambiata, o il pilota può aver saltato.
+        if (this.path !== path) return;
+        from = path[this.progress];
+      }
+      const jumps = this.remaining.length - 1;
+      const shortest = game.graph.path(from, home.index).length - 1;
+      notify(`Ritorno a ${home.name}: ${jumps} salti${shortest < jumps ? `. La strada più breve ne ha ${shortest}, ma è più rischiosa` : ''}`, 'good');
+      if (failed.size) notify(`zKillboard non risponde per ${failed.size} regioni: lì il punteggio usa solo i dati dell'ultima ora`, 'warn');
+    } finally {
+      this.planning = false;
+      this.status = '';
+    }
+  }
+
+  /** Sulla via del ritorno passa a una strada nettamente più sicura, se nel frattempo ce n'è una. */
+  review(): void {
+    const here = this.path[this.progress];
+    if (!settings.autoHome || this.planning || this.home === undefined || here === undefined || this.progress < this.turn) return;
+    const path = this.pathHome(here, this.home);
+    const costOf = this.homeCost;
+    const cost = (p: number[]) => p.slice(1).reduce((sum, i) => sum + costOf(i), 0);
+    if (!path.length || !worthSwitching(cost(this.remaining), cost(path))) return;
+    this.set(path, [], 0);
+    notify('Ritorno cambiato: ora c\'è una strada più sicura', 'warn');
   }
 
   toggleDone(index: number): void {
@@ -144,6 +210,16 @@ class Route {
     return this.path[this.progress] ?? game.graph.get(settings.startSystem)?.index;
   }
 
+  /** Solo gate: un wormhole può chiudersi mentre esplori. */
+  private pathHome(from: number, home: number): number[] {
+    return game.graph.path(from, home, { costOf: this.homeCost });
+  }
+
+  private get homeCost(): (index: number) => number {
+    const { costOf } = this.search();
+    return (i) => costOf(i) + HOME_JUMP;
+  }
+
   private avoided(): Set<number> {
     return new Set(settings.avoid.flatMap((id) => game.graph.get(id)?.index ?? []));
   }
@@ -165,8 +241,12 @@ class Route {
   }
 
   private regionsToCheck(tours: Tour[]): number[] {
+    return this.regionsOf(tours.flatMap((t) => t.path));
+  }
+
+  private regionsOf(path: number[]): number[] {
     const { systems } = game.graph;
-    return [...new Set(tours.flatMap((t) => t.path.map((i) => systems[i])).filter((s) => s.regionId < 11_000_000).map((s) => s.regionId))];
+    return [...new Set(path.map((i) => systems[i]).filter((s) => s.regionId < 11_000_000).map((s) => s.regionId))];
   }
 }
 
