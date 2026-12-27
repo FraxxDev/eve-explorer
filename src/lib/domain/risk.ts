@@ -46,6 +46,8 @@ export interface RiskInput {
   /** Sistema wormhole: CCP non pubblica traffico e la local non mostra chi c'è. */
   blind?: boolean;
   incursion: boolean;
+  /** Tempesta elettrica: il cloak non si può accendere. */
+  noCloak?: boolean;
   /** Piloti letti dal giocatore sulla mappa in gioco (ultimi 30 minuti). */
   pilots?: number;
   now: number;
@@ -183,6 +185,8 @@ export function assess(input: RiskInput): Risk {
 
   const total = reasons.reduce((sum, r) => sum + r.points, 0);
   const score = Math.max(0, 100 + total);
+  // Quanto pesi non è misurato: resta un avviso, senza punti.
+  if (input.noCloak) reasons.push({ points: 0, text: t.domain.noCloak });
   const byNpc = ambushes(input.kills, now).length;
   if (byNpc) reasons.push({ points: 0, text: t.domain.ambush(byNpc, AMBUSH_HOURS) });
   if (input.pilots === 0) reasons.push({ points: 0, text: t.domain.noPilots });

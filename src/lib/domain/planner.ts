@@ -1,6 +1,13 @@
 /** Cerca i giri nullsec più tranquilli partendo da un sistema. */
 import { RELIC_VALUE } from '../data/pirates.ts';
 import { StarGraph, type Band, type PathTree, type Wormhole } from './graph.ts';
+import type { StormMode, StormStrength } from './storms.ts';
+
+/** Tempeste elettriche: dove sono e se girarci al largo, non badarci o cercarle. */
+export interface StormChoice {
+  mode: StormMode;
+  electric: ReadonlyMap<number, StormStrength>;
+}
 
 export interface PlannerOptions {
   start: number;
@@ -12,6 +19,7 @@ export interface PlannerOptions {
   /** Sistemi già esplorati da poco: si attraversano, ma non sono tappe. */
   skip?: ReadonlySet<number>;
   wormholes: Wormhole[];
+  storms?: StormChoice;
   /** Aggiunge la strada per tornare alla partenza. */
   returnTrip?: boolean;
   /** Quante proposte restituire, ciascuna in una zona diversa. */
@@ -54,15 +62,35 @@ export function travelCost(score: number, band: Band): number {
   return 1 + (band === 'high' ? HIGHSEC_DANGER_COST : DANGER_COST) * danger * danger;
 }
 
+/**
+ * Salti in più che si accettano, per ogni sistema, pur di aggirare una tempesta elettrica. Valore scelto
+ * a mano, non misurato: non è infinito perché chi ci si trova dentro deve poterne uscire.
+ */
+const STORM_DETOUR = 3;
+export const stormCost = (storms: StormChoice | undefined, index: number): number =>
+  (storms?.mode === 'avoid' && storms.electric.has(index) ? STORM_DETOUR : 0);
+
+/** Chi cerca le tempeste vede per primi i giri che arrivano nella zona centrale, se i suoi limiti lo permettono. */
+const STORM_FIRST = 1000;
+/** Tra le altre tappe, preferenza in punti: solo nella zona centrale ci sono siti relic in più. Scelta a mano. */
+const STORM_BONUS: Record<StormStrength, number> = { core: 60, periphery: 15 };
+const stormBonus = (storms: StormChoice | undefined, index: number): number => {
+  const strength = storms?.mode === 'seek' ? storms.electric.get(index) : undefined;
+  return strength ? STORM_BONUS[strength] : 0;
+};
+
+const reachesStorm = (storms: StormChoice | undefined, stops: number[]): boolean =>
+  storms?.mode === 'seek' && stops.some((i) => storms.electric.get(i) === 'core');
+
 const MAX_STEP = 3;
 const MAX_ENTRIES = 80;
 
 export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions): Tour[] {
-  const { start, maxJumps, minScore, avoid, wormholes } = options;
-  const costOf = (i: number) => (avoid.has(i) ? Infinity : travelCost(scoreOf(i), graph.systems[i].band));
+  const { start, maxJumps, minScore, avoid, wormholes, storms } = options;
+  const costOf = (i: number) => (avoid.has(i) ? Infinity : travelCost(scoreOf(i), graph.systems[i].band) + stormCost(storms, i));
   const isTarget = (i: number) => {
     const s = graph.systems[i];
-    return s.band === 'null' && s.pirate !== '' && !avoid.has(i) && !options.skip?.has(i) && scoreOf(i) >= minScore;
+    return s.band === 'null' && s.pirate !== '' && !avoid.has(i) && !options.skip?.has(i) && !stormCost(storms, i) && scoreOf(i) >= minScore;
   };
 
   const tree = graph.explore(start, { costOf, wormholes });
@@ -70,7 +98,7 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
   const home = options.returnTrip ? (wormholes.length ? graph.explore(start, { costOf }) : tree) : undefined;
   const entries = graph.systems
     .filter((s) => tree.hops[s.index] >= 0 && tree.hops[s.index] <= maxJumps && isTarget(s.index))
-    .map((s) => ({ index: s.index, value: stopValue(graph, scoreOf, s.index) - 1.2 * tree.cost[s.index] }))
+    .map((s) => ({ index: s.index, value: stopValue(graph, scoreOf, s.index, storms) - 1.2 * tree.cost[s.index] + (reachesStorm(storms, [s.index]) ? STORM_FIRST : 0) }))
     .sort((a, b) => b.value - a.value)
     .slice(0, MAX_ENTRIES);
 
@@ -81,9 +109,9 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
   return pickDistinct(tours, options.proposals ?? 3);
 }
 
-function stopValue(graph: StarGraph, scoreOf: ScoreOf, index: number): number {
+function stopValue(graph: StarGraph, scoreOf: ScoreOf, index: number, storms?: StormChoice): number {
   const relic = RELIC_VALUE[graph.systems[index].pirate] ?? 10;
-  return scoreOf(index) + relic * 0.6;
+  return scoreOf(index) + relic * 0.6 + stormBonus(storms, index);
 }
 
 function buildTour(
@@ -102,7 +130,7 @@ function buildTour(
     let bestValue = -Infinity;
     for (let i = 0; i < tree.hops.length; i++) {
       if (tree.hops[i] <= 0 || visited.has(i) || !isTarget(i)) continue;
-      const value = stopValue(graph, scoreOf, i) - 9 * tree.cost[i];
+      const value = stopValue(graph, scoreOf, i, options.storms) - 9 * tree.cost[i];
       if (value > bestValue) [best, bestValue] = [i, value];
     }
     if (best < 0) break;
@@ -125,8 +153,9 @@ function buildTour(
   const relic = RELIC_VALUE[graph.systems[entry].pirate] ?? 10;
   const travelJumps = approach.length - 1;
   /** Pericolo sommato su tutta la strada, in salti equivalenti. */
-  const exposure = path.slice(1).reduce((sum, i) => sum + travelCost(scoreOf(i), graph.systems[i].band) - 1, 0);
-  const rating = averageScore + relic * 0.6 + stops.length * 4 - travelJumps * 1.1 - wander * 1.2 - returnJumps * 0.8 - exposure * 2 - (100 - worst) * 0.35;
+  const exposure = path.slice(1).reduce((sum, i) => sum + travelCost(scoreOf(i), graph.systems[i].band) - 1 + stormCost(options.storms, i), 0);
+  const stormy = stops.reduce((sum, i) => sum + stormBonus(options.storms, i), 0) / stops.length + (reachesStorm(options.storms, stops) ? STORM_FIRST : 0);
+  const rating = averageScore + relic * 0.6 + stormy + stops.length * 4 - travelJumps * 1.1 - wander * 1.2 - returnJumps * 0.8 - exposure * 2 - (100 - worst) * 0.35;
   const { region, pirate } = graph.systems[entry];
   return { path, stops, entry, travelJumps, returnJumps, averageScore, worst, rating, region, pirate };
 }

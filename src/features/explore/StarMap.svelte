@@ -62,7 +62,7 @@
       path: route.path, progress: route.progress, turn: route.turn, stops: route.stops, done: route.done,
       avoid: new Set(settings.avoid.flatMap((id) => graph.get(id)?.index ?? [])),
       places: new Map(settings.places.flatMap((p) => { const s = graph.get(p.systemId); return s ? [[s.index, p.name] as const] : []; })),
-      wormholes: settings.useWormholes ? intel.wormholes : [],
+      wormholes: settings.useWormholes ? intel.wormholes : [], storms: intel.storms,
       pilot: pilot.systemId ? graph.get(pilot.systemId)?.index : undefined,
       selected: view.selected, hovered,
     };

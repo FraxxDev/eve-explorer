@@ -17,11 +17,14 @@
 
   const { systems } = game.graph;
   const next = $derived(route.next === undefined ? undefined : systems[route.next]);
+  /** Dal gioco se il personaggio è collegato, altrimenti il punto segnato sulla rotta. */
+  const here = $derived(game.graph.get(pilot.systemId ?? 0) ?? systems[route.path[route.progress]]);
   /** Gate del nullsec ancora da raggiungere in warp: è lì che si trovano le bolle. */
   const bubbleGates = $derived(route.remaining.slice(0, -1).flatMap((index, i) => {
     const [from, to] = [systems[index], systems[route.remaining[i + 1]]];
     return from.band === 'null' && game.graph.neighbours[index].includes(to.index) ? [index] : [];
   }));
+  const stormy = $derived(route.remaining.filter((i) => intel.electric.has(i)));
   const nextRisk = $derived(next && intel.riskOf(next));
 
   /** Cosa aspetta la conferma: l'app non può vedere se nel gioco c'è già una rotta. */
@@ -54,6 +57,11 @@
     <button class="btn icon quiet" title={t.explore.routePanel.clear} aria-label={t.explore.routePanel.clear} onclick={() => route.clear()}><Icon name="trash" /></button>
   </header>
   <!-- Mentre si chiede conferma il resto lascia il posto: su schermi bassi i pulsanti finirebbero fuori. -->
+  {#if here && !asking}
+    <button class="here-now" title={pilot.systemId ? t.explore.routePanel.hereLive : t.explore.routePanel.hereMarked} onclick={() => { view.selected = here.index; view.focus([here.index]); }}>
+      <Icon name="flag" size={14} /><span class="dim small">{t.explore.routePanel.hereNow}</span><Sec value={here.security} /><b class="grow bright ellipsis">{here.name}</b><span class="dim small ellipsis">{here.region}</span>
+    </button>
+  {/if}
   {#if next && nextRisk && !asking}
     <button class="next {nextRisk.level}" onclick={() => { view.selected = next.index; view.focus([next.index]); }}>
       <span class="dim small">{t.explore.routePanel.nextJump}</span>
@@ -64,6 +72,11 @@
   {#if bubbleGates.length && !asking}
     <button class="item small" title={t.explore.routePanel.openFirst} onclick={() => (view.selected = view.inside = bubbleGates[0])}>
       <Icon name="orbit" size={15} /><span class="grow">{t.explore.routePanel.bubbleGates(bubbleGates.length)}</span><span class="dim">{t.explore.routePanel.checkThem}</span>
+    </button>
+  {/if}
+  {#if stormy.length && !asking}
+    <button class="item small storm-warning" title={t.explore.routePanel.showStorm(systems[stormy[0]].name)} onclick={() => { view.selected = stormy[0]; view.focus([stormy[0]]); }}>
+      <Icon name="warn" size={15} /><span class="grow">{t.explore.routePanel.storm(new Set(stormy).size)}</span><span class="dim">{t.explore.routePanel.show}</span>
     </button>
   {/if}
   <ol class="body flush list steps">

@@ -5,6 +5,7 @@
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { settings, type SkillMode } from '../../lib/state/settings.svelte.ts';
   import { dec, int } from '../../lib/ui/format.ts';
+  import { trainForFit } from '../skills/goal.svelte.ts';
   import { t, type HelpKey } from '../../lib/i18n/index.ts';
 
   const { stats }: { stats: FitStats } = $props();
@@ -39,6 +40,7 @@
       <details class="note warn">
         <summary>{t.fit.stats.toTrain(stats.missingSkills.length)}</summary>
         <ul>{#each stats.missingSkills as s (s.id)}<li>{game.typeName(s.id)} {s.level}{#if (game.alpha[s.id] ?? 0) < s.level}<span class="tag bad">{t.fit.stats.omegaOnly}</span>{/if}</li>{/each}</ul>
+        <button class="link" onclick={trainForFit}>{t.fit.stats.trainingTimes}</button>
       </details>
     {/if}
   </div>

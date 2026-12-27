@@ -1,5 +1,6 @@
 /** Livello 2D della mappa: rotta, etichette, segnalini e kill in diretta. */
 import type { StarGraph, Wormhole } from '../../lib/domain/graph.ts';
+import type { StormEffect, StormKind } from '../../lib/domain/storms.ts';
 import type { MapCamera } from './map-camera.ts';
 import type { Dot } from './view.svelte.ts';
 
@@ -14,6 +15,8 @@ export interface Scene {
   /** Luoghi salvati: sistema e nome scelto dall'utente. */
   places: ReadonlyMap<number, string>;
   wormholes: Wormhole[];
+  /** Tempeste che toccano ogni sistema. */
+  storms: ReadonlyMap<number, StormEffect[]>;
   pilot?: number;
   selected?: number;
   hovered?: number;
@@ -23,12 +26,21 @@ const ROUTE = '#e0a03c';
 const ACCENT = '#66c3dd';
 const PLACE = '#f0d27a';
 const PULSE_LIFE = 20_000;
+/** Gli stessi di --storm-electric e --storm in tokens.css. */
+const STORM_ELECTRIC = '#8c9bff';
+const STORM = '#a9b4ba';
+/** Lettera al centro delle tempeste; quella elettrica ha un fulmine. */
+const STORM_LETTERS: Record<Exclude<StormKind, 'electric'>, string> = { gamma: 'G', plasma: 'P', exotic: 'E', unknown: '?' };
+const BADGE = 9;
+const STRIPES = 12;
+/** Oltre questa distanza sulla mappa (il 90% dei gate è più corto) la fascia coprirebbe sistemi estranei. */
+const LONG_GATE = 15;
 
 /** Rettangolo occupato da un'etichetta: sinistra, alto, destra, basso. */
 type Box = [number, number, number, number];
 
 export class OverlayLayer {
-  scene: Scene = { path: [], progress: 0, stops: [], done: new Set(), avoid: new Set(), places: new Map(), wormholes: [], turn: Infinity };
+  scene: Scene = { path: [], progress: 0, stops: [], done: new Set(), avoid: new Set(), places: new Map(), wormholes: [], storms: new Map(), turn: Infinity };
   private camera!: MapCamera;
   private pulses: { index: number; born: number }[] = [];
   private readonly canvas: HTMLCanvasElement;
@@ -36,6 +48,7 @@ export class OverlayLayer {
   private readonly graph: StarGraph;
   private readonly regions: { name: string; x: number; y: number }[];
   private readonly calm: boolean;
+  private readonly stripes: CanvasPattern;
 
   constructor(canvas: HTMLCanvasElement, graph: StarGraph, calm: boolean) {
     this.canvas = canvas;
@@ -43,6 +56,7 @@ export class OverlayLayer {
     this.calm = calm;
     this.ctx = canvas.getContext('2d')!;
     this.regions = this.regionLabels();
+    this.stripes = this.stripePattern();
   }
 
   /** Segnala una kill appena avvenuta con un anello che si allarga. */
@@ -58,10 +72,12 @@ export class OverlayLayer {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, this.camera.width, this.camera.height);
     if (dots) this.drawBasic(dots);
+    this.drawStorms();
     this.drawWormholes();
     this.drawRoute(now);
+    const badges = this.drawStormBadges();
     this.drawPulses(now);
-    this.drawLabels();
+    this.drawLabels(badges);
     this.drawMarkers(now);
   }
 
@@ -152,6 +168,102 @@ export class OverlayLayer {
     ctx.restore();
   }
 
+  /** Righe diagonali: la tempesta elettrica si riconosce anche senza distinguere i colori. */
+  private stripePattern(): CanvasPattern {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = STRIPES;
+    const ctx = tile.getContext('2d')!;
+    ctx.strokeStyle = STORM_ELECTRIC;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (const x of [-STRIPES, 0, STRIPES]) {
+      ctx.moveTo(x - 2, STRIPES + 2);
+      ctx.lineTo(x + STRIPES + 2, -2);
+    }
+    ctx.stroke();
+    return this.ctx.createPattern(tile, 'repeat')!;
+  }
+
+  /** Zone delle tempeste: una fascia lungo i gate vicini, più fitta nella parte centrale. */
+  private drawStorms(): void {
+    const { ctx, camera } = this;
+    if (!this.scene.storms.size) return;
+    // Le righe seguono la mappa quando la si trascina.
+    const origin = this.camera.toScreen(0);
+    this.stripes.setTransform(new DOMMatrix([1, 0, 0, 1, origin.x % STRIPES, origin.y % STRIPES]));
+    const width = Math.max(10, Math.min(44, 9 * camera.zoom));
+    ctx.save();
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const electric of [false, true]) {
+      ctx.strokeStyle = electric ? this.stripes : STORM;
+      for (const core of [false, true]) {
+        ctx.globalAlpha = (electric ? 0.4 : 0.14) + (core ? 0.12 : 0);
+        ctx.lineWidth = core ? width * 1.35 : width;
+        this.stormBand(electric, core);
+      }
+    }
+    ctx.restore();
+  }
+
+  /** Un tratto solo per tutta la zona: dove le fasce si toccano il colore non si somma. */
+  private stormBand(electric: boolean, core: boolean): void {
+    const { ctx, scene, graph } = this;
+    const { systems } = graph;
+    const long = (a: number, b: number) => Math.hypot(systems[a].x - systems[b].x, systems[a].y - systems[b].y) > LONG_GATE;
+    const inside = (i: number, kind: StormKind) => scene.storms.get(i)?.some((e) => e.kind === kind && (!core || e.strength === 'core'));
+    ctx.beginPath();
+    for (const [index, effects] of scene.storms) {
+      for (const { kind, strength } of effects) {
+        if ((kind === 'electric') !== electric || (core && strength !== 'core')) continue;
+        const p = this.camera.toScreen(index);
+        // Un tratto quasi nullo, con le estremità tonde, disegna un disco.
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + 0.01, p.y);
+        for (const next of graph.neighbours[index]) {
+          if (next < index || long(index, next) || !inside(next, kind)) continue;
+          const q = this.camera.toScreen(next);
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+        }
+      }
+    }
+    ctx.stroke();
+  }
+
+  /** Simbolo sopra il centro di ogni tempesta; restituisce lo spazio occupato, per le etichette. */
+  private drawStormBadges(): Box[] {
+    const { ctx } = this;
+    const boxes: Box[] = [];
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 11px sans-serif';
+    for (const [index, effects] of this.scene.storms) {
+      effects.filter((e) => e.center === index).forEach(({ kind }, i) => {
+        const p = this.camera.toScreen(index);
+        const [x, y] = [p.x + i * (2 * BADGE + 3), p.y - 21];
+        const color = kind === 'electric' ? STORM_ELECTRIC : STORM;
+        ctx.beginPath();
+        ctx.arc(x, y, BADGE, 0, Math.PI * 2);
+        ctx.fillStyle = '#0b0e10';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        if (kind === 'electric') {
+          ctx.beginPath();
+          [[1.5, -6], [-4, 1], [-0.5, 1], [-1.5, 6], [4, -1.5], [0.5, -1.5]].forEach(([dx, dy], n) => (n ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy)));
+          ctx.closePath();
+          ctx.fill();
+        } else ctx.fillText(STORM_LETTERS[kind], x, y + 0.5);
+        boxes.push([x - BADGE, y - BADGE, x + BADGE, y + BADGE]);
+      });
+    }
+    ctx.restore();
+    return boxes;
+  }
+
   private drawPulses(now: number): void {
     const { ctx } = this;
     this.pulses = this.pulses.filter((p) => now - p.born < PULSE_LIFE);
@@ -176,7 +288,7 @@ export class OverlayLayer {
     return [...sums].map(([name, r]) => ({ name, x: r.x / r.n, y: r.y }));
   }
 
-  private drawLabels(): void {
+  private drawLabels(badges: Box[]): void {
     const { ctx } = this;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -197,6 +309,7 @@ export class OverlayLayer {
       const p = this.camera.toScreen(i);
       return [p.x - 10, p.y - 10, p.x + 10, p.y + 10];
     });
+    taken.push(...badges);
     for (const index of highlighted) this.label(index, scene.places.has(index) ? PLACE : '#ffe2ae', taken);
     if (!close) return;
     for (const s of this.graph.systems) if (!highlighted.has(s.index)) this.label(s.index, '#aebbc1', taken);

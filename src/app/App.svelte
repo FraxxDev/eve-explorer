@@ -5,14 +5,19 @@
   import FitPage from '../features/fit/FitPage.svelte';
   import GuidePage from '../features/guide/GuidePage.svelte';
   import MarketPage from '../features/market/MarketPage.svelte';
+  import { jobs } from '../features/production/industry/jobs.svelte.ts';
+  import ProductionPage from '../features/production/ProductionPage.svelte';
   import ProfilePage from '../features/profile/ProfilePage.svelte';
   import SellPage from '../features/sell/SellPage.svelte';
+  import SkillsPage from '../features/skills/SkillsPage.svelte';
   import SitesPage from '../features/sites/SitesPage.svelte';
   import { t } from '../lib/i18n/index.ts';
+  import { colonies } from '../lib/state/colonies.svelte.ts';
   import { game } from '../lib/state/game.svelte.ts';
   import { intel } from '../lib/state/intel.svelte.ts';
   import { notify, notifyError } from '../lib/state/notices.svelte.ts';
   import { pilot } from '../lib/state/pilot.svelte.ts';
+  import { training } from '../lib/state/training.svelte.ts';
   import { autosaveSettings, loadSettings, settings } from '../lib/state/settings.svelte.ts';
   import Icon from '../lib/ui/Icon.svelte';
   import { followPilot } from './follow-pilot.svelte.ts';
@@ -87,6 +92,13 @@
   $effect(() => {
     if (ready && settings.liveKills) return intel.startLive();
   });
+
+  const hasColonies = $derived(ready && pilot.can('esi-planets.manage_planets.v1'));
+  $effect(() => {
+    if (hasColonies) return colonies.watch();
+  });
+  jobs.start();
+  training.start();
 </script>
 
 {#if ready}
@@ -110,6 +122,8 @@
       {:else if router.section === 'fit'}<FitPage />
       {:else if router.section === 'sell'}<SellPage />
       {:else if router.section === 'market'}<MarketPage />
+      {:else if router.section === 'production'}<ProductionPage />
+      {:else if router.section === 'skills'}<SkillsPage />
       {:else if router.section === 'sites'}<SitesPage />
       {:else if router.section === 'guide'}<GuidePage />
       {:else}<ProfilePage />{/if}

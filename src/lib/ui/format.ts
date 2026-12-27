@@ -28,6 +28,12 @@ export function ago(time: number, now = Date.now()): string {
   return t.ui.hoursAgo(Math.floor(minutes / 60), minutes % 60);
 }
 
+/** Durata in giorni, ore e minuti: le due unità più grandi. */
+export function duration(ms: number): string {
+  const minutes = Math.max(0, Math.ceil(ms / 60_000));
+  return t.ui.duration(Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60);
+}
+
 export const SECURITY_COLORS = ['#8d3264', '#8a2a2a', '#c22a2a', '#d1480f', '#dc6c06', '#efee7f', '#71e554', '#61daa6', '#4ecef8', '#3a9aeb', '#2e74df'];
 
 export const securityColor = (raw: number) => SECURITY_COLORS[Math.max(0, Math.round(displaySecurity(raw) * 10))];

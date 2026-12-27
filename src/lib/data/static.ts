@@ -2,7 +2,7 @@
 import { SDE_BASE } from '../config.ts';
 import { db } from '../db.ts';
 import type { UpdateMessage } from './update.worker.ts';
-import type { GameData } from './types.ts';
+import type { GameData, ProductionData, SkillData } from './types.ts';
 import { language, t } from '../i18n/index.ts';
 
 const bundled = async (file: string) => {
@@ -20,6 +20,23 @@ export async function loadGameData(): Promise<GameData> {
   const [market, tree, fit] = await Promise.all(['market.json', 'tree.json', 'fit.json'].map(async (f) => (await bundled(f)).json()));
   return { map, market, tree, fit };
 }
+
+/** Dati caricati la prima volta che servono: quelli aggiornati dall'utente, se più nuovi di quelli inclusi. */
+function onDemand<T extends { build: number }>(name: string): () => Promise<T> {
+  let loading: Promise<T> | undefined;
+  return () => (loading ??= (async () => {
+    const [saved, included] = await Promise.all([db.get<T>('gamedata', name), bundled(`${name}.json`).then((r) => r.json()) as Promise<T>]);
+    return saved && saved.build > included.build ? saved : included;
+  })().catch((error) => {
+    loading = undefined;
+    throw error;
+  }));
+}
+
+/** Pianeti, progetti e minerali. */
+export const loadProduction = onDemand<ProductionData>('production');
+/** Tempi e requisiti delle skill. */
+export const loadTraining = onDemand<SkillData>('training');
 
 export async function loadEngineData(build: number): Promise<Uint8Array> {
   const saved = await db.get<{ build: number }>('gamedata', 'engine-info');
@@ -47,6 +64,8 @@ export function downloadUpdate(build: number, onProgress: (percent: number) => v
       if (message.type === 'error') return reject(new Error(message.message));
       await db.set('gamedata', 'engine', message.engine);
       await db.set('gamedata', 'engine-info', { build });
+      await db.set('gamedata', 'production', message.production);
+      await db.set('gamedata', 'training', message.training);
       await db.set('gamedata', 'data', message.data);
       resolve();
     };

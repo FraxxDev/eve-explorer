@@ -1,7 +1,7 @@
 /** Rotta attiva, proposte del pianificatore e avanzamento. */
 import { t } from '../i18n/index.ts';
 import { afterMove, autopilotGoal, gameCost, joinedBy, worthSwitching, type LegOptions } from '../domain/homing.ts';
-import { planTours, travelCost, type Tour } from '../domain/planner.ts';
+import { planTours, stormCost, travelCost, type StormChoice, type Tour } from '../domain/planner.ts';
 import { game } from './game.svelte.ts';
 import { intel } from './intel.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
@@ -304,10 +304,15 @@ class Route {
     return new Set(settings.avoid.flatMap((id) => game.graph.get(id)?.index ?? []));
   }
 
+  private get storms(): StormChoice {
+    return { mode: settings.electricStorms, electric: intel.electric };
+  }
+
   private search() {
+    const { storms } = this;
     const avoid = this.avoided();
     return {
-      costOf: (i: number) => (avoid.has(i) ? Infinity : travelCost(intel.scoreOf(i), game.graph.systems[i].band)),
+      costOf: (i: number) => (avoid.has(i) ? Infinity : travelCost(intel.scoreOf(i), game.graph.systems[i].band) + stormCost(storms, i)),
       wormholes: settings.useWormholes ? intel.wormholes : [],
     };
   }
@@ -316,7 +321,7 @@ class Route {
     return planTours(game.graph, intel.scoreOf, {
       start, maxJumps: settings.maxJumps, stops: settings.stops, minScore: settings.minScore,
       avoid: this.avoided(), skip: visitedIndexes(), wormholes: settings.useWormholes ? intel.wormholes : [],
-      returnTrip: settings.returnTrip,
+      returnTrip: settings.returnTrip, storms: this.storms,
     });
   }
 

@@ -1,0 +1,6 @@
+/* Produzione: mining. */
+@layer features {
+  :is(.ores, .mining-log) .tools { flex: none; padding: var(--gap-2); border-bottom: 1px solid var(--line); }
+  .ores .tools .input { width: auto; min-width: 160px; }
+  .mining-log .sum td { color: var(--text-bright); font-weight: 500; }
+}

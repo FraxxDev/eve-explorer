@@ -1,13 +1,13 @@
 /** Scarica e converte i nuovi dati di gioco senza bloccare l'interfaccia. */
 import { FIT_DATA_MAJOR, FIT_DATA_PKG, SDE_BASE } from '../config.ts';
 import { convertAll, SDE_FILES, type SdeFile } from './convert.ts';
-import type { GameData } from './types.ts';
+import type { GameData, ProductionData, SkillData } from './types.ts';
 import { fromTarball, jsonLines, RemoteZip } from './zip.ts';
 import { t, useLanguage, type Language } from '../i18n/index.ts';
 
 export type UpdateMessage =
   | { type: 'progress'; percent: number }
-  | { type: 'done'; data: GameData; engine: ArrayBuffer }
+  | { type: 'done'; data: GameData; production: ProductionData; training: SkillData; engine: ArrayBuffer }
   | { type: 'error'; message: string };
 
 const send = (message: UpdateMessage, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(message, transfer);
@@ -32,10 +32,10 @@ async function update(build: number): Promise<void> {
     const percent = Math.floor((received / total) * 100);
     if (percent !== shown) send({ type: 'progress', percent: (shown = percent) });
   };
-  const data = await convertAll(async function* (file: SdeFile) {
+  const { production, training, ...data } = await convertAll(async function* (file: SdeFile) {
     yield* jsonLines(await zip.stream(`${file}.jsonl`, onBytes));
   });
-  send({ type: 'done', data, engine }, [engine]);
+  send({ type: 'done', data, production, training, engine }, [engine]);
 }
 
 self.onmessage = (event: MessageEvent<{ build: number; language: Language }>) => {

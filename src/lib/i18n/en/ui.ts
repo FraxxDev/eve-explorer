@@ -2,6 +2,7 @@ import type { ui as it } from '../it/ui.ts';
 
 export const ui: typeof it = {
   now: 'just now',
+  duration: (days: number, hours: number, minutes: number) => (days ? `${days} d ${hours} h` : hours ? `${hours} h ${minutes} min` : `${minutes} min`),
   minutesAgo: (minutes) => `${minutes} min ago`,
   hoursAgo: (hours, minutes) => `${hours} h ${minutes} min ago`,
   explanation: 'Explanation',
@@ -12,4 +13,10 @@ export const ui: typeof it = {
   panelHidden: 'Panel hidden. To bring it back: "Panels", in the top bar',
   divider: 'Border between panels',
   dividerHint: 'Drag to resize, double-click for the automatic size',
+  access: {
+    none: 'Connect your character to see your own data here.',
+    old: 'You logged in before this feature existed, so it lacks the permission it needs.',
+    connect: 'Connect character',
+    renew: 'Update permissions',
+  },
 };

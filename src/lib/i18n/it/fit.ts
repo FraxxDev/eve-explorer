@@ -85,6 +85,7 @@ export const fit = {
     probeStrength: 'Forza delle sonde',
     hacking: (coherence: string, strength: string) => `${coherence} coerenza · ${strength} forza`,
     toTrain: (n: number) => `${n} skill da allenare per usare questo fit`,
+    trainingTimes: 'Vedi quanto ci vuole',
     omegaOnly: 'solo Omega',
   },
   presets: {

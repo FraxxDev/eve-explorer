@@ -14,7 +14,21 @@ export const SCOPES = [
   'esi-fittings.read_fittings.v1',
   'esi-fittings.write_fittings.v1',
   'esi-assets.read_assets.v1',
-];
+  'esi-planets.manage_planets.v1',
+  'esi-industry.read_character_jobs.v1',
+  'esi-characters.read_blueprints.v1',
+  'esi-industry.read_character_mining.v1',
+  'esi-skills.read_skillqueue.v1',
+  'esi-clones.read_clones.v1',
+  'esi-clones.read_implants.v1',
+  'esi-ui.open_window.v1',
+  'esi-markets.read_character_orders.v1',
+  'esi-killmails.read_killmails.v1',
+  'esi-location.read_online.v1',
+  'esi-universe.read_structures.v1',
+] as const;
+
+export type Scope = (typeof SCOPES)[number];
 
 export interface Session {
   clientId: string;
@@ -77,8 +91,14 @@ async function exchange(clientId: string, fields: Record<string, string>): Promi
   };
 }
 
+/** Permessi dati con l'ultimo login: chi si è collegato prima di una novità non ha quelli nuovi. */
+export function grantedScopes(session: Session): Set<string> {
+  const { scp = [] } = readClaims(session.accessToken);
+  return new Set(typeof scp === 'string' ? [scp] : scp);
+}
+
 /** Il token arriva direttamente da CCP via HTTPS: qui si leggono solo nome e id. */
-function readClaims(jwt: string): { sub: string; name: string } {
+function readClaims(jwt: string): { sub: string; name: string; scp?: string | string[] } {
   const payload = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(payload), (c) => c.charCodeAt(0))));
 }

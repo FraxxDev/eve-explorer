@@ -33,8 +33,17 @@ Leggi solo i file della riga che ti serve.
 | Dove e come vendere (Vendi e calcolatore del Mercato) | `src/features/sell/find-buyers.ts`, `src/lib/domain/selling.ts`, `market.ts`; cursori in `SaleOptions.svelte`; ultimo confronto in `sale.svelte.ts`, avviso se è vecchio in `StaleNote.svelte` |
 | Mercato: disposizione / dati / hub / grafico / osservati | `src/features/market/MarketPage.svelte` / `market.svelte.ts`, `item.svelte.ts` / `HubPrices.svelte` / `PriceChart.svelte` / `WatchList.svelte` |
 | Catalogo del Mercato: elenco / filtri / albero | `src/features/market/Catalogue.svelte` / `filters.svelte.ts` / `src/lib/domain/catalogue.ts` |
+| Produzione: schede in alto | `src/features/production/ProductionPage.svelte` |
+| Pianeti: conti e resa degli estrattori / calcolatore / colonie vere e avvisi | `src/lib/domain/planets.ts` / `src/features/production/planets/planner.svelte.ts` / `src/lib/state/colonies.svelte.ts` |
+| Skill: conti (tempi, requisiti, ordine del piano) / livelli e coda veri, avvisi / obiettivo e piano salvato | `src/lib/domain/skills.ts` / `src/lib/state/training.svelte.ts` / `src/features/skills/goal.svelte.ts` |
+| Skill consigliate per esplorare: elenco / effetti sul fit | `EXPLORATION_SKILLS`, `PILOT_SKILLS` in `src/lib/config.ts` / `src/features/skills/BoostPanel.svelte` |
+| Dati personali letti da CCP con un permesso: caricamento / scheda "manca il permesso" | `src/lib/state/personal.svelte.ts` / `src/lib/ui/NeedsAccess.svelte` |
+| Industria e mining: conti / schede | `src/lib/domain/industry.ts`, `mining.ts` / `src/features/production/industry/`, `mining/` |
+| Dati di progetti, minerali, colonie e skill | `convertProduction` e `training` in `src/lib/data/convert.ts`, `loadProduction` e `loadTraining` in `static.ts` |
+| Prezzi di molti oggetti insieme (Fuzzwork) | `src/lib/api/fuzzwork.ts` |
+| Tempeste metaliminali: zone / effetto sui giri | `src/lib/domain/storms.ts` / `stormCost` in `src/lib/domain/planner.ts` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
-| Login e permessi | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte` |
+| Login e permessi (un permesso nuovo: `SCOPES` e `renew.uses`) | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte`, rinnovo in `RenewAccess.svelte` |
 | Hub, navi consigliate, indirizzi API | `src/lib/config.ts` |
 | Avvio (Windows / Linux e Mac) | `launcher/avvia.bat` / `avvia.sh` |
 | Aggiornamento via git, server locale | `launcher/update.py`, `launcher/server.py` |

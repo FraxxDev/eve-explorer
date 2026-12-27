@@ -13,6 +13,28 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    id: 2,
+    date: '2026-12-28',
+    items: {
+      it: [
+        { title: 'Tempeste sulla mappa', text: 'Vedi dove sono e che effetti hanno. In quelle elettriche il cloak non funziona: i giri le aggirano, ma puoi anche cercarle per i siti relic in più.' },
+        { title: 'Pianeti', text: 'Nella nuova sezione Produzione: progetta una colonia, confronta i prodotti, trova i pianeti adatti e segui le scadenze dei tuoi estrattori.' },
+        { title: 'Industria e mining', text: 'Materiali, costi e guadagno di ogni progetto, i tuoi lavori in corso e quanto vale ogni minerale per m³.' },
+        { title: 'Skill', text: 'Cosa ti manca per una nave o un fit, quanto ci vuole, un piano da copiare nel gioco e un avviso quando la coda sta per finire.' },
+        { title: 'Sei qui', text: 'Sopra la rotta vedi sempre il sistema in cui ti trovi, oltre al prossimo salto.' },
+        { title: 'Permessi nuovi', text: 'Per vedere colonie, lavori, registro di mining e coda delle skill serve un nuovo login. Il Profilo ti guida: aggiungi prima i permessi sul portale di CCP.' },
+      ],
+      en: [
+        { title: 'Storms on the map', text: 'See where they are and what they do. Cloaks do not work in electric ones: trips go around them, but you can also seek them for the extra relic sites.' },
+        { title: 'Planets', text: 'In the new Production section: plan a colony, compare products, find suitable planets and follow when your extractors end.' },
+        { title: 'Industry and mining', text: 'Materials, costs and profit of every blueprint, your running jobs and what each ore is worth per m³.' },
+        { title: 'Skills', text: 'What you are missing for a ship or a fit, how long it takes, a plan to copy into the game and a notice when your queue is about to end.' },
+        { title: 'You are here', text: 'Above the route you always see the system you are in, next to the next jump.' },
+        { title: 'New permissions', text: 'To see colonies, jobs, mining log and skill queue you need to sign in again. Profile guides you: add the permissions on the CCP portal first.' },
+      ],
+    },
+  },
+  {
     id: 1,
     date: '2026-12-27',
     items: {

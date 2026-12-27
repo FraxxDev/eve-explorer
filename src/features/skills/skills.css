@@ -1,0 +1,25 @@
+/* Sezione Skill. */
+@layer features {
+  .goal > .body, .queue > .body { display: flex; flex-direction: column; }
+  .goal .choose { display: flex; flex-direction: column; gap: var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
+  .goal .levels .btn { flex: 1; padding: 0; }
+  .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--gap-1) var(--gap-3); padding: var(--gap-2) var(--gap-3); border-bottom: 1px solid var(--line); }
+  .total b { font-size: var(--size-l); color: var(--text-bright); }
+  .goal .total .btn { margin-left: auto; }
+
+  :is(.goal, .boost, .plan-list) .tag, .queue .facts .small { margin-left: var(--gap-1); }
+  .plan-list .item { flex: none; padding-right: var(--gap-1); }
+  .plan-list .item > .grow { min-width: 0; }
+  .plan-list .btn.icon { width: 24px; min-height: 24px; }
+  .plan-list .when { min-width: 92px; text-align: right; }
+
+  .queue .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
+  .queue .item { flex: none; }
+  .queue progress { display: block; appearance: none; width: 100%; height: 4px; margin-top: var(--gap-1); background: #0a0c0e; border: 0; }
+  .queue progress::-webkit-progress-bar { background: #0a0c0e; }
+  .queue progress::-webkit-progress-value { background: var(--accent); }
+  .queue progress::-moz-progress-bar { background: var(--accent); }
+
+  .boost .options { display: flex; flex-wrap: wrap; align-items: end; gap: var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
+  .boost .options .field { flex: 1 1 150px; }
+}

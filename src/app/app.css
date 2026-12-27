@@ -81,8 +81,8 @@
 
   @media (max-width: 760px) {
     .shell { grid-template: var(--topbar) minmax(0, 1fr) 54px / minmax(0, 1fr); }
-    .neocom { grid-row: 3; flex-direction: row; border-right: 0; border-top: 1px solid var(--line); }
-    .neocom a { flex: 1; height: 53px; }
+    .neocom { grid-row: 3; flex-direction: row; overflow: auto hidden; border-right: 0; border-top: 1px solid var(--line); }
+    .neocom a { flex: 1 0 56px; height: 53px; }
     .neocom .bottom { margin: 0; }
     .topbar { gap: var(--gap-3); }
     .topbar .optional { display: none; }

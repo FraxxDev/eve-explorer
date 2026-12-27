@@ -21,5 +21,6 @@ export const domain: typeof it = {
   playerSov: 'Player alliance territory',
   deadEnd: 'Dead end: only one gate out',
   ambush: (n, hours) => `Warning: NPC pirates at a gate, ${n} ${n === 1 ? 'loss' : 'losses'} in ${hours} hours`,
+  noCloak: 'Warning: electric storm, cloaks do not work',
   killsMissing: '24-hour kills not downloaded yet',
 };

@@ -11,6 +11,9 @@
   .tooltip { position: absolute; z-index: 5; min-width: 220px; padding: var(--gap-2) var(--gap-3); background: rgb(4 5 6 / 94%); border: 1px solid var(--line-strong); pointer-events: none; }
   .tooltip strong { font-weight: 500; color: var(--text-bright); }
 
+  .storm-name { color: var(--storm); }
+  .storm-name.electric { color: var(--storm-electric); }
+
   .map-toolbar { position: absolute; z-index: 4; top: var(--gap-2); display: flex; justify-content: center; gap: var(--gap-2); pointer-events: none; }
   .map-toolbar > * { pointer-events: auto; }
   .map-toolbar > .search { max-width: 220px; }
@@ -60,10 +63,14 @@
   .visited summary { cursor: pointer; }
   .visited .row { max-height: 96px; margin-top: var(--gap-1); overflow: auto; }
   .tours-title { padding: var(--gap-2) var(--gap-3) var(--gap-1); border-top: 1px solid var(--line); font-size: var(--size-m); }
+  .tours-note { padding: 0 var(--gap-3) var(--gap-1); }
   .tours { padding: 2px 0; overflow: auto; }
   .tour { min-height: 48px; line-height: 1.35; }
 
   .system h3 { font-size: var(--size-s); color: var(--text-dim); margin-bottom: var(--gap-1); }
+  .system .storm-name { font-size: var(--size-m); color: var(--storm); }
+  .system .storm-name.electric { color: var(--storm-electric); }
+  .effects { margin: var(--gap-1) 0; padding-left: var(--gap-3); list-style: disc; }
   .system-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-1); }
   .system-actions .btn { justify-content: flex-start; }
   .system-actions .wide { grid-column: 1 / -1; }
@@ -85,9 +92,14 @@
   .route > footer { flex: 0 0.01 auto; min-height: 0; padding: var(--gap-2) var(--gap-3); border-top: 1px solid var(--line); overflow: auto; }
   .route > footer .btn { width: 100%; }
   .route > footer .auto { margin-top: var(--gap-2); }
+  .here-now { display: flex; align-items: center; gap: var(--gap-2); padding: var(--gap-1) var(--gap-3); text-align: left; cursor: pointer; color: var(--text); background: var(--accent-soft); border: 0; border-left: 3px solid var(--accent); }
+  .here-now svg { flex: none; color: var(--accent); }
   .next { display: flex; flex-direction: column; gap: 2px; padding: var(--gap-2) var(--gap-3); text-align: left; cursor: pointer; color: var(--text); background: rgb(95 196 139 / 8%); border: 0; border-left: 3px solid var(--good); }
   .next.caution { background: rgb(226 179 64 / 10%); border-color: var(--warn); }
   .next.danger { background: rgb(227 93 79 / 14%); border-color: var(--bad); }
+
+  .storm-warning { color: var(--text-bright); background: rgb(226 179 64 / 10%); box-shadow: inset 3px 0 var(--warn); }
+  .storm-warning svg { flex: none; color: var(--warn); }
 
   .steps .item { padding-right: var(--gap-2); min-height: 28px; }
   .steps .past { opacity: 0.45; }

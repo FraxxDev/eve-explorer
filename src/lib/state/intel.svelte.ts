@@ -1,9 +1,10 @@
 /** Informazioni in tempo reale sui sistemi e punteggio di rischio. */
 import { incursionSystems, playerSovereignty, systemActivity } from '../api/esi.ts';
-import { hubConnections } from '../api/evescout.ts';
+import { hubConnections, stormReports } from '../api/evescout.ts';
 import { followLiveKills, regionKills } from '../api/zkill.ts';
 import type { StarSystem, Wormhole } from '../domain/graph.ts';
 import { assess, killHeat, spreadHeat, type Activity, type Kill, type Nearby, type Risk } from '../domain/risk.ts';
+import { electricAreas, stormAreas, type StormEffect, type StormStrength } from '../domain/storms.ts';
 import { game } from './game.svelte.ts';
 
 const DAY = 86_400_000;
@@ -16,6 +17,12 @@ class Intel {
   live = $state(false);
   pilots = $state<Record<number, number>>({});
   wormholes = $state.raw<Wormhole[]>([]);
+  /** Tempeste che toccano ogni sistema, per indice. */
+  storms = $state.raw<ReadonlyMap<number, StormEffect[]>>(new Map());
+  /** Sistemi in cui il cloak non funziona. */
+  electric = $state.raw<ReadonlyMap<number, StormStrength>>(new Map());
+  /** Falso finché EVE-Scout non ha risposto almeno una volta: nessuna tempesta non vuol dire che non ce ne siano. */
+  stormsKnown = $state(false);
 
   private activity: Record<number, Activity> = {};
   private owners: Record<number, number> = {};
@@ -27,6 +34,8 @@ class Intel {
   private listeners = new Set<(kill: Kill) => void>();
 
   async refresh(): Promise<void> {
+    // Per conto suo: se EVE-Scout tarda o non risponde, traffico e kill arrivano lo stesso.
+    const storms = this.refreshStorms();
     const [activity, owners, incursions] = await Promise.all([
       systemActivity(),
       playerSovereignty().catch(() => this.owners),
@@ -36,6 +45,17 @@ class Intel {
     this.updated = activity.updated;
     this.owners = owners;
     this.incursions = new Set(incursions);
+    this.changed();
+    await storms;
+  }
+
+  /** Se la lettura non riesce restano le tempeste dell'ultima volta. */
+  private async refreshStorms(): Promise<void> {
+    const reports = await stormReports().catch(() => undefined);
+    if (!reports) return;
+    this.storms = stormAreas(game.graph, reports);
+    this.electric = electricAreas(this.storms);
+    this.stormsKnown = true;
     this.changed();
   }
 
@@ -94,7 +114,7 @@ class Intel {
         band: system.band,
         activity: this.activityOf(system.id), kills: this.killsIn(system.id), killsLoaded: this.loadedRegions.has(system.regionId),
         gates: game.graph.neighbours[system.index].length, playerSov: system.id in this.owners, nearby: this.nearbyHeat().get(system.index),
-        incursion: this.incursions.has(system.id), blind: system.regionId >= 11_000_000, pilots: this.pilots[system.id], now: Date.now(),
+        incursion: this.incursions.has(system.id), noCloak: this.electric.has(system.index), blind: system.regionId >= 11_000_000, pilots: this.pilots[system.id], now: Date.now(),
       });
       this.risks.set(system.index, risk);
     }

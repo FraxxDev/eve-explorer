@@ -1,8 +1,12 @@
 /** Preferenze dell'utente, salvate automaticamente. */
+import type { Ore } from '../data/types.ts';
 import { db } from '../db.ts';
 import type { DockLayout } from '../domain/dock.ts';
 import type { Autopilot } from '../domain/homing.ts';
+import type { LogGroup } from '../domain/mining.ts';
 import { language, type Language } from '../i18n/index.ts';
+import type { Step } from '../domain/skills.ts';
+import type { StormMode } from '../domain/storms.ts';
 import type { Visits } from '../domain/visits.ts';
 import type { Place } from './places.ts';
 
@@ -31,6 +35,8 @@ const DEFAULTS = {
   /** Gate con un punto a 500 km salvato nel gioco (vedi perches.ts). */
   perches: [] as string[],
   returnTrip: true,
+  /** Tempeste elettriche, dove il cloak non funziona: vale per giri e rotte. */
+  electricStorms: 'avoid' as StormMode,
   visitMode: 'auto' as VisitMode,
   /** Per quante ore un sistema visitato non viene riproposto. */
   visitHours: 24,
@@ -44,7 +50,45 @@ const DEFAULTS = {
   /** Oggetti osservati nel Mercato. */
   watch: [] as number[],
   marketHub: 'Jita',
+  /** Parte aperta della Produzione. */
+  productionTab: 'planets' as 'planets' | 'industry' | 'mining',
+  /** Tassa mostrata dall'ufficio doganale, in percentuale. */
+  planetsTax: 10,
+  /** Livello della Command Center nel calcolatore. */
+  planetsLevel: 4,
+  /** Vende con ordini propri invece che a chi compra subito. */
+  planetsOrders: false,
+  planetsJumps: 8,
+  planetsBand: 'high' as 'high' | 'any',
+  /** Dove si lavora: 0 è il sistema di casa. */
+  industrySystem: 0,
+  industryPlace: 'station' as 'station' | 'complex' | 'structure',
+  /** Tassa e sconto della struttura di giocatori, in percentuale. */
+  industryTax: 1,
+  industryDiscount: 0,
+  industryAlpha: true,
+  /** Materiali comprati subito o con propri ordini. */
+  industryBuying: 'now' as 'now' | 'order',
+  /** Skill usate senza login. */
+  industrySkill: 0,
+  industryAdvanced: 0,
+  miningReprocessing: 0,
+  miningEfficiency: 0,
+  /** Livello della skill del singolo minerale, che cambia per ognuno. */
+  miningProcessing: 0,
+  /** Resa della stazione, in percentuale, e standing con chi la possiede. */
+  miningBase: 50,
+  miningStanding: 0,
+  miningKind: 'ore' as Ore['kind'],
+  miningSale: 'now' as 'now' | 'order',
+  miningGroup: 'day' as LogGroup,
   skillMode: 'alpha' as SkillMode,
+  /** Skill da allenare, nell'ordine scelto (features/skills). */
+  skillPlan: [] as Step[],
+  /** Velocità di allenamento: CCP non dice se il clone è Omega, di solito si capisce dalla coda. */
+  skillClone: 'auto' as 'auto' | 'alpha' | 'omega',
+  /** Livello a cui portare le skill da esplorazione. */
+  skillTarget: 3,
   accounting: 0,
   broker: 0,
   /** Attesa accettata per vendere meglio: posizione in WAITS (features/sell/find-buyers.ts). */

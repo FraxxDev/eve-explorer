@@ -10,7 +10,7 @@ const POLICY = [
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https://images.evetech.net",
-  "connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://zkillboard.com https://r2z2.zkillboard.com https://api.eve-scout.com https://developers.eveonline.com https://registry.npmjs.org",
+  "connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://zkillboard.com https://r2z2.zkillboard.com https://api.eve-scout.com https://market.fuzzwork.co.uk https://developers.eveonline.com https://registry.npmjs.org",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",

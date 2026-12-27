@@ -87,7 +87,7 @@
         return to ? [{ key: `g${id}`, kind: 'gate', name: to.name, spot, to, color: securityColor(to.security), kills: at(id), pirates: pirates.filter((k) => k.locationId === id).length, role: to.index === leavesTo ? 'out' : to.index === arrivesFrom ? 'in' : undefined }] : [];
       }),
       ...data.stations.map(([id, planet, ...spot]): Body => ({ key: `s${id}`, kind: 'station', name: names[id]?.replace(`${system.name} `, '') ?? t.explore.interior.station(ROMAN[planet] ?? planet), spot, color: 'var(--text)', kills: at(id) })),
-      ...data.planets.map(([index, type, ...spot]): Body => ({ key: `p${index}`, kind: 'planet', name: t.explore.interior.planet(ROMAN[index] ?? index, PLANETS[type]?.[0] ?? t.explore.interior.planetKinds.shattered), spot, color: PLANETS[type]?.[1] ?? '#777', kills: [] })),
+      ...data.planets.map(([index, type, x, y, z]): Body => ({ key: `p${index}`, kind: 'planet', name: t.explore.interior.planet(ROMAN[index] ?? index, PLANETS[type]?.[0] ?? t.explore.interior.planetKinds.shattered), spot: [x, y, z], color: PLANETS[type]?.[1] ?? '#777', kills: [] })),
     ];
   });
 

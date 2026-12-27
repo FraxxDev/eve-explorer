@@ -9,6 +9,7 @@ export const ESI_COMPAT_DATE = '2026-11-19';
 export const ZKILL = 'https://zkillboard.com/api';
 export const R2Z2 = 'https://r2z2.zkillboard.com/ephemeral';
 export const EVE_SCOUT = 'https://api.eve-scout.com/v2/public/signatures';
+export const FUZZWORK = 'https://market.fuzzwork.co.uk/aggregates';
 export const IMAGES = 'https://images.evetech.net';
 export const SDE_BASE = 'https://developers.eveonline.com/static-data/tranquility';
 export const FIT_DATA_PKG = 'https://registry.npmjs.org/@eveshipfit/sde';
@@ -42,6 +43,11 @@ export const NEVER_VISIT = new Set([30100000]);
 export const BASE_SALES_TAX = 0.075;
 export const ACCOUNTING_SKILL = 16622;
 export const BROKER_SKILL = 3446;
+
+/** Skill di chi esplora: sonde (forza, raggio, tempo, precisione), virus dei due analizzatori, cloak. */
+export const EXPLORATION_SKILLS = [3412, 25739, 25811, 25810, 21718, 13278, 11579];
+/** Altre skill che si sentono su ogni nave: guida, capacitor, CPU e Power Grid, difese. */
+export const PILOT_SKILLS = [3449, 3453, 3452, 3454, 3455, 3327, 3426, 3413, 3418, 3417, 3392, 3419, 3394, 3431];
 
 /** Navi da exploration economiche: fregate T1 e corvette. */
 export const EXPLORER_HULLS = [605, 607, 586, 29248];

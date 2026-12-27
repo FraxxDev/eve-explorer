@@ -17,5 +17,6 @@ export const domain = {
   playerSov: 'Territorio di un\'alleanza di giocatori',
   deadEnd: 'Vicolo cieco: un solo gate di uscita',
   ambush: (n: number, hours: number) => `Avviso: pirati NPC a un gate, ${n} ${n === 1 ? 'perdita' : 'perdite'} in ${hours} ore`,
+  noCloak: 'Avviso: tempesta elettrica, il cloak non funziona',
   killsMissing: 'Kill delle 24 ore non ancora scaricate',
 };

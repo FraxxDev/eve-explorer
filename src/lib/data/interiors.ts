@@ -5,8 +5,8 @@ import { t } from '../i18n/index.ts';
 type Spot = [x: number, y: number, z: number];
 
 export interface Interior {
-  /** Pianeti in ordine di orbita: numero, tipo, posizione. */
-  planets: [index: number, type: number, ...Spot][];
+  /** Pianeti in ordine di orbita: numero, tipo, posizione, id, raggio in km. */
+  planets: [index: number, type: number, ...Spot, id: number, radius: number][];
   /** Gate: id, id del sistema di arrivo, posizione. */
   gates: [id: number, to: number, ...Spot][];
   /** Stazioni NPC: id, numero del pianeta vicino, posizione. */

@@ -87,6 +87,7 @@ export const fit: typeof it = {
     probeStrength: 'Probe strength',
     hacking: (coherence, strength) => `${coherence} coherence · ${strength} strength`,
     toTrain: (n) => (n === 1 ? '1 skill to train to use this fit' : `${n} skills to train to use this fit`),
+    trainingTimes: 'See how long it takes',
     omegaOnly: 'Omega only',
   },
   presets: {

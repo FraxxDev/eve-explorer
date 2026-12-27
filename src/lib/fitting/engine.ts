@@ -23,7 +23,7 @@ const A = {
   align: -1, capStable: -6, capLasts: -7, ehp: -43,
   powerOut: 11, powerUsed: 15, speed: 37, cargo: 38, cpuOut: 48, cpuUsed: 49,
   lockRange: 76, signature: 552, scanResolution: 564, warp: 600,
-  calibration: 1132, calibrationCost: 1153, sensorStrength: 1371, coherence: 1909, virusStrength: 1910,
+  calibration: 1132, calibrationCost: 1153, sensorStrength: 1371, probeDeviation: 1372, duration: 73, coherence: 1909, virusStrength: 1910,
 };
 const RELIC_ANALYZERS = 'Data Miners';
 
@@ -42,6 +42,9 @@ export interface FitStats {
   capLasts?: number;
   capStable: number;
   probeStrength?: number;
+  /** Errore massimo della sonda in AU e secondi per scansione. */
+  probeDeviation?: number;
+  probeTime?: number;
   hacking: { name: string; coherence: number; strength: number }[];
   problems: string[];
   missingSkills: { id: number; level: number }[];
@@ -55,7 +58,8 @@ export function computeStats(fit: Fit, skills: Record<number, number>): FitStats
 
   const calibration = result.items.reduce((sum, item, i) => sum + (at(i).slot.type === 'rig' ? of(item, A.calibrationCost) ?? 0 : 0), 0);
   const cargo = fit.items.reduce((sum, i) => sum + (i.slot.type === 'cargo' ? game.typeVolume(i.type_id) * (i.quantity ?? 1) : 0), 0);
-  const probe = result.items.map((i) => of(i.charge, A.sensorStrength)).find((v) => v !== undefined);
+  const probes = result.items.find((i) => of(i.charge, A.sensorStrength) !== undefined);
+  const scanTime = of(probes, A.duration);
   const capLasts = ship(A.capLasts);
 
   return {
@@ -63,7 +67,8 @@ export function computeStats(fit: Fit, skills: Record<number, number>): FitStats
     calibration: [calibration, ship(A.calibration)], cargo: [cargo, ship(A.cargo)],
     ehp: ship(A.ehp), speed: ship(A.speed), align: ship(A.align), warp: ship(A.warp),
     signature: ship(A.signature), lockRange: ship(A.lockRange),
-    capLasts: capLasts >= 0 ? capLasts : undefined, capStable: ship(A.capStable), probeStrength: probe,
+    capLasts: capLasts >= 0 ? capLasts : undefined, capStable: ship(A.capStable), probeStrength: of(probes?.charge, A.sensorStrength),
+    probeDeviation: of(probes?.charge, A.probeDeviation), probeTime: scanTime && scanTime / 1000,
     hacking: result.items.flatMap((item, i) => {
       const coherence = of(item, A.coherence);
       const isAnalyzer = coherence !== undefined && game.modules.get(at(i).type_id)?.group === RELIC_ANALYZERS;

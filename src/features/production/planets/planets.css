@@ -1,0 +1,42 @@
+/* Produzione: pianeti. */
+@layer features {
+  .colony { display: flex; flex-direction: column; gap: 2px; padding: var(--gap-2) var(--gap-3); border-bottom: 1px solid var(--line); }
+  .colony .extractor { flex-wrap: wrap; }
+  .colony .extractor progress { flex: 1 0 100%; }
+  .colony .tags { padding-top: var(--gap-1); }
+  .colonies progress, .plan progress { appearance: none; display: block; width: 100%; height: 4px; background: #0a0c0e; border: 0; }
+  .colonies progress::-webkit-progress-bar, .plan progress::-webkit-progress-bar { background: #0a0c0e; }
+  .colonies progress::-webkit-progress-value, .plan progress::-webkit-progress-value { background: var(--accent); }
+  .colonies progress::-moz-progress-bar, .plan progress::-moz-progress-bar { background: var(--accent); }
+
+  .plan .fields, .finder .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; gap: var(--gap-3); }
+  .finder .options { padding: var(--gap-3); border-bottom: 1px solid var(--line); }
+  .plan .short { width: 92px; min-height: 26px; }
+  .plan > .body > .btn { align-self: start; }
+  .plan .meter.over b { color: var(--bad); }
+  .plan .meter.over progress::-webkit-progress-value { background: var(--bad); }
+  .plan .meter.over progress::-moz-progress-bar { background: var(--bad); }
+  .plan .money .total td { font-size: var(--size-l); color: var(--text-bright); border-top: 1px solid var(--line-strong); }
+  .plan .money .total .good { color: var(--good); }
+  .plan .money .total .bad { color: var(--bad); }
+
+  .program > .body { display: flex; flex-direction: column; gap: var(--gap-2); }
+  .program .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-2); }
+  .program .plot { position: relative; flex: 1 0 150px; min-width: 0; overflow: hidden; }
+  .program .plot svg { position: absolute; inset: 0; display: block; }
+  .program .plot text { fill: var(--text-dim); font-size: 11px; }
+  .program .grid { stroke: var(--line); }
+  .program .cycle { fill: #4b5a62; }
+  .program .cycle.on { fill: var(--text-bright); }
+  .program .mean { stroke: var(--accent); stroke-width: 2; }
+  .program .use { stroke: var(--route); stroke-width: 2; stroke-dasharray: 5 4; }
+  .program .readout { position: absolute; top: 8px; width: 190px; padding: var(--gap-2); background: rgb(4 5 6 / 94%); border: 1px solid var(--line-strong); pointer-events: none; }
+  .program .keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-1) var(--gap-2); }
+  .program .keys span { width: 18px; border-top: 2px solid var(--accent); }
+  .program .keys .use-key { border-top: 2px dashed var(--route); }
+
+  .products .levels { padding: var(--gap-2); }
+  .products .levels .btn { flex: 1; min-height: 26px; padding: 0 var(--gap-1); }
+  .products tr.on td { background: var(--accent-soft); }
+  .finder .more { padding: var(--gap-2); }
+}

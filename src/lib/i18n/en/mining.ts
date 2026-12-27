@@ -1,0 +1,45 @@
+import type { mining as it } from '../it/mining.ts';
+
+export const mining: typeof it = {
+  panels: {
+    options: 'How you sell',
+    ores: 'What is worth mining',
+    log: 'My mining log',
+  },
+  unavailable: (reason) => `Data not available: ${reason}`,
+  retry: 'Retry',
+  reading: 'Loading…',
+  kinds: { ore: 'Ore', moon: 'Moon ore', ice: 'Ice', gas: 'Gas' },
+  forms: { raw: 'Raw', compressed: 'Compressed', minerals: 'Reprocessed' },
+  options: {
+    hub: 'Prices from',
+    sale: 'Selling',
+    now: 'Sell now',
+    order: 'Place your own order',
+    refining: 'Reprocessing',
+    base: 'Station base yield, %',
+    reprocessing: 'Reprocessing skill:',
+    efficiency: 'Reprocessing Efficiency skill:',
+    processing: 'Skill for this ore:',
+    standing: 'Standing with the station',
+    result: (share, tax) => `You get ${share}% of the minerals and the station keeps about ${tax}% of their value.`,
+  },
+  table: {
+    unit: 'ISK per m³ mined',
+    kind: 'Kind',
+    search: 'Search by name',
+    name: 'Name',
+    top: 'Worth',
+    noData: 'no data',
+    noMatch: 'Nothing with this name',
+  },
+  log: {
+    groupBy: 'Group by',
+    groups: { day: 'Day', ore: 'Ore', system: 'System' },
+    units: 'Units',
+    value: 'Estimated value',
+    total: 'Total',
+    none: 'You have not mined anything in the last 30 days.',
+    unpriced: (volume) => `* Incomplete value: this hub has no price for ${volume} m³.`,
+  },
+};

@@ -4,7 +4,7 @@
   import Icon, { type IconName } from '../lib/ui/Icon.svelte';
   import { router, type Section } from './router.svelte.ts';
 
-  const LINKS: (Section & IconName)[] = ['explore', 'fit', 'sell', 'market', 'sites', 'guide', 'profile'];
+  const LINKS: (Section & IconName)[] = ['explore', 'fit', 'sell', 'market', 'production', 'skills', 'sites', 'guide', 'profile'];
 </script>
 
 <nav class="neocom" aria-label={t.app.sectionList}>

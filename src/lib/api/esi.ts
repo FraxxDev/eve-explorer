@@ -47,6 +47,22 @@ export const incursionSystems = () => cached<number[]>('incursions', 10 * MINUTE
 export const averagePrices = () => cached<Record<number, number>>('prices', 6 * 60 * MINUTE, async () =>
   Object.fromEntries((await json<any[]>('/markets/prices')).map((p) => [p.type_id, p.average_price ?? p.adjusted_price ?? 0])));
 
+/** Prezzi usati da CCP per calcolare il costo dei lavori industriali. */
+export const adjustedPrices = () => cached<Record<number, number>>('adjusted', 6 * 60 * MINUTE, async () =>
+  Object.fromEntries((await json<any[]>('/markets/prices')).map((p) => [p.type_id, p.adjusted_price ?? 0])));
+
+export interface CostIndex {
+  manufacturing: number;
+  reaction: number;
+}
+
+/** Quanto costa lavorare in ogni sistema: cresce dove si produce di più. */
+export const costIndices = () => cached<Record<number, CostIndex>>('cost-indices', 60 * MINUTE, async () =>
+  Object.fromEntries((await json<any[]>('/industry/systems')).map((s) => {
+    const of = (activity: string): number => s.cost_indices.find((c: any) => c.activity === activity)?.cost_index ?? 0;
+    return [s.solar_system_id, { manufacturing: of('manufacturing'), reaction: of('reaction') }];
+  })));
+
 export type Side = 'buy' | 'sell';
 
 export const regionOrders = (region: number, type: number, side: Side) =>

@@ -1,7 +1,7 @@
 /** Personaggio collegato: sessione, posizione, nave e skill. */
 import type { Access } from '../api/character.ts';
 import { getLocation, getShip, getSkills, getWallet } from '../api/character.ts';
-import { finishLogin, LoginExpired, refresh, type Session } from '../auth/sso.ts';
+import { finishLogin, grantedScopes, LoginExpired, refresh, SCOPES, type Scope, type Session } from '../auth/sso.ts';
 import { ACCOUNTING_SKILL, BROKER_SKILL } from '../config.ts';
 import { db } from '../db.ts';
 import { game } from './game.svelte.ts';
@@ -24,6 +24,13 @@ class Pilot {
   /** Accesso alle API del personaggio, o undefined se non collegato. */
   get access(): Access | undefined {
     return this.session && { characterId: this.session.characterId, token: () => this.token() };
+  }
+
+  private granted = $derived(this.session ? grantedScopes(this.session) : new Set<string>());
+  can = (scope: Scope): boolean => this.granted.has(scope);
+  /** Permessi aggiunti all'app dopo l'ultimo login. */
+  get missing(): Scope[] {
+    return this.session ? SCOPES.filter((s) => !this.granted.has(s)) : [];
   }
 
   /** Nome salvato dall'ultimo login, senza aspettare la rete. */

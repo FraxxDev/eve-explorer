@@ -23,7 +23,7 @@ const planetIndex = new Map<number, number>();
 for await (const p of rows('mapPlanets')) {
   if (!known.has(p.solarSystemID)) continue;
   planetIndex.set(p._key, p.celestialIndex);
-  at(p.solarSystemID).planets.push([p.celestialIndex, p.typeID, ...spot(p.position)]);
+  at(p.solarSystemID).planets.push([p.celestialIndex, p.typeID, ...spot(p.position), p._key, Math.round(p.radius / 1000)]);
 }
 for await (const g of rows('mapStargates')) if (known.has(g.solarSystemID)) at(g.solarSystemID).gates.push([g._key, g.destination.solarSystemID, ...spot(g.position)]);
 for await (const s of rows('npcStations')) if (known.has(s.solarSystemID)) at(s.solarSystemID).stations.push([s._key, s.celestialIndex ?? planetIndex.get(s.orbitID) ?? 0, ...spot(s.position)]);

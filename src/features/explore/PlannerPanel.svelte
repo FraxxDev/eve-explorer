@@ -21,6 +21,9 @@
 
   const visited = $derived(recentVisits().flatMap((v) => { const s = game.graph.get(v.id); return s ? [{ s, time: v.time }] : []; }));
 
+  /** Tappe di ogni giro proposto che stanno in una tempesta elettrica. */
+  const stormStops = $derived(route.tours.map((tour) => tour.stops.filter((i) => intel.electric.has(i)).length));
+
   async function plan() {
     await route.plan();
     if (route.path.length) view.focus(route.path);
@@ -80,6 +83,15 @@
         </details>
       {/if}
     {/if}
+    <label class="field">
+      <span>{t.explore.planner.electric} <Help about="electricStorms" /></span>
+      <select class="input" aria-label={t.explore.planner.electricAria} bind:value={settings.electricStorms}>
+        <option value="avoid">{t.explore.planner.electricAvoid}</option>
+        <option value="ignore">{t.explore.planner.electricIgnore}</option>
+        <option value="seek">{t.explore.planner.electricSeek}</option>
+      </select>
+    </label>
+    {#if settings.electricStorms !== 'ignore' && !intel.stormsKnown}<p class="dim small">{t.explore.planner.stormsMissing}</p>{/if}
     {#if avoided.length}
       <div class="row wrap">
         <span class="dim small">{t.explore.planner.avoid}</span>
@@ -93,13 +105,14 @@
   </div>
   {#if route.tours.length}
     <h3 class="tours-title">{t.explore.planner.tours} <Help about="tours" /></h3>
+    {#if settings.electricStorms === 'seek' && intel.stormsKnown && !route.tours.some((tour) => tour.stops.some((i) => intel.electric.get(i) === 'core'))}<p class="tours-note dim small">{t.explore.planner.noStormStops}</p>{/if}
     <div class="list tours">
       {#each route.tours as tour, i (i)}
         <button class={['item tour', { on: route.selected === i }]} onclick={() => choose(i)}>
           <Score score={tour.averageScore} />
           <span class="grow">
             <b class="bright">{game.graph.systems[tour.entry].name}</b> <span class="dim">{tour.region}</span><br />
-            <span class="small dim">{t.explore.planner.tourSummary(tour.travelJumps, tour.stops.length)}{#if tour.returnJumps}{' '}{t.explore.planner.tourReturn(tour.returnJumps)}{/if} · {tour.pirate}</span>
+            <span class="small dim">{t.explore.planner.tourSummary(tour.travelJumps, tour.stops.length)}{#if tour.returnJumps}{' '}{t.explore.planner.tourReturn(tour.returnJumps)}{/if} · {tour.pirate}{#if stormStops[i]}{' '}<span class="storm-name electric">{t.explore.planner.tourStorm(stormStops[i])}</span>{/if}</span>
           </span>
           {#if tour.worst < 50}<span class="bad" title={t.explore.planner.worst(Math.round(tour.worst))}><Icon name="warn" /></span>{/if}
         </button>

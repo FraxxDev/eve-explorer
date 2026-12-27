@@ -4,6 +4,7 @@
   import { allianceName } from '../../lib/api/esi.ts';
   import { RELIC_VALUE } from '../../lib/data/pirates.ts';
   import type { StarSystem } from '../../lib/domain/graph.ts';
+  import { stormAge } from '../../lib/domain/storms.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
   import { notifyError } from '../../lib/state/notices.svelte.ts';
@@ -12,6 +13,7 @@
   import { forgetVisit, markVisited, visitedAt } from '../../lib/state/visits.ts';
   import { ago, dec, isk } from '../../lib/ui/format.ts';
   import Icon from '../../lib/ui/Icon.svelte';
+  import Rich from '../../lib/ui/Rich.svelte';
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
   import PilotsInput from './PilotsInput.svelte';
@@ -23,6 +25,7 @@
   const activity = $derived((void intel.version, intel.activityOf(system.id)));
   const kills = $derived((void intel.version, intel.killsIn(system.id).filter((k) => !k.npc)));
   const owner = $derived((void intel.version, intel.ownerOf(system.id)));
+  const storms = $derived((void intel.version, intel.storms.get(system.index) ?? []));
   const visited = $derived(visitedAt(system.id));
   const avoided = $derived(settings.avoid.includes(system.id));
 
@@ -54,6 +57,16 @@
       </div>
     </div>
     {#if risk.campSuspected}<p class="note bad">{t.explore.system.camp} <Help about="camp" /></p>{/if}
+
+    {#each storms as storm (storm.kind)}
+      {const core = $derived(storm.strength === 'core')}
+      <div class={['note', { warn: storm.kind === 'electric' }]}>
+        <h3 class={['storm-name', storm.kind]}>{t.explore.storm.names[storm.kind]} <Help about="storms" /></h3>
+        <p class="small">{t.explore.storm.where(core, storm.distance)}</p>
+        <ul class="effects">{#each t.explore.storm.effects[storm.kind](core) as effect (effect)}<li>{effect}</li>{/each}</ul>
+        <p class="dim small"><Rich text={t.explore.storm.center(game.graph.systems[storm.center].name, ago(storm.since))} /> {t.explore.storm.age[stormAge(storm.since, Date.now())]}</p>
+      </div>
+    {/each}
 
     <div class="system-actions">
       <button class="btn" onclick={() => { route.goTo(system.index); view.focus(route.path); }}><Icon name="flag" />{t.explore.system.routeHere}</button>
