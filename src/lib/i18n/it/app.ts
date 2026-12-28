@@ -27,6 +27,7 @@ export const app = {
   ccpData: 'Dati CCP',
   gameDataOutdated: 'CCP ha pubblicato nuovi dati di gioco: aggiornali da Profilo',
   news: 'Novità',
+  missedUpdates: (n: number) => `${n} aggiornamenti dall'ultima volta`,
   newsLabel: 'Novità dell\'aggiornamento',
   closeNews: 'Chiudi le novità',
   gotIt: 'Ho capito',

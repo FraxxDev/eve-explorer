@@ -98,7 +98,5 @@ export const NEWS: News[] = [
   },
 ];
 
-/** Più aggiornamenti saltati insieme: si mostrano solo gli ultimi. */
-const SHOWN = 3;
-
-export const unseen = (news: News[], seen: number): News[] => news.filter((n) => n.id > seen).slice(0, SHOWN);
+/** Tutto ciò che è uscito dopo l'ultima novità chiusa, senza limiti: chi salta degli aggiornamenti non perde niente. */
+export const unseen = (news: News[], seen: number): News[] => news.filter((n) => n.id > seen);

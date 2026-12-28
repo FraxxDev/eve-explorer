@@ -12,7 +12,7 @@
 
 {#if news.length}
   <div class="panel news" role="dialog" aria-label={t.app.newsLabel} in:fade={{ duration: 150 }}>
-    <header><h2 class="grow">{t.app.news}</h2><button class="btn icon quiet" aria-label={t.app.closeNews} onclick={close}><Icon name="close" /></button></header>
+    <header><h2 class="grow">{t.app.news}{#if news.length > 1}{' '}<span class="dim small">{t.app.missedUpdates(news.length)}</span>{/if}</h2><button class="btn icon quiet" aria-label={t.app.closeNews} onclick={close}><Icon name="close" /></button></header>
     <div class="body stack">
       {#each news as { id, date, items } (id)}
         <p class="dim small">{day.format(new Date(date))}</p>

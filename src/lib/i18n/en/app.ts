@@ -28,6 +28,7 @@ export const app: typeof it = {
   ccpData: 'CCP data',
   gameDataOutdated: 'CCP has published new game data: update it from Profile',
   news: 'What\'s new',
+  missedUpdates: (n) => `${n} updates since last time`,
   newsLabel: 'What\'s new in this update',
   closeNews: 'Close what\'s new',
   gotIt: 'Got it',

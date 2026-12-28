@@ -442,5 +442,6 @@ test('novità: dalla più recente, solo quelle non ancora chiuse', () => {
   assert.deepEqual(unseen(NEWS, NEWS[0].id), []);
   const many = [5, 4, 3, 2, 1].map((id) => ({ id, date: '', items: { it: [], en: [] } }));
   assert.deepEqual(unseen(many, 3).map((n) => n.id), [5, 4]);
-  assert.deepEqual(unseen(many, 0).map((n) => n.id), [5, 4, 3]);
+  assert.deepEqual(unseen(many, 0).map((n) => n.id), many.map((n) => n.id), 'chi salta molti aggiornamenti li vede tutti');
+  assert.deepEqual(NEWS.map((n) => n.id), NEWS.map((_, i) => NEWS.length - i), 'in ordine, senza buchi');
 });
