@@ -21,6 +21,7 @@
   .topbar .language:hover { border-color: var(--line-strong); }
   .topbar .language option { background: var(--surface-2); }
   .topbar strong { font-weight: 500; color: var(--text-bright); }
+  .topbar .sounds { display: flex; align-items: center; }
   .topbar .live { display: flex; align-items: center; gap: 6px; }
   .topbar .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
   .topbar .live.on::before { background: var(--good); box-shadow: 0 0 8px var(--good); }

@@ -13,6 +13,7 @@
   import { ago } from '../../lib/ui/format.ts';
   import Icon from '../../lib/ui/Icon.svelte';
   import Score from '../../lib/ui/Score.svelte';
+  import { play } from '../../lib/ui/sound.ts';
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
   import { view } from './view.svelte.ts';
 
@@ -29,6 +30,7 @@
 
   async function plan() {
     await route.plan();
+    if (route.tours.length) play('done');
     if (route.path.length) view.focus(route.path);
   }
 

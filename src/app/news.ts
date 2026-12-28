@@ -13,6 +13,14 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    id: 5,
+    date: '2026-12-28',
+    items: {
+      it: [{ title: 'Suoni da terminale', text: 'Suoni brevi e bassi su benvenuto, click e avvisi. Si spengono dall\'altoparlante in alto.' }],
+      en: [{ title: 'Terminal sounds', text: 'Short, quiet sounds on the welcome, clicks and notices. The speaker icon at the top turns them off.' }],
+    },
+  },
+  {
     id: 4,
     date: '2026-12-28',
     items: {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { t } from '../lib/i18n/index.ts';
+  import { play } from '../lib/ui/sound.ts';
 
   interface Props {
     /** Nome da salutare; undefined finché non si sa chi è collegato. */
@@ -35,6 +36,7 @@
   function leave() {
     if (!ready || leaving) return;
     leaving = true;
+    play('enter');
     onleave();
     setTimeout(ondone, calm ? 0 : FADE);
   }
@@ -47,6 +49,13 @@
       noise = Array.from(text, random);
     }, TICK);
     return () => clearInterval(timer);
+  });
+
+  $effect(() => {
+    if (settled > 0 && !calm) play('letter');
+  });
+  $effect(() => {
+    if (complete) play('welcome');
   });
 
   $effect(() => {

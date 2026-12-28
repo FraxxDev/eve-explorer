@@ -9,6 +9,7 @@
   import MapTooltip from './MapTooltip.svelte';
   import { MapRenderer } from './map-renderer.ts';
   import { dotOf, view } from './view.svelte.ts';
+  import { play } from '../../lib/ui/sound.ts';
 
   const JUST_NOW = 15 * 60_000;
   const { inset }: { inset: { left: number; right: number } } = $props();
@@ -114,6 +115,7 @@
     if (moved > 5 || event.type === 'pointercancel') return;
     const p = local(event);
     view.selected = renderer?.camera.pick(p.x, p.y);
+    if (view.selected !== undefined) play('click');
   }
 
   function wheel(event: WheelEvent) {

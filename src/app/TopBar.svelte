@@ -4,9 +4,11 @@
   import { game } from '../lib/state/game.svelte.ts';
   import { intel } from '../lib/state/intel.svelte.ts';
   import { pilot } from '../lib/state/pilot.svelte.ts';
-  import { changeLanguage } from '../lib/state/settings.svelte.ts';
+  import { changeLanguage, settings } from '../lib/state/settings.svelte.ts';
   import { ago, isk } from '../lib/ui/format.ts';
+  import Icon from '../lib/ui/Icon.svelte';
   import Sec from '../lib/ui/Sec.svelte';
+  import { enableSound, play } from '../lib/ui/sound.ts';
   import PanelMenu from './PanelMenu.svelte';
 
   let now = $state(Date.now());
@@ -14,6 +16,11 @@
     const timer = setInterval(() => (now = Date.now()), 15_000);
     return () => clearInterval(timer);
   });
+  function toggleSounds() {
+    settings.sounds = !settings.sounds;
+    enableSound(settings.sounds);
+    play('on');
+  }
   const here = $derived(pilot.systemId ? game.graph.get(pilot.systemId) : undefined);
   const eveTime = $derived(new Date(now).toISOString().slice(11, 16));
 </script>
@@ -27,6 +34,7 @@
   <select class="language" title={t.app.language} aria-label={t.app.language} value={language} onchange={(e) => changeLanguage(e.currentTarget.value as Language)}>
     {#each Object.entries(LANGUAGES) as [code, { name }] (code)}<option value={code} title={name}>{code.toUpperCase()}</option>{/each}
   </select>
+  <span class="sounds"><button class="btn icon quiet" title={settings.sounds ? t.app.muteSounds : t.app.unmuteSounds} aria-label={t.app.sounds} aria-pressed={settings.sounds} onclick={toggleSounds}><Icon name={settings.sounds ? 'sound' : 'muted'} size={16} /></button><span class="optional"><Help about="sounds" /></span></span>
   <PanelMenu />
   {#if pilot.session}
     {#if here}<span><Sec value={here.security} /> {here.name}</span>{/if}

@@ -11,6 +11,7 @@ Leggi solo i file della riga che ti serve.
 | Pulsanti, campi, liste, pannelli | `src/styles/controls.css`, `panels.css` |
 | Barra laterale, barra in alto | `src/app/` |
 | Benvenuto all'apertura | `src/app/Welcome.svelte` |
+| Suoni: note e volume, clic / preferenza | `src/lib/ui/sound.ts` / `settings.sounds`, pulsante in `TopBar.svelte` |
 | Novità dopo un aggiornamento: testi / scheda | `src/app/news.ts` / `NewsCard.svelte` |
 | Aspetto di una sezione | `src/features/<sezione>/<sezione>.css` |
 | Mappa: stelle / rotta ed etichette / zoom | `src/features/explore/map-stars.ts` / `map-overlay.ts` / `map-camera.ts` |

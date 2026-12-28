@@ -34,6 +34,8 @@ const DEFAULTS = {
   /** Zone proposte nelle ultime ricerche, dalla più recente. */
   seenTours: [] as Passage[][],
   liveKills: true,
+  /** Suoni dell'interfaccia (lib/ui/sound.ts). */
+  sounds: true,
   showLegend: true,
   avoid: [] as number[],
   places: [] as Place[],

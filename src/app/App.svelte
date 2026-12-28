@@ -22,6 +22,7 @@
   import { training } from '../lib/state/training.svelte.ts';
   import { autosaveSettings, loadSettings, settings } from '../lib/state/settings.svelte.ts';
   import Icon from '../lib/ui/Icon.svelte';
+  import { soundControls } from '../lib/ui/sound.ts';
   import { followPilot } from './follow-pilot.svelte.ts';
   import Neocom from './Neocom.svelte';
   import { NEWS } from './news.ts';
@@ -51,6 +52,7 @@
   }
 
   followPilot();
+  onMount(soundControls);
 
   const greet = (name?: string) => (greeting ??= name ?? t.app.pilot);
 
