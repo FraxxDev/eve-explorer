@@ -59,17 +59,23 @@
   .roads { display: flex; align-items: center; gap: var(--gap-1); }
   .roads > span { flex: none; margin-right: var(--gap-1); }
   .roads .btn { flex: 1; min-width: 0; min-height: 26px; padding: 0 var(--gap-2); }
-  .route > .roads { flex: none; padding: var(--gap-1) var(--gap-3); }
+  .road-choice { display: flex; flex-direction: column; gap: var(--gap-1); }
 
   .home .btn { max-width: 150px; }
-  .planner > .body { flex: none; overflow: visible; }
+  .trip select { min-width: 0; }
+  .trip .more summary { cursor: pointer; }
+  .trip .more .stack { margin-top: var(--gap-2); }
+  .planner > .scroll { flex: 1; min-height: 0; overflow: auto; }
+  .planner .body { padding: var(--gap-3); }
+  .planner .fold { flex: 1; display: flex; align-items: center; gap: var(--gap-2); padding: 0; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+  .planner .about { padding: var(--gap-2) var(--gap-3); }
   .planner select { min-width: 0; }
   .planner .span { flex: none; width: auto; }
   .visited summary { cursor: pointer; }
   .visited .row { max-height: 96px; margin-top: var(--gap-1); overflow: auto; }
   .tours-title { padding: var(--gap-2) var(--gap-3) var(--gap-1); border-top: 1px solid var(--line); font-size: var(--size-m); }
   .tours-note { padding: 0 var(--gap-3) var(--gap-1); }
-  .tours { padding: 2px 0; overflow: auto; }
+  .tours { padding: 2px 0; }
   .tour { min-height: 48px; line-height: 1.35; }
 
   .system h3 { font-size: var(--size-s); color: var(--text-dim); margin-bottom: var(--gap-1); }

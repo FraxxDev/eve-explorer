@@ -62,6 +62,12 @@ export const fit = {
     missing: (n: number) => `${n} oggetti non in vendita`,
     allAvailable: 'Tutto disponibile',
     notForSale: 'non in vendita',
+    toCart: 'Metti tutto nel carrello',
+    openCart: 'Vai al carrello',
+    addAnother: 'Un altro',
+    addAnotherHint: 'Aggiunge al carrello un secondo fit uguale',
+    added: (name: string, n: number) => `${name} nel carrello, nave compresa: ${n === 1 ? '1 oggetto' : `${n} oggetti diversi`}`,
+    leftOut: (names: string) => `Fuori dal carrello, il mercato non li vende: ${names}`,
   },
   ring: {
     label: 'Slot della nave',

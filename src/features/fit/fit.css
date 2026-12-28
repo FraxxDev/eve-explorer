@@ -58,6 +58,7 @@
   .facts summary { cursor: pointer; }
   .cargo { display: flex; flex-direction: column; gap: var(--gap-1); padding: var(--gap-2) var(--gap-3); overflow: auto; }
   .cargo input[type='number'] { width: 70px; }
+  .prices .to-cart { padding: var(--gap-2) var(--gap-3); }
   .hubs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 2px; }
   .hubs .btn { flex-direction: column; gap: 0; padding: 4px 0; font-size: var(--size-s); line-height: 1.3; }
 

@@ -2,7 +2,7 @@
   /** Lista della spesa: cosa comprare, dove conviene e in quante fermate. */
   import NewMark from '../../app/NewMark.svelte';
   import { PLEX } from '../../lib/config.ts';
-  import type { CartStop } from '../../lib/domain/buying.ts';
+  import type { CartPlan, CartStop } from '../../lib/domain/buying.ts';
   import { parseCargo } from '../../lib/domain/market.ts';
   import { t } from '../../lib/i18n/index.ts';
   import { game } from '../../lib/state/game.svelte.ts';
@@ -18,7 +18,7 @@
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
   import TypeSearch from '../../lib/ui/TypeSearch.svelte';
   import { travelTo } from '../sell/travel.ts';
-  import { cart } from './cart.svelte.ts';
+  import { cart, planKey } from './cart.svelte.ts';
   import ItemLink from './ItemLink.svelte';
   import { market } from './market.svelte.ts';
   import NearOptions from './NearOptions.svelte';
@@ -28,7 +28,12 @@
   let pasting = $state(false);
   let text = $state('');
   let clearing = $state(false);
-  const { plan, plans } = $derived(cart);
+  const { plan, plans, best } = $derived(cart);
+  const JUMP_COSTS = [0, 100_000, 250_000, 500_000, 1_000_000, 2_000_000];
+  /** Ciò che manca a questo piano ma non a quello migliore: si trova, facendo più strada. */
+  const skipped = $derived(plan && plan !== best ? plan.missing.filter((m) => (best!.missing.find((b) => b.typeId === m.typeId)?.quantity ?? 0) < m.quantity) : []);
+  const nowhere = $derived(plan?.missing.filter((m) => !skipped.includes(m)) ?? []);
+  const named = (missing: CartPlan['missing']) => missing.map((m) => `${int(m.quantity)} × ${game.typeName(m.typeId)}`).join(', ');
 
   let names = $state.raw<Map<number, Spot>>(new Map());
   const stations = $derived((plan?.stops ?? []).map((s) => s.station).sort().join());
@@ -85,7 +90,10 @@
           </li>
         {/each}
       </ul>
-      <div class="options"><NearOptions /></div>
+      <div class="options">
+        <NearOptions />
+        <label class="field"><span>{t.market.cart.jumpCost}</span><select class="input" bind:value={settings.cartJumpCost}>{#each JUMP_COSTS as value (value)}<option {value}>{value ? t.market.cart.perJump(isk(value)) : t.market.cart.priceOnly}</option>{/each}</select></label>
+      </div>
       <div class="add">
         <button class="btn primary" onclick={() => cart.search()} disabled={cart.searching || !origin.system}>{cart.searching ? t.market.cart.reading(Math.floor(cart.progress * 100)) : cart.found && !cart.stale ? t.market.cart.again(ago(cart.found.at)) : t.market.cart.search}</button>
         {#if cart.stale && !cart.searching}<p class="dim small">{t.market.cart.stale}</p>{/if}
@@ -96,8 +104,8 @@
         {#if plan}
           {#if plans.length > 1}
             <div class="plans" role="group" aria-label={t.market.cart.stopsLabel}>
-              {#each plans as p (p.stops.length)}
-                <button class={['btn', { on: p === plan }]} aria-pressed={p === plan} onclick={() => (cart.chosen = p.stops.length)}><span>{t.market.cart.stops(p.stops.length)}</span><b class="bright">{isk(p.cost)}</b>{#if p.missing.length}<span class="warn small">{t.market.cart.incomplete}</span>{/if}</button>
+              {#each plans as p (planKey(p))}
+                <button class={['btn', { on: p === plan }]} aria-pressed={p === plan} onclick={() => (cart.chosen = planKey(p))}><span>{t.market.cart.stops(p.stops.length)}</span><b class="bright">{isk(p.cost)}</b><span class="small">{t.market.buy.jumps(p.jumps)}</span>{#if p.missing.length}<span class="warn small">{t.market.cart.incomplete}</span>{/if}</button>
               {/each}
             </div>
           {/if}
@@ -105,7 +113,7 @@
             {const system = $derived(systemOf(stop))}
             <div class="stop">
               <div class="row">
-                <span class="grow"><b class="bright">{i + 1}.</b> <Sec value={system.security} /> <span class="bright">{system.name}</span> <span class="dim small">{stop.jumps ? t.market.buy.jumps(stop.jumps) : t.market.buy.here}</span>{#if system.band !== 'high'} <Score score={intel.scoreOf(system.index)} />{/if}</span>
+                <span class="grow"><b class="bright">{i + 1}.</b> <Sec value={system.security} /> <span class="bright">{system.name}</span> <span class="dim small">{i ? t.market.cart.further(stop.jumps) : stop.jumps ? t.market.buy.jumps(stop.jumps) : t.market.buy.here}</span>{#if system.band !== 'high'} <Score score={intel.scoreOf(system.index)} />{/if}</span>
                 <b class="bright num">{isk(stop.cost)}</b>
               </div>
               <p class="dim small">{names.get(stop.station)?.name ?? '…'}</p>
@@ -113,10 +121,11 @@
               <button class="btn" title={t.market.cart.copyHint} onclick={() => copy(stop)}><Icon name="copy" size={15} />{t.market.cart.copy}</button>
             </div>
           {/each}
-          {#if plan.missing.length}<p class="note warn small">{t.market.cart.missing(plan.missing.map((m) => `${int(m.quantity)} × ${game.typeName(m.typeId)}`).join(', '))}</p>{/if}
+          {#if nowhere.length}<p class="note warn small">{t.market.cart.missing(named(nowhere))}</p>{/if}
+          {#if skipped.length}<p class="note warn small">{t.market.cart.skipped(named(skipped))}</p>{/if}
           <div class="add total">
-            <div class="row"><span class="grow">{t.market.buy.total}</span><b class="bright">{isk(plan.cost)}</b></div>
-            <button class="btn" onclick={() => travelTo({ stops: plan.stops.map((s) => ({ system: systemOf(s) })) }, origin.system!.index)} disabled={plan.stops.every((s) => !s.jumps)}><Icon name="explore" size={15} />{t.market.buy.go}</button>
+            <div class="row"><span class="grow">{t.market.buy.total} <span class="dim small">{plan.jumps ? t.market.buy.jumps(plan.jumps) : t.market.buy.here}</span></span><b class="bright">{isk(plan.cost)}</b></div>
+            <button class="btn" onclick={() => travelTo({ stops: plan.stops.map((s) => ({ system: systemOf(s) })) }, origin.system!.index)} disabled={!plan.jumps}><Icon name="explore" size={15} />{t.market.buy.go}</button>
           </div>
         {:else}<p class="empty">{t.market.cart.none}</p>{/if}
       {/if}

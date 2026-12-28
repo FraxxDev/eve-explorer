@@ -8,7 +8,7 @@ import type { Language } from '../lib/i18n/index.ts';
  * Comandi nuovi, segnati con un triangolo giallo (NewMark.svelte) finché l'utente non ci passa sopra col mouse.
  * Quando una novità è vecchia si toglie da qui, insieme al suo `<NewMark />`.
  */
-export const MARKS = ['roads', 'legend', 'cart'] as const;
+export const MARKS = ['trip', 'legend', 'cart', 'fitCart'] as const;
 export type Mark = (typeof MARKS)[number];
 
 export interface News {
@@ -19,6 +19,22 @@ export interface News {
 }
 
 export const NEWS: News[] = [
+  {
+    id: 8,
+    date: '2026-12-28',
+    items: {
+      it: [
+        { title: 'Esplora più ordinata', text: 'La scheda Viaggio raccoglie partenza, destinazione e strada più sicura o più rapida, valide per ogni viaggio. I giri in nullsec hanno una scheda loro, che puoi chiudere.' },
+        { title: 'Dal Fit al carrello', text: 'Nella scheda Costo del Fit un clic mette nel carrello nave, moduli, rig, droni, cariche e stiva.' },
+        { title: 'Il carrello conta anche la strada', text: 'Una fermata in più compare solo se il risparmio vale i salti. Scegli tu quanto, e vedi i salti di ogni piano accanto al prezzo.' },
+      ],
+      en: [
+        { title: 'A tidier Explore', text: 'The Trip panel holds start, destination and safer or faster path, valid for every journey. Nullsec tours have a panel of their own, which you can fold.' },
+        { title: 'From Fit to cart', text: 'In the Cost panel of Fit, one click puts ship, modules, rigs, drones, charges and cargo in the cart.' },
+        { title: 'The cart counts the travel too', text: 'One more stop appears only if the savings are worth the jumps. You choose how much, and see the jumps of each plan next to the price.' },
+      ],
+    },
+  },
   {
     id: 7,
     date: '2026-12-28',
@@ -32,13 +48,13 @@ export const NEWS: News[] = [
     date: '2026-12-28',
     items: {
       it: [
-        { title: 'Strada più sicura o più rapida', text: 'Scegli tu in Pianifica il giro o nella Rotta: giri proposti e rotta attiva si ricalcolano subito.' },
+        { title: 'Strada più sicura o più rapida', text: 'Scegli tu nella scheda Viaggio di Esplora: giri proposti e rotta attiva si ricalcolano subito.' },
         { title: '"Rotta qui" parte da dove dici tu', text: 'Usa sempre la Partenza che hai impostato, anche se c\'è già un\'altra rotta.' },
         { title: 'Scheda del sistema sempre in vista', text: 'Quando clicchi un sistema sulla mappa, la sua scheda passa davanti a quella della rotta.' },
         { title: 'Triangolo giallo sulle novità', text: 'Segna i comandi nuovi e sparisce quando ci passi sopra col mouse. Lo trovi anche nella legenda, che ora si apre dal pulsante "Legenda" sopra la mappa.' },
       ],
       en: [
-        { title: 'Safer or faster path', text: 'Choose in Plan a trip or in the Route: suggested trips and the active route are recalculated at once.' },
+        { title: 'Safer or faster path', text: 'Choose in the Trip panel of Explore: suggested tours and the active route are recalculated at once.' },
         { title: '"Route here" starts where you say', text: 'It always uses the Start you have set, even if there is already another route.' },
         { title: 'System panel always in view', text: 'When you click a system on the map, its panel comes in front of the route.' },
         { title: 'Yellow triangle on new features', text: 'It marks new controls and goes away when you move the mouse over it. It is in the legend too, which now opens from the "Legend" button above the map.' },
@@ -58,7 +74,7 @@ export const NEWS: News[] = [
     date: '2026-12-28',
     items: {
       it: [
-        { title: 'Giri sempre diversi', text: 'Ogni ricerca propone zone nuove, tra quelle abbastanza sicure, e considera molte regioni che prima restavano fuori. Se preferisci sempre i giri col punteggio più alto, spegni l\'opzione in Pianifica il giro.' },
+        { title: 'Giri sempre diversi', text: 'Ogni ricerca propone zone nuove, tra quelle abbastanza sicure, e considera molte regioni che prima restavano fuori. Se preferisci sempre i giri col punteggio più alto, spegni l\'opzione in Giri in nullsec.' },
         { title: 'Più sistemi per giro', text: 'I giri passano da più sistemi nullsec diversi e, se è altrettanto sicuro, tornano da un\'altra strada. Accanto a ogni giro vedi quanti sono.' },
         { title: 'Salti nel Mercato', text: 'Accanto a ogni hub e agli ordini aperti trovi quanti salti ci sono da dove sei.' },
       ],
@@ -115,14 +131,14 @@ export const NEWS: News[] = [
     items: {
       it: [
         { title: 'Autopilota', text: 'In highsec il gioco riceve una destinazione sola e non si ferma più a ogni salto. Sotto la rotta scegli fin dove usarlo.' },
-        { title: 'Sistemi già visitati', text: 'I giri nuovi non ripropongono le tappe in cui sei stato da poco. In «Pianifica il giro» scegli per quanto tempo.' },
+        { title: 'Sistemi già visitati', text: 'I giri nuovi non ripropongono le tappe in cui sei stato da poco. In «Giri in nullsec» scegli per quanto tempo.' },
         { title: 'Vendi', text: 'I risultati restano quando cambi sezione, un avviso segnala se sono vecchi e leggi perché dividere il carico non conviene.' },
         { title: 'Inglese', text: 'L\'app è anche in inglese: scegli la lingua nella barra in alto.' },
         { title: 'Kill in diretta', text: 'Corretto un errore che portava zKillboard a bloccarle.' },
       ],
       en: [
         { title: 'Autopilot', text: 'In highsec the game gets a single destination and no longer stops at every jump. Choose how far to use it below the route.' },
-        { title: 'Visited systems', text: 'New trips skip the stops you visited recently. Choose for how long in "Plan a trip".' },
+        { title: 'Visited systems', text: 'New trips skip the stops you visited recently. Choose for how long in "Nullsec tours".' },
         { title: 'Sell', text: 'Results stay when you switch section, a notice tells you when they are old, and you can read why splitting your cargo is not worth it.' },
         { title: 'English', text: 'The app now speaks English too: pick the language in the top bar.' },
         { title: 'Live kills', text: 'Fixed an error that made zKillboard block them.' },

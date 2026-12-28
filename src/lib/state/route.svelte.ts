@@ -34,6 +34,8 @@ class Route {
   /** Punto di `path` in cui inizia il ritorno. */
   turn = $state(Infinity);
   planning = $state(false);
+  /** L'attesa in corso è la ricerca di un giro, non il controllo di una rotta. */
+  touring = $state(false);
   status = $state('');
 
   /** Numero dell'ultima verifica avviata: solo quella chiude l'attesa. */
@@ -45,7 +47,7 @@ class Route {
   async plan(): Promise<void> {
     const start = game.graph.get(settings.startSystem);
     if (!start || this.planning) return;
-    this.planning = true;
+    this.planning = this.touring = true;
     const variety = settings.varyTours ? { seed: Math.floor(Math.random() * 2 ** 31), seen: settings.seenTours } : undefined;
     try {
       this.status = t.route.readingTraffic;
@@ -68,7 +70,7 @@ class Route {
     } catch (error) {
       notifyError(error, t.route.planning);
     } finally {
-      this.planning = false;
+      this.planning = this.touring = false;
       this.status = '';
     }
   }

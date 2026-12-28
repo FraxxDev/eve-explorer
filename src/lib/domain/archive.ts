@@ -48,5 +48,8 @@ export class Archive {
   isShipGroup = (group: string): boolean => this.shipGroups.has(group);
   typeName = (id: number): string => this.names.get(id) ?? this.skills[id] ?? `#${id}`;
   typeVolume = (id: number): number => this.volumes.get(id) ?? 0;
+  /** Quante cariche entrano in un modulo. Il margine corregge gli arrotondamenti, come 0,8 / 0,1. */
+  loadOf = (moduleId: number, chargeId: number): number =>
+    Math.max(1, Math.floor((this.modules.get(moduleId)?.capacity ?? 0) / (this.charges.get(chargeId)?.volume || Infinity) + 1e-6));
   typeId = (name: string): number | undefined => this.ids.get(name.toLowerCase());
 }

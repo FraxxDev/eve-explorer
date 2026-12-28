@@ -12,12 +12,13 @@ export interface HubQuote {
   missing: number[];
 }
 
-export function shoppingList(fit: Fit): Map<number, number> {
+/** Tutto ciò che serve per montare il fit, nave compresa. `loadOf` dice quante cariche entrano in un modulo. */
+export function shoppingList(fit: Fit, loadOf: (moduleId: number, chargeId: number) => number): Map<number, number> {
   const list = new Map([[fit.ship.type_id, 1]]);
   const add = (id: number, quantity: number) => list.set(id, (list.get(id) ?? 0) + quantity);
   for (const item of fit.items) {
     add(item.type_id, item.quantity ?? 1);
-    if (item.charge) add(item.charge.type_id, item.slot.type === 'high' ? 8 : 1);
+    if (item.charge) add(item.charge.type_id, loadOf(item.type_id, item.charge.type_id));
   }
   return list;
 }

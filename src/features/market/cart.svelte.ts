@@ -1,12 +1,13 @@
 /** Carrello della spesa: cosa comprare, ordini letti e piani proposti. Resta disponibile cambiando sezione. */
 import { ordersFor } from '../../lib/api/esi.ts';
-import { planCart, shortestRound, type CartPlan } from '../../lib/domain/buying.ts';
+import { go } from '../../app/router.svelte.ts';
+import { planCart, type CartPlan } from '../../lib/domain/buying.ts';
 import type { Order } from '../../lib/domain/market.ts';
 import { t } from '../../lib/i18n/index.ts';
 import { game } from '../../lib/state/game.svelte.ts';
 import { explain } from '../../lib/state/personal.svelte.ts';
 import { settings } from '../../lib/state/settings.svelte.ts';
-import { bandCost, near } from './near.svelte.ts';
+import { near } from './near.svelte.ts';
 import { origin } from './origin.svelte.ts';
 
 const MAX_STOPS = 3;
@@ -20,6 +21,9 @@ interface Found {
   at: number;
 }
 
+/** Riconosce un piano anche dopo un ricalcolo. */
+export const planKey = (plan: CartPlan): string => plan.stops.map((s) => s.station).sort().join();
+
 class Cart {
   /** Con un oggetto aperto il carrello prende il posto di "Compra vicino" e del calcolatore: insieme non ci stanno. */
   open = $state(false);
@@ -28,8 +32,8 @@ class Cart {
   progress = $state(0);
   failure = $state('');
   found = $state.raw<Found | undefined>();
-  /** Fermate del piano scelto; se manca, il primo che trova più roba. */
-  chosen = $state<number | undefined>();
+  /** Stazioni del piano scelto a mano (vedi `planKey`); se manca, il più conveniente. */
+  chosen = $state<string | undefined>();
 
   volume = $derived(settings.cart.reduce((sum, l) => sum + game.typeVolume(l.typeId) * l.quantity, 0));
   /** Oggetti o zone cambiati dopo la ricerca. Le sole quantità si ricalcolano senza rileggere gli ordini. */
@@ -37,20 +41,20 @@ class Cart {
   plans = $derived.by((): CartPlan[] => {
     const { found } = this;
     if (!found || this.stale || !origin.system) return [];
-    const trees = new Map<number, Int32Array>();
-    const hops = (a: number, b: number) => {
-      let tree = trees.get(a);
-      if (!tree) trees.set(a, (tree = game.graph.explore(game.graph.get(a)!.index, { costOf: bandCost() }).hops));
-      const jumps = tree[game.graph.get(b)!.index];
-      return jumps < 0 ? Infinity : jumps;
-    };
-    return planCart(settings.cart, (type) => found.orders.get(type) ?? [], near.jumpsTo, settings.buyJumps, MAX_STOPS)
-      .map((plan) => ({ ...plan, stops: shortestRound(plan.stops, origin.system!.id, hops) }));
+    return planCart(settings.cart, (type) => found.orders.get(type) ?? [], {
+      from: origin.system.id, hops: near.hops, maxJumps: settings.buyJumps, maxStops: MAX_STOPS, jumpCost: settings.cartJumpCost,
+    });
   });
-  plan = $derived.by((): CartPlan | undefined => {
-    const most = Math.max(...this.plans.map((p) => p.found));
-    return this.plans.find((p) => p.stops.length === this.chosen) ?? this.plans.find((p) => p.found > most - 1e-9);
-  });
+  best = $derived(this.plans.find((p) => p.best));
+  plan = $derived(this.plans.find((p) => planKey(p) === this.chosen) ?? this.best);
+
+  /** Apre il carrello da qualunque sezione, anche se la scheda era nascosta. */
+  show(): void {
+    this.open = true;
+    const dock = settings.docks.market;
+    if (dock?.hidden?.includes('cart')) settings.docks.market = { ...dock, hidden: dock.hidden.filter((id) => id !== 'cart') };
+    go('market');
+  }
 
   add(typeId: number, quantity: number): void {
     const pieces = Math.max(1, Math.floor(quantity));

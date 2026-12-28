@@ -1,6 +1,5 @@
 <script lang="ts">
-  /** Strade più sicure o più rapide: cambiando, giri proposti e rotta si ricalcolano subito. */
-  import NewMark from '../../app/NewMark.svelte';
+  /** Strade più sicure o più rapide, in un punto solo perché valgono per ogni viaggio: cambiando, giri proposti e rotta si ricalcolano subito. */
   import type { RoadStyle } from '../../lib/domain/planner.ts';
   import { t } from '../../lib/i18n/index.ts';
   import { route } from '../../lib/state/route.svelte.ts';
@@ -15,5 +14,4 @@
   {#each STYLES as style (style)}
     <button class={['btn', { on: settings.roads === style }]} aria-pressed={settings.roads === style} disabled={route.planning} onclick={() => route.changeRoads(style)}>{t.explore.roads[style]}</button>
   {/each}
-  <NewMark id="roads" />
 </div>

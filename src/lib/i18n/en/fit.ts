@@ -64,6 +64,12 @@ export const fit: typeof it = {
     missing: (n) => (n === 1 ? '1 item not for sale' : `${n} items not for sale`),
     allAvailable: 'Everything available',
     notForSale: 'not for sale',
+    toCart: 'Put it all in the cart',
+    openCart: 'Go to the cart',
+    addAnother: 'Another',
+    addAnotherHint: 'Adds a second identical fit to the cart',
+    added: (name, n) => `${name} is in the cart, ship included: ${n === 1 ? '1 item' : `${n} different items`}`,
+    leftOut: (names) => `Left out, the market does not sell them: ${names}`,
   },
   ring: {
     label: 'Ship slots',

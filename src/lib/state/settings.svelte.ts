@@ -26,6 +26,8 @@ const DEFAULTS = {
   homeSystem: 30000142,
   /** Tiene pronta la strada di casa dalla posizione attuale. */
   autoHome: false,
+  /** Scheda dei giri in nullsec aperta: chi usa l'app per altro la trova chiusa. */
+  toursOpen: false,
   maxJumps: 25,
   stops: 6,
   minScore: 70,
@@ -69,6 +71,11 @@ const DEFAULTS = {
   /** Dove cercare chi vende vicino: salti e tipo di sistemi. */
   buyJumps: 10,
   buyBand: 'high' as 'high' | 'any',
+  /**
+   * ISK che un salto in più deve far risparmiare, nel carrello. Scelto a mano, non misurato: circa un minuto di
+   * viaggio per chi guadagna una quindicina di milioni l'ora.
+   */
+  cartJumpCost: 250_000,
   /** Parte aperta della Produzione. */
   productionTab: 'planets' as 'planets' | 'industry' | 'mining',
   /** Tassa mostrata dall'ufficio doganale, in percentuale. */
@@ -129,9 +136,10 @@ export const settings = $state<Settings>(structuredClone(DEFAULTS));
 /** Falso se è la prima apertura: non c'era ancora niente di salvato. */
 export async function loadSettings(): Promise<boolean> {
   const saved = await db.get<Partial<Settings>>('settings', 'main');
+  // Chi usava già l'app ritrova aperti i giri in nullsec.
   // Le preferenze di versioni vecchie che non esistono più si perdono qui.
   const known = Object.entries(saved ?? {}).filter(([key]) => key in DEFAULTS);
-  Object.assign(settings, saved?.startSystem && { homeSystem: saved.startSystem }, Object.fromEntries(known), { language });
+  Object.assign(settings, saved?.startSystem && { homeSystem: saved.startSystem }, saved && { toursOpen: true }, Object.fromEntries(known), { language });
   return !!saved;
 }
 

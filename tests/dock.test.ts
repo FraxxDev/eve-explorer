@@ -86,8 +86,10 @@ test('schede: una disposizione salvata sopravvive agli aggiornamenti', () => {
   const saved = float({ ...start(), hidden: ['osservati', 'vecchia'] }, 'calcolo', { x: 1, y: 2, w: 300, h: 300 });
   saved.columns = [{ panels: [{ id: 'grafico' }, { id: 'vecchia' }] }, { width: 300, panels: [{ id: 'catalogo' }] }];
   const now = reconcile(saved, COLUMNS);
-  assert.deepEqual(now.columns.map((c) => c.panels.map((p) => p.id)), [['grafico', 'prezzi'], ['catalogo', 'osservati']]);
+  assert.deepEqual(now.columns.map((c) => c.panels.map((p) => p.id)), [['prezzi', 'grafico'], ['catalogo', 'osservati']]);
   assert.deepEqual([Object.keys(now.floats), now.hidden], [['calcolo'], ['osservati']]);
   assert.deepEqual(reconcile({ x: [1, 2] } as never, COLUMNS), start());
   assert.deepEqual(reconcile(undefined, COLUMNS), start());
+  const older: DockLayout = { columns: [{ width: 300, panels: [{ id: 'osservati' }] }, { panels: [{ id: 'prezzi' }] }, { width: 360, panels: [{ id: 'calcolo' }] }], floats: {}, hidden: [] };
+  assert.deepEqual(reconcile(older, COLUMNS).columns.map((c) => c.panels.map((p) => p.id)), [['catalogo', 'osservati'], ['prezzi', 'grafico'], ['calcolo']], 'una scheda nuova entra al suo posto');
 });

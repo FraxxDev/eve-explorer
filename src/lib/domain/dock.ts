@@ -278,10 +278,14 @@ export function reconcile(saved: DockLayout | undefined, defaults: DockColumn[])
   const seen = new Set(Object.keys(saved.floats));
   const columns = saved.columns.map((c) => ({ ...c, panels: c.panels.filter((p) => known.has(p.id) && !seen.has(p.id) && seen.add(p.id)) })).filter((c) => c.hole || c.panels.length);
   for (const column of defaults) {
-    for (const { id } of column.panels) {
+    for (const [i, { id }] of column.panels.entries()) {
       if (seen.has(id)) continue;
       const home = columns.find((c) => (column.hole ? c.hole : c.panels.some((p) => column.panels.some((q) => q.id === p.id))));
-      if (home) home.panels.push({ id });
+      if (home) {
+        // Al suo posto: prima della scheda che la segue nella disposizione di partenza.
+        const next = home.panels.findIndex((p) => column.panels.slice(i + 1).some((q) => q.id === p.id));
+        home.panels.splice(next < 0 ? home.panels.length : next, 0, { id });
+      }
       else columns.push({ ...column, panels: [{ id }] });
     }
   }

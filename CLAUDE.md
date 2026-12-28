@@ -41,6 +41,7 @@ Leggi solo i file della riga che ti serve.
 | Salti nel Mercato: partenza / etichetta | `src/features/market/origin.svelte.ts` / `Jumps.svelte` |
 | "Compra vicino": conti / scheda | `src/lib/domain/buying.ts` / `src/features/market/BuyNearby.svelte` |
 | Carrello: conti / ricerca e piani / scheda; partenza e zona comuni con "Compra vicino" | `planCart` in `src/lib/domain/buying.ts` / `src/features/market/cart.svelte.ts` / `CartPanel.svelte`; `near.svelte.ts`, `NearOptions.svelte` |
+| Peso della strada nel carrello / dal Fit al carrello | `STOP_JUMPS` e `MOST` in `src/lib/domain/buying.ts`, `settings.cartJumpCost` / `src/features/fit/FitPrices.svelte`, `shoppingList` in `src/lib/fitting/pricing.ts` |
 | Nomi di stazioni e strutture | `src/lib/state/locations.ts` |
 | Hangar: conti / dati e ricerca / schede | `src/lib/domain/assets.ts` / `src/features/hangar/stock.svelte.ts` / `PlaceList.svelte`, `PlaceContents.svelte` |
 | Portafoglio: categorie, ordini superati / dati e archivio dei movimenti / schede | `src/lib/domain/wallet.ts` / `src/features/wallet/sources.ts` / `*Panel.svelte` |
@@ -50,6 +51,7 @@ Leggi solo i file della riga che ti serve.
 | Industria e mining: conti / schede | `src/lib/domain/industry.ts`, `mining.ts` / `src/features/production/industry/`, `mining/` |
 | Dati di progetti, minerali, colonie e skill | `convertProduction` e `training` in `src/lib/data/convert.ts`, `loadProduction` e `loadTraining` in `static.ts` |
 | Prezzi di molti oggetti insieme (Fuzzwork) | `src/lib/api/fuzzwork.ts` |
+| Esplora: scheda Viaggio (vale per ogni rotta) / Giri in nullsec (attività a parte, chiusa o aperta con `settings.toursOpen`) | `src/features/explore/TripPanel.svelte` / `PlannerPanel.svelte` |
 | Strada più sicura o più rapida: costi / pulsanti / ricalcolo | `roadCost` in `src/lib/domain/planner.ts` / `src/features/explore/RoadChoice.svelte` / `changeRoads` in `src/lib/state/route.svelte.ts` |
 | Tempeste metaliminali: zone / effetto sui giri | `src/lib/domain/storms.ts` / `stormCost` in `src/lib/domain/planner.ts` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
@@ -60,6 +62,7 @@ Leggi solo i file della riga che ti serve.
 | Cosa finisce agli utenti, pubblicazione | `scripts/bundle.py`, `.github/workflows/publish.yml` |
 
 ## Regole
+- Esplora serve a molte attività: ciò che vale per ogni viaggio sta in Viaggio, ciò che serve a una sola attività in una scheda sua, richiudibile.
 - `lib/domain` è logica pura, senza rete né Svelte: ogni modifica ha un test in `tests/`.
 - Le chiamate di rete stanno solo in `lib/api`, `lib/auth`, `lib/data`. Un nuovo dominio va aggiunto anche a `POLICY` in `vite.config.ts`.
 - Nessun testo visibile scritto nei componenti o nella logica: si usa `t.<sezione>.<voce>`, con italiano e inglese insieme. Frasi con numeri o plurali sono funzioni. Un test cerca l'italiano rimasto fuori da `src/lib/i18n`.
