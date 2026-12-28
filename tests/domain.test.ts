@@ -104,6 +104,43 @@ test('il pianificatore rispetta limiti ed esclusioni', () => {
   assert.equal(planTours(graph, () => 10, options).length, 0);
 });
 
+test('giri vari: cambiano a ogni ricerca, restano stabili con lo stesso seme e dentro i limiti', () => {
+  const options = { start: at('Hek'), maxJumps: 25, stops: 5, minScore: 60, avoid: new Set<number>(), wormholes: [], returnTrip: true };
+  const score = (i: number) => 80 + (i % 20);
+  const fixed = planTours(graph, score, options);
+  assert.deepEqual(planTours(graph, score, options), fixed, 'senza varietà il risultato è sempre lo stesso');
+  let seen: { region: string; gate: number; first: number }[][] = [];
+  const regions = new Set<string>();
+  for (let seed = 1; seed <= 6; seed++) {
+    const variety = { seed, seen };
+    const tours = planTours(graph, score, { ...options, variety });
+    assert.deepEqual(planTours(graph, score, { ...options, variety }), tours, 'stesso seme, stessi giri');
+    assert.equal(new Set(tours.map((t) => t.region)).size, 3, 'una regione per proposta');
+    for (const t of tours) {
+      assert.ok(t.travelJumps <= 25 && t.worst >= 60 && t.stops.length >= 3);
+      assert.equal(t.fresh, new Set(t.path.filter((i) => graph.systems[i].band === 'null' && graph.systems[i].pirate)).size);
+      for (let i = 1; i < t.path.length; i++) assert.ok(graph.neighbours[t.path[i - 1]].includes(t.path[i]));
+      regions.add(t.region);
+    }
+    seen = [tours.map(({ region, gate, first }) => ({ region, gate, first })), ...seen];
+  }
+  assert.ok(regions.size > new Set(fixed.map((t) => t.region)).size + 2, `${regions.size} regioni`);
+});
+
+test('giri vari: una strada molto più rischiosa resta fuori', () => {
+  const options = { start: at('Hek'), maxJumps: 25, stops: 4, minScore: 60, avoid: new Set<number>(), wormholes: [] };
+  const hot = new Set(graph.systems.filter((s) => s.region === 'Curse' || s.region === 'Great Wildlands').map((s) => s.index));
+  for (let seed = 1; seed <= 8; seed++) {
+    const tours = planTours(graph, (i) => (hot.has(i) ? 30 : 95), { ...options, variety: { seed, seen: [] } });
+    assert.ok(tours.length && tours.every((t) => !t.path.some((i) => hot.has(i))));
+  }
+});
+
+test('ogni costellazione raggiungibile viene considerata, non solo le prime 80 tappe', () => {
+  const far = planTours(graph, () => 90, { start: at('Amarr'), maxJumps: 35, stops: 6, minScore: 60, avoid: new Set(), wormholes: [], proposals: 999 });
+  assert.ok(new Set(far.map((t) => t.region)).size > 12);
+});
+
 test('le kill vicine abbassano il punteggio, sempre meno con la distanza', () => {
   const hot = at('Jita');
   const near = spreadHeat(graph, new Map([[hot, killHeat([kill()], calm.activity, NOW)]]));

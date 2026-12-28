@@ -24,6 +24,9 @@
   /** Tappe di ogni giro proposto che stanno in una tempesta elettrica. */
   const stormStops = $derived(route.tours.map((tour) => tour.stops.filter((i) => intel.electric.has(i)).length));
 
+  /** Con i limiti scelti le strade tranquille portano in poche regioni: non è l'app che si ripete. */
+  const regions = $derived(new Set(route.tours.map((tour) => tour.region)).size);
+
   async function plan() {
     await route.plan();
     if (route.path.length) view.focus(route.path);
@@ -54,6 +57,7 @@
     <label class="field"><span><Rich text={t.explore.planner.maxJumps(settings.maxJumps)} /> <Help about="maxJumps" /></span><input type="range" min="5" max="50" bind:value={settings.maxJumps} /></label>
     <label class="field"><span><Rich text={t.explore.planner.stops(settings.stops)} /> <Help about="stops" /></span><input type="range" min="3" max="12" bind:value={settings.stops} /></label>
     <label class="field"><span><Rich text={t.explore.planner.minScore(settings.minScore)} /> <Help about="minScore" /></span><input type="range" min="40" max="95" step="5" bind:value={settings.minScore} /></label>
+    <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.varyTours} /> {t.explore.planner.vary}</label><Help about="varyTours" /></div>
     <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.useWormholes} /> {t.explore.planner.wormholes}</label><Help about="wormholes" /></div>
     <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.returnTrip} /> {t.explore.planner.returnTrip}</label><Help about="returnTrip" /></div>
     <div class="field">
@@ -100,19 +104,20 @@
         {/each}
       </div>
     {/if}
-    <button class="btn primary" onclick={plan} disabled={route.planning || !start}>{route.planning ? t.explore.planner.computing : t.explore.planner.find}</button>
+    <button class="btn primary" onclick={plan} disabled={route.planning || !start}>{route.planning ? t.explore.planner.computing : !settings.varyTours ? t.explore.planner.find : route.tours.length ? t.explore.planner.findOthers : t.explore.planner.findVaried}</button>
     {#if route.status}<p class="dim small" role="status">{route.status}</p>{/if}
   </div>
   {#if route.tours.length}
     <h3 class="tours-title">{t.explore.planner.tours} <Help about="tours" /></h3>
     {#if settings.electricStorms === 'seek' && intel.stormsKnown && !route.tours.some((tour) => tour.stops.some((i) => intel.electric.get(i) === 'core'))}<p class="tours-note dim small">{t.explore.planner.noStormStops}</p>{/if}
+    {#if settings.varyTours && !route.planning && regions < 3}<p class="tours-note dim small">{t.explore.planner.fewRegions(regions)}</p>{/if}
     <div class="list tours">
       {#each route.tours as tour, i (i)}
         <button class={['item tour', { on: route.selected === i }]} onclick={() => choose(i)}>
           <Score score={tour.averageScore} />
           <span class="grow">
             <b class="bright">{game.graph.systems[tour.entry].name}</b> <span class="dim">{tour.region}</span><br />
-            <span class="small dim">{t.explore.planner.tourSummary(tour.travelJumps, tour.stops.length)}{#if tour.returnJumps}{' '}{t.explore.planner.tourReturn(tour.returnJumps)}{/if} · {tour.pirate}{#if stormStops[i]}{' '}<span class="storm-name electric">{t.explore.planner.tourStorm(stormStops[i])}</span>{/if}</span>
+            <span class="small dim">{t.explore.planner.tourSummary(tour.travelJumps, tour.stops.length)}{#if tour.returnJumps}{' '}{t.explore.planner.tourReturn(tour.returnJumps)}{/if} · {t.explore.planner.tourFresh(tour.fresh)} · {tour.pirate}{#if stormStops[i]}{' '}<span class="storm-name electric">{t.explore.planner.tourStorm(stormStops[i])}</span>{/if}</span>
           </span>
           {#if tour.worst < 50}<span class="bad" title={t.explore.planner.worst(Math.round(tour.worst))}><Icon name="warn" /></span>{/if}
         </button>

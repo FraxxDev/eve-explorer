@@ -1,7 +1,7 @@
 /** Rotta attiva, proposte del pianificatore e avanzamento. */
 import { t } from '../i18n/index.ts';
 import { afterMove, autopilotGoal, gameCost, joinedBy, worthSwitching, type LegOptions } from '../domain/homing.ts';
-import { planTours, stormCost, travelCost, type StormChoice, type Tour } from '../domain/planner.ts';
+import { planTours, stormCost, travelCost, type StormChoice, type Tour, type Variety } from '../domain/planner.ts';
 import { game } from './game.svelte.ts';
 import { intel } from './intel.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
@@ -12,6 +12,8 @@ import { forgetVisit, markVisited, visitedIndexes } from './visits.ts';
 const REFINEMENTS = 10;
 const MAX_REGIONS = 10;
 const HOME_REFINEMENTS = 4;
+/** Ricerche ricordate per non riproporre le stesse zone. */
+const SEEN_SEARCHES = 8;
 /** Oltre questa distanza un sistema non è più "vicino" alla rotta. */
 const NEARBY = 5;
 /** Peso in più di ogni salto verso casa: a rischio quasi uguale vince la strada più corta. */
@@ -44,19 +46,21 @@ class Route {
     const start = game.graph.get(settings.startSystem);
     if (!start || this.planning) return;
     this.planning = true;
+    const variety = settings.varyTours ? { seed: Math.floor(Math.random() * 2 ** 31), seen: settings.seenTours } : undefined;
     try {
       this.status = t.route.readingTraffic;
       await intel.refresh();
       if (settings.useWormholes) await intel.refreshWormholes();
-      this.show(this.compute(start.index));
+      this.show(this.compute(start.index, variety));
       const failed = new Set<number>();
       for (let round = 0; round < REFINEMENTS; round++) {
         const missing = this.regionsToCheck(this.tours).filter((r) => !intel.hasRegion(r) && !failed.has(r)).slice(0, MAX_REGIONS);
         if (!missing.length) break;
         this.status = t.route.checkingRegions(missing.length);
         await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => failed.add(r))));
-        this.show(this.compute(start.index));
+        this.show(this.compute(start.index, variety));
       }
+      if (variety && this.tours.length) settings.seenTours = [this.tours.map(({ region, gate, first }) => ({ region, gate, first })), ...settings.seenTours].slice(0, SEEN_SEARCHES);
       if (failed.size) notify(t.route.failedRegions(failed.size), 'warn');
       if (!this.tours.length) {
         notify(t.route.noTours(visitedIndexes().size > 0), 'warn');
@@ -317,11 +321,11 @@ class Route {
     };
   }
 
-  private compute(start: number): Tour[] {
+  private compute(start: number, variety?: Variety): Tour[] {
     return planTours(game.graph, intel.scoreOf, {
       start, maxJumps: settings.maxJumps, stops: settings.stops, minScore: settings.minScore,
       avoid: this.avoided(), skip: visitedIndexes(), wormholes: settings.useWormholes ? intel.wormholes : [],
-      returnTrip: settings.returnTrip, storms: this.storms,
+      returnTrip: settings.returnTrip, storms: this.storms, variety,
     });
   }
 

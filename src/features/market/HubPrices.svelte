@@ -8,6 +8,7 @@
   import Help from '../../lib/ui/Help.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import TypeIcon from '../../lib/ui/TypeIcon.svelte';
+  import Jumps from './Jumps.svelte';
   import { pieces, type ItemData } from './item.svelte.ts';
   import { isWatched, market, toggleWatch } from './market.svelte.ts';
 
@@ -33,7 +34,7 @@
       {#each data.list as b (b.hub.name)}
         {const on = $derived(b.hub.name === market.hub.name)}
         <tr class={{ on }} onclick={choice ? () => (settings.marketHub = b.hub.name) : undefined}>
-          <td>{#if choice}<button class="link" aria-pressed={on}>{b.hub.name}</button>{:else}{b.hub.name}{/if}</td>
+          <td>{#if choice}<button class="link" aria-pressed={on}>{b.hub.name}</button>{:else}{b.hub.name}{/if} <Jumps system={b.hub.system} /></td>
           <td class="num bright">{#if b.sell[0]}{price(b.sell[0].price)}{#if choice && b.sell[0].price === cheapest} <span class="tag good">{t.market.hubs.lowest}</span>{/if}{:else}<span class="dim">–</span>{/if}</td><td class="num">{int(pieces(b.sell))}</td>
           <td class="num bright">{#if b.buy[0]}{price(b.buy[0].price)}{#if choice && b.buy[0].price === richest} <span class="tag good">{t.market.hubs.highest}</span>{/if}{:else}<span class="dim">–</span>{/if}</td><td class="num">{int(pieces(b.buy))}</td>
         </tr>

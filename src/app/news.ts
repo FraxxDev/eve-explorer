@@ -13,6 +13,22 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    id: 4,
+    date: '2026-12-28',
+    items: {
+      it: [
+        { title: 'Giri sempre diversi', text: 'Ogni ricerca propone zone nuove, tra quelle abbastanza sicure, e considera molte regioni che prima restavano fuori. Se preferisci sempre i giri col punteggio più alto, spegni l\'opzione in Pianifica il giro.' },
+        { title: 'Più sistemi per giro', text: 'I giri passano da più sistemi nullsec diversi e, se è altrettanto sicuro, tornano da un\'altra strada. Accanto a ogni giro vedi quanti sono.' },
+        { title: 'Salti nel Mercato', text: 'Accanto a ogni hub e agli ordini aperti trovi quanti salti ci sono da dove sei.' },
+      ],
+      en: [
+        { title: 'Different tours every time', text: 'Each search suggests new areas among the ones that are safe enough, and looks at many regions that used to be left out. If you would rather always see the highest scores, turn the option off in the tour planner.' },
+        { title: 'More systems per tour', text: 'Tours go through more different nullsec systems and, when it is just as safe, come back by another road. Next to each tour you see how many there are.' },
+        { title: 'Jumps in the Market', text: 'Next to each hub and to the open orders you see how many jumps away it is.' },
+      ],
+    },
+  },
+  {
     id: 3,
     date: '2026-12-28',
     items: {

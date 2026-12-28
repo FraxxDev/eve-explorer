@@ -3,6 +3,7 @@
   import type { Level } from '../../lib/domain/market.ts';
   import { int, price } from '../../lib/ui/format.ts';
   import Help from '../../lib/ui/Help.svelte';
+  import Jumps from './Jumps.svelte';
   import { pieces, type ItemData } from './item.svelte.ts';
   import { market } from './market.svelte.ts';
 
@@ -22,7 +23,7 @@
 {/snippet}
 
 <section class="panel">
-  <header><h2>{t.market.panels.book} · {market.hub.name} <Help about="book" /></h2></header>
+  <header><h2>{t.market.panels.book} · {market.hub.name} <Jumps system={market.hub.system} /> <Help about="book" /></h2></header>
   <div class="body book">
     {#if data.book}
       {@render orders(t.market.book.sellers, data.book.sell, t.market.book.noSellers)}

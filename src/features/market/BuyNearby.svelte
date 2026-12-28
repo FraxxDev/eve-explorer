@@ -9,7 +9,6 @@
   import { intel } from '../../lib/state/intel.svelte.ts';
   import { locate, type Spot } from '../../lib/state/locations.ts';
   import { explain } from '../../lib/state/personal.svelte.ts';
-  import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
   import { dec, int, isk, price } from '../../lib/ui/format.ts';
@@ -20,6 +19,7 @@
   import { view } from '../explore/view.svelte.ts';
   import { cargo } from '../sell/cargo.svelte.ts';
   import { market } from './market.svelte.ts';
+  import { origin as start } from './origin.svelte.ts';
 
   const { item, tick }: { item: number; tick: number } = $props();
   const SHOWN = 12;
@@ -27,7 +27,7 @@
   const PAUSE = 300;
 
   const quantity = $derived(Math.max(1, Math.floor(market.buying ?? 1)));
-  const origin = $derived(game.graph.get(cargo.origin ?? pilot.systemId ?? settings.startSystem));
+  const origin = $derived(start.system);
   /** Salti contando solo i sistemi ammessi: con "solo highsec" anche la strada resta in highsec. */
   const tree = $derived(origin && game.graph.explore(origin.index, {
     maxHops: settings.buyJumps,
@@ -99,7 +99,7 @@
         {#each shown as s, i (s.station)}
           {const system = $derived(game.graph.get(s.systemId)!)}
           <tr>
-            <td><div><Sec value={system.security} /> <span class="bright">{system.name}</span> <span class="dim small">{s.jumps ? t.market.buy.jumps(s.jumps) : t.market.buy.here}</span>{#if system.band !== 'high'} <Score score={intel.scoreOf(system.index)} />{/if}</div>
+            <td><div><Sec value={system.security} /> <span class="bright">{system.name}</span> <span class="jumps dim small">{s.jumps ? t.market.buy.jumps(s.jumps) : t.market.buy.here}</span>{#if system.band !== 'high'} <Score score={intel.scoreOf(system.index)} />{/if}</div>
               <div class="dim small">{names.get(s.station)?.name ?? '…'}</div></td>
             <td class="num">{price(s.cost / s.pieces)}{#if s.pieces < quantity}<div class="warn small">{t.market.buy.only(int(s.pieces))}</div>{/if}</td>
             <td class="num bright">{isk(s.cost)}{#if i === 0 && s.pieces === quantity}<div><span class="tag good">{t.market.hubs.lowest}</span></div>{/if}</td>

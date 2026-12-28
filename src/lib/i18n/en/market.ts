@@ -46,6 +46,8 @@ export const market: typeof it = {
     dearest: 'Priciest first',
     cheapest: 'Cheapest first',
   },
+  jumpsFrom: (name) => `Jumps from ${name}, by the shortest road`,
+  viaHigh: (n) => `${n} in highsec`,
   hubs: {
     watch: 'Watch',
     unavailable: (reason) => `Market unavailable: ${reason}`,

@@ -26,7 +26,7 @@ Leggi solo i file della riga che ti serve.
 | Punteggio di sicurezza (pirati NPC: elenco in `config.ts`) | `src/lib/domain/risk.ts` |
 | Dati fissi del gioco, ricerca di oggetti e sistemi | `src/lib/domain/archive.ts`, caricati da `src/lib/state/game.svelte.ts` |
 | Ritorno a casa e rotta che segue la posizione | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
-| Scelta del giro | `src/lib/domain/planner.ts` |
+| Scelta del giro / varietà tra una ricerca e l'altra | `src/lib/domain/planner.ts` / `pickVaried` lì dentro, zone già proposte in `settings.seenTours` |
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |
 | Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
 | Elenco incollato in Vendi: lettura / cosa resta fuori | `parseCargo` in `src/lib/domain/market.ts` / `src/features/sell/LeftOut.svelte` |
@@ -36,6 +36,7 @@ Leggi solo i file della riga che ti serve.
 | Produzione: schede in alto | `src/features/production/ProductionPage.svelte` |
 | Pianeti: conti e resa degli estrattori / calcolatore / colonie vere e avvisi | `src/lib/domain/planets.ts` / `src/features/production/planets/planner.svelte.ts` / `src/lib/state/colonies.svelte.ts` |
 | Aprire un oggetto nel gioco: comando / icona / nome con i due collegamenti | `src/lib/state/game-window.ts` / `src/lib/ui/GameLink.svelte` / `src/features/market/ItemLink.svelte` |
+| Salti nel Mercato: partenza / etichetta | `src/features/market/origin.svelte.ts` / `Jumps.svelte` |
 | "Compra vicino": conti / scheda | `src/lib/domain/buying.ts` / `src/features/market/BuyNearby.svelte` |
 | Nomi di stazioni e strutture | `src/lib/state/locations.ts` |
 | Hangar: conti / dati e ricerca / schede | `src/lib/domain/assets.ts` / `src/features/hangar/stock.svelte.ts` / `PlaceList.svelte`, `PlaceContents.svelte` |

@@ -44,6 +44,8 @@ export const market = {
     dearest: 'Dal più caro',
     cheapest: 'Dal più economico',
   },
+  jumpsFrom: (name: string) => `Salti da ${name}, per la strada più corta`,
+  viaHigh: (n: number) => `${n} in highsec`,
   hubs: {
     watch: 'Osserva',
     unavailable: (reason: string) => `Mercato non disponibile: ${reason}`,

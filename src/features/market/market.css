@@ -17,8 +17,15 @@
   .trend > .body { display: flex; }
   .hub-table td { white-space: nowrap; }
   .hub-table.choice tbody tr { cursor: pointer; }
+  .jumps { white-space: nowrap; }
+  .hub-table .jumps { margin-left: var(--gap-1); }
   .hub-table .tag { margin-left: var(--gap-1); }
   .hub-table tr.on td { background: var(--accent-soft); }
+  @media (max-width: 720px) {
+    .hub-table .jumps, .hub-table .jumps span { display: block; margin-left: 0; }
+    .hub-table .jumps .dot { display: none; }
+    .hub-table .tag { display: block; width: fit-content; margin-left: auto; }
+  }
 
   :is(.calculator, .buy) .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
 
