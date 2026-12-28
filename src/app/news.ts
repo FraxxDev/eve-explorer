@@ -8,7 +8,7 @@ import type { Language } from '../lib/i18n/index.ts';
  * Comandi nuovi, segnati con un triangolo giallo (NewMark.svelte) finché l'utente non ci passa sopra col mouse.
  * Quando una novità è vecchia si toglie da qui, insieme al suo `<NewMark />`.
  */
-export const MARKS = ['roads', 'legend'] as const;
+export const MARKS = ['roads', 'legend', 'cart'] as const;
 export type Mark = (typeof MARKS)[number];
 
 export interface News {
@@ -19,6 +19,14 @@ export interface News {
 }
 
 export const NEWS: News[] = [
+  {
+    id: 7,
+    date: '2026-12-28',
+    items: {
+      it: [{ title: 'Carrello della spesa', text: 'Nel Mercato metti insieme tutto ciò che ti serve, anche incollando un elenco: l\'app trova dove comprarlo in una, due o tre fermate, prepara la rotta e copia la lista per Multibuy.' }],
+      en: [{ title: 'Shopping cart', text: 'In the Market, collect everything you need, or paste a list: the app finds where to buy it in one, two or three stops, prepares the route and copies the list for Multibuy.' }],
+    },
+  },
   {
     id: 6,
     date: '2026-12-28',

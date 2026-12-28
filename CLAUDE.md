@@ -40,6 +40,7 @@ Leggi solo i file della riga che ti serve.
 | Aprire un oggetto nel gioco: comando / icona / nome con i due collegamenti | `src/lib/state/game-window.ts` / `src/lib/ui/GameLink.svelte` / `src/features/market/ItemLink.svelte` |
 | Salti nel Mercato: partenza / etichetta | `src/features/market/origin.svelte.ts` / `Jumps.svelte` |
 | "Compra vicino": conti / scheda | `src/lib/domain/buying.ts` / `src/features/market/BuyNearby.svelte` |
+| Carrello: conti / ricerca e piani / scheda; partenza e zona comuni con "Compra vicino" | `planCart` in `src/lib/domain/buying.ts` / `src/features/market/cart.svelte.ts` / `CartPanel.svelte`; `near.svelte.ts`, `NearOptions.svelte` |
 | Nomi di stazioni e strutture | `src/lib/state/locations.ts` |
 | Hangar: conti / dati e ricerca / schede | `src/lib/domain/assets.ts` / `src/features/hangar/stock.svelte.ts` / `PlaceList.svelte`, `PlaceContents.svelte` |
 | Portafoglio: categorie, ordini superati / dati e archivio dei movimenti / schede | `src/lib/domain/wallet.ts` / `src/features/wallet/sources.ts` / `*Panel.svelte` |

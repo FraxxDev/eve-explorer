@@ -1,5 +1,6 @@
 <script lang="ts">
   /** Chi vende l'oggetto entro un certo numero di salti, dal totale più basso. */
+  import NewMark from '../../app/NewMark.svelte';
   import { go } from '../../app/router.svelte.ts';
   import { ordersFor } from '../../lib/api/esi.ts';
   import { sellersNear } from '../../lib/domain/buying.ts';
@@ -13,12 +14,14 @@
   import { settings } from '../../lib/state/settings.svelte.ts';
   import { dec, int, isk, price } from '../../lib/ui/format.ts';
   import Help from '../../lib/ui/Help.svelte';
+  import Icon from '../../lib/ui/Icon.svelte';
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
-  import SystemSearch from '../../lib/ui/SystemSearch.svelte';
   import { view } from '../explore/view.svelte.ts';
-  import { cargo } from '../sell/cargo.svelte.ts';
+  import { cart } from './cart.svelte.ts';
   import { market } from './market.svelte.ts';
+  import { near } from './near.svelte.ts';
+  import NearOptions from './NearOptions.svelte';
   import { origin as start } from './origin.svelte.ts';
 
   const { item, tick }: { item: number; tick: number } = $props();
@@ -28,17 +31,8 @@
 
   const quantity = $derived(Math.max(1, Math.floor(market.buying ?? 1)));
   const origin = $derived(start.system);
-  /** Salti contando solo i sistemi ammessi: con "solo highsec" anche la strada resta in highsec. */
-  const tree = $derived(origin && game.graph.explore(origin.index, {
-    maxHops: settings.buyJumps,
-    costOf: settings.buyBand === 'high' ? (i) => (game.graph.systems[i].band === 'high' ? 1 : Infinity) : undefined,
-  }));
-  const jumpsTo = $derived((id: number) => {
-    const target = game.graph.get(id);
-    const hops = target && tree ? tree.hops[target.index] : -1;
-    return hops < 0 ? Infinity : hops;
-  });
-  const regions = $derived(tree ? [...new Set(game.graph.systems.filter((s) => s.stations && tree.hops[s.index] >= 0).map((s) => s.regionId))].sort((a, b) => a - b).join() : '');
+  const { jumpsTo, regions } = $derived(near);
+  const inCart = $derived(settings.cart.find((l) => l.typeId === item)?.quantity);
 
   let answer = $state.raw<{ key: string; orders: Order[]; failed: number } | undefined>();
   let failure = $state('');
@@ -88,9 +82,8 @@
   <div class="body flush">
     <div class="options">
       <label class="field"><span>{t.market.buy.quantity}{quantity > 1 ? ` · ${dec(quantity * game.typeVolume(item))} m³` : ''}</span><input class="input" type="number" min="1" step="1" bind:value={market.buying} /></label>
-      <div class="field"><span>{t.market.calculator.from}</span><SystemSearch value={origin} placeholder={t.market.currentSystem} onpick={(s) => (cargo.origin = s.id)} /></div>
-      <label class="field"><span>{t.market.buy.within} <b class="bright">{t.market.buy.jumps(settings.buyJumps)}</b></span><input type="range" min="0" max="30" bind:value={settings.buyJumps} /></label>
-      <label class="field"><span>{t.market.buy.where}</span><select class="input" bind:value={settings.buyBand}><option value="high">{t.market.buy.onlyHigh}</option><option value="any">{t.market.buy.anywhere}</option></select></label>
+      <NearOptions />
+      <div class="row to-cart"><button class="btn grow" onclick={() => cart.add(item, quantity)}><Icon name="cart" size={15} />{inCart ? t.market.cart.addMore(int(inCart)) : t.market.cart.addThis}</button><button class="btn" onclick={() => (cart.open = true)}>{t.market.cart.open(settings.cart.length)}</button><NewMark id="cart" /></div>
     </div>
     {#if failure}<div class="note bad">{t.market.hubs.unavailable(failure)} <button class="link" onclick={() => attempt++}>{t.ui.retry}</button></div>{/if}
     {#if fresh?.failed}<p class="note warn small">{t.market.buy.partial(fresh.failed)}</p>{/if}

@@ -1,6 +1,7 @@
 /** Preferenze dell'utente, salvate automaticamente. */
 import type { Ore } from '../data/types.ts';
 import { db } from '../db.ts';
+import type { CartLine } from '../domain/buying.ts';
 import type { DockLayout } from '../domain/dock.ts';
 import type { Autopilot } from '../domain/homing.ts';
 import type { LogGroup } from '../domain/mining.ts';
@@ -63,6 +64,8 @@ const DEFAULTS = {
   /** Giorni riassunti nel Portafoglio; 0 per tutto ciò che è salvato. */
   walletDays: 30,
   marketHub: 'Jita',
+  /** Carrello del Mercato. */
+  cart: [] as CartLine[],
   /** Dove cercare chi vende vicino: salti e tipo di sistemi. */
   buyJumps: 10,
   buyBand: 'high' as 'high' | 'any',
