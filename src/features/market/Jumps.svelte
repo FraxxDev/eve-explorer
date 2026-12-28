@@ -7,4 +7,4 @@
   const far = $derived(origin.to(system));
 </script>
 
-{#if far}<span class="jumps dim small" title={t.market.jumpsFrom(origin.system!.name)}>{far.jumps ? t.market.buy.jumps(far.jumps) : t.market.buy.here}{#if far.high !== undefined}<span class="dot">{' · '}</span><span>{t.market.viaHigh(far.high)}</span>{/if}</span>{/if}
+{#if far}<span class="jumps dim small" title={t.market.jumpsFrom(origin.system!.name)}>{far.jumps ? t.market.atLeast(far.jumps) : t.market.buy.here}{#if far.high !== undefined}<span class="dot">{' · '}</span><span>{t.market.viaHigh(far.high)}</span>{/if}</span>{/if}

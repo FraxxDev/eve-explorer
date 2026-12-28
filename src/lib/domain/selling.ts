@@ -1,5 +1,5 @@
 /** Come vendere un oggetto: subito a chi compra, con un proprio ordine, o un po' e un po'. Logica pura. */
-import type { RoadStyle } from './planner.ts';
+import type { RoadRules } from './roads.ts';
 import { isLowball, type DayPrice, type Order } from './market.ts';
 
 const DAY = 86_400_000;
@@ -131,7 +131,8 @@ export interface SaleQuery {
   cargo: { typeId: number; quantity: number }[];
   origin: number;
   lowsec: boolean;
-  roads: RoadStyle;
+  /** Regole della strada con carico. */
+  roads: Pick<RoadRules, 'style' | 'minScore'>;
 }
 
 export type SaleChange = 'cargo' | 'origin' | 'lowsec' | 'roads';
@@ -140,5 +141,6 @@ export type SaleChange = 'cargo' | 'origin' | 'lowsec' | 'roads';
 export function changesSince(done: SaleQuery, now: SaleQuery): SaleChange[] {
   const before = new Map(done.cargo.map((c) => [c.typeId, c.quantity]));
   const sameCargo = before.size === now.cargo.length && now.cargo.every((c) => before.get(c.typeId) === c.quantity);
-  return [...(sameCargo ? [] : ['cargo' as const]), ...(done.origin === now.origin ? [] : ['origin' as const]), ...(done.lowsec === now.lowsec ? [] : ['lowsec' as const]), ...(done.roads === now.roads ? [] : ['roads' as const])];
+  const sameRoads = done.roads.style === now.roads.style && (now.roads.style !== 'safe' || done.roads.minScore === now.roads.minScore);
+  return [...(sameCargo ? [] : ['cargo' as const]), ...(done.origin === now.origin ? [] : ['origin' as const]), ...(done.lowsec === now.lowsec ? [] : ['lowsec' as const]), ...(sameRoads ? [] : ['roads' as const])];
 }

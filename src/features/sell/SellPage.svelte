@@ -9,6 +9,7 @@
   import { game } from '../../lib/state/game.svelte.ts';
   import { notify, notifyError } from '../../lib/state/notices.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
+  import { rulesOf } from '../../lib/state/roads.ts';
   import { route } from '../../lib/state/route.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
   import { dec, int } from '../../lib/ui/format.ts';
@@ -43,7 +44,7 @@
     }
   }
 
-  const query = $derived(origin && { cargo: parsed.lines, origin: origin.index, lowsec: settings.allowLowsecSale, roads: settings.roads });
+  const query = $derived(origin && { cargo: parsed.lines, origin: origin.index, lowsec: settings.allowLowsecSale, roads: rulesOf('cargo') });
   const search = () => origin && void sale.search(parsed.lines, origin.index);
 
   // Per stimare gli ordini serve lo storico, che si scarica solo se si accetta di aspettare.
@@ -71,7 +72,7 @@
 {#snippet results()}
   <section class="panel">
     <header><h2 class="grow">{t.sell.title} <Help about="selling" /></h2><span class="dim small">{t.sell.netHint}</span></header>
-    <div class="body flush">{#if markets && query && !searching}<StaleNote {markets} {query} onrefresh={search} />{/if}{#if result}<SplitNote {result} />{/if}<BuyerList buyers={result?.buyers ?? []} empty={markets ? t.sell.noBuyers : t.sell.pasteToCompare} ontravel={(b) => travelTo(b, markets!.origin)} /></div>
+    <div class="body flush">{#if markets && query && !searching}<StaleNote {markets} {query} onrefresh={search} />{/if}{#if result}<SplitNote {result} />{/if}<BuyerList buyers={result?.buyers ?? []} empty={result?.cutOff ? t.sell.cutOff : markets ? t.sell.noBuyers : t.sell.pasteToCompare} ontravel={(b) => travelTo(b, markets!.origin)} /></div>
   </section>
 {/snippet}
 

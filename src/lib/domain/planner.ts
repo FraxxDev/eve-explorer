@@ -1,6 +1,7 @@
 /** Cerca i giri nullsec più tranquilli partendo da un sistema. */
 import { RELIC_VALUE } from '../data/pirates.ts';
-import { StarGraph, type Band, type PathTree, type Wormhole } from './graph.ts';
+import { StarGraph, type Wormhole } from './graph.ts';
+import { isBelow, roadCost, travelCost, waysBetween, type RoadRules, type Ways } from './roads.ts';
 import type { StormMode, StormStrength } from './storms.ts';
 
 /** Tempeste elettriche: dove sono e se girarci al largo, non badarci o cercarle. */
@@ -35,8 +36,10 @@ export interface PlannerOptions {
   skip?: ReadonlySet<number>;
   wormholes: Wormhole[];
   storms?: StormChoice;
-  /** Strade più sicure (se manca) o con meno salti. */
-  roads?: RoadStyle;
+  /** Regole della strada d'andata e tra le tappe. */
+  roads?: RoadRules;
+  /** Regole del ritorno, con il bottino a bordo. */
+  homeRoads?: RoadRules;
   /** Aggiunge la strada per tornare alla partenza. */
   returnTrip?: boolean;
   /** Quante proposte restituire, ciascuna in una zona diversa. */
@@ -71,34 +74,6 @@ export interface Tour {
 }
 
 type ScoreOf = (index: number) => number;
-
-/**
- * Un sistema rischioso "costa" come una deviazione di più salti. Peso scelto ripianificando 24 ore
- * di kill vere (27/12/2026): tra gli stessi estremi, le strade con una kill nell'ora dopo scendono
- * dal 56% (la più corta) al 28%. Oltre 40 la strada si allunga senza diventare più sicura.
- */
-const DANGER_COST = 40;
-/**
- * In highsec si va quasi per la via più corta: nelle stesse 24 ore c'era una kill ogni 6800 salti,
- * contro 270 in lowsec e 310 in nullsec. Il peso, 25 volte più basso, serve solo tra strade simili.
- */
-const HIGHSEC_DANGER_COST = DANGER_COST / 25;
-
-export function travelCost(score: number, band: Band): number {
-  const danger = (100 - score) / 100;
-  return 1 + (band === 'high' ? HIGHSEC_DANGER_COST : DANGER_COST) * danger * danger;
-}
-
-/** Come si sceglie la strada: aggirando i pericoli, o con meno salti possibile. */
-export type RoadStyle = 'safe' | 'fast';
-/** Così piccolo che tutti i pericoli di una strada insieme non valgono un salto: decide solo a parità di salti. */
-const TIE_BREAK = 1e-4;
-
-/** Costo per entrare in un sistema, tempeste comprese, secondo il tipo di strada scelto. */
-export function roadCost(roads: RoadStyle, score: number, band: Band, storm = 0): number {
-  const cost = travelCost(score, band) + storm;
-  return roads === 'fast' ? 1 + (cost - 1) * TIE_BREAK : cost;
-}
 
 /**
  * Salti in più che si accettano, per ogni sistema, pur di aggirare una tempesta elettrica. Valore scelto
@@ -142,8 +117,6 @@ const SEEN_COST = 50;
 const SEEN_FADE = 0.75;
 /** Punti per ogni sistema nullsec nuovo toccato: più sistemi, più signature. */
 const FRESH_BONUS = 4;
-/** Salti in più accettati, per ogni sistema, pur di non ripassare al ritorno da dove si è già stati. */
-const REPEAT_COST = 3;
 /** Differenza massima, in salti per sistema, tra due strade che si considerano uguali. Il pericolo non cambia. */
 const ROAD_JITTER = 0.4;
 
@@ -155,24 +128,40 @@ function chance(seed: number, index: number): number {
   return ((h ^ (h >>> 15)) >>> 0) / 2 ** 32;
 }
 
+const ROADS: RoadRules = { style: 'safe', minScore: 0, cargo: false };
+const PROPOSALS = 3;
+const HOME_ROADS: RoadRules = { ...ROADS, cargo: true };
+
+const lowest = (tours: Tour[]): number => Math.min(...tours.map((t) => t.worst));
+
+/**
+ * Restare sopra la soglia può consumare i salti a disposizione: se così i giri sono pochi, o uno la viola comunque, si
+ * cerca anche senza soglia sulla strada e si tiene il risultato migliore. Misurato su 13 ore di kill vere (28/12/2026):
+ * da Jita con 25 salti e soglia 80 le ricerche con meno di 3 giri tornano dal 15% a zero, con lo stesso rischio.
+ */
 export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions): Tour[] {
-  const { start, maxJumps, minScore, avoid, wormholes, storms, variety } = options;
-  const fast = options.roads === 'fast';
-  const plain = roadsOf(graph, scoreOf, options);
+  const { roads = ROADS, proposals = PROPOSALS, minScore } = options;
+  const tours = searchTours(graph, scoreOf, options);
+  if (roads.style !== 'safe' || !roads.minScore || (tours.length >= proposals && lowest(tours) >= minScore)) return tours;
+  const wider = searchTours(graph, scoreOf, { ...options, roads: { ...roads, minScore: 0 } });
+  return wider.length > tours.length || (wider.length === tours.length && lowest(wider) > lowest(tours)) ? wider : tours;
+}
+
+function searchTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions): Tour[] {
+  const { start, maxJumps, minScore, avoid, wormholes, storms, variety, roads = ROADS, homeRoads = HOME_ROADS } = options;
   // Chi vuole arrivare prima non accetta salti in più per cambiare strada.
-  const roads = (seed?: number) => (seed === undefined || fast ? plain : (i: number) => plain(i) + ROAD_JITTER * chance(seed, i));
-  const costOf = roads(variety?.seed);
+  const extra = (i: number) => stormCost(storms, i) + (variety && roads.style !== 'fast' ? ROAD_JITTER * chance(variety.seed, i) : 0);
   const isTarget = (i: number) => {
     const s = graph.systems[i];
     return s.band === 'null' && s.pirate !== '' && !avoid.has(i) && !options.skip?.has(i) && !stormCost(storms, i) && scoreOf(i) >= minScore;
   };
 
-  const tree = graph.explore(start, { costOf, wormholes });
-  // Il ritorno usa solo i gate: un wormhole può chiudersi mentre si esplora.
-  const home = options.returnTrip ? (wormholes.length || variety ? graph.explore(start, { costOf: roads(variety && variety.seed + 1) }) : tree) : undefined;
+  const ways = waysBetween(graph, start, roads, scoreOf, { avoid, extra, wormholes });
+  // Il ritorno usa solo i gate, perché un wormhole può chiudersi mentre si esplora, ed è sempre il più sicuro: la varietà non lo tocca.
+  const home = options.returnTrip ? waysBetween(graph, start, homeRoads, scoreOf, { avoid, extra: (i) => stormCost(storms, i), inbound: true }) : undefined;
   const ranked = graph.systems
-    .filter((s) => tree.hops[s.index] >= 0 && tree.hops[s.index] <= maxJumps && isTarget(s.index))
-    .map((s) => ({ index: s.index, value: stopValue(graph, scoreOf, s.index, storms) - 1.2 * tree.cost[s.index] + (reachesStorm(storms, [s.index]) ? STORM_FIRST : 0) }))
+    .filter((s) => isTarget(s.index) && ways.hops(s.index) >= 0 && ways.hops(s.index) <= maxJumps)
+    .map((s) => ({ index: s.index, value: stopValue(graph, scoreOf, s.index, storms) - 1.2 * ways.cost(s.index) + (reachesStorm(storms, [s.index]) ? STORM_FIRST : 0) }))
     .sort((a, b) => b.value - a.value);
   // Il migliore di ogni costellazione passa sempre: i primi in assoluto stanno quasi tutti nelle stesse regioni.
   const areas = new Set<string>();
@@ -184,42 +173,32 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
   });
 
   const tours = entries
-    .map(({ index }) => buildTour(graph, scoreOf, options, StarGraph.trace(tree, index), costOf, isTarget, home))
+    .map(({ index }) => buildTour(graph, scoreOf, options, ways.path(index), extra, isTarget, home))
     .filter((t) => t !== undefined)
     .sort((a, b) => b.rating - a.rating);
-  const limit = options.proposals ?? 3;
+  const limit = options.proposals ?? PROPOSALS;
   const best = pickDistinct(tours, limit);
   if (!variety) return best;
   const { allowed, floor } = limitsOf(best, minScore);
   // Un viaggio lungo per poche tappe non è un'alternativa, a meno che non ci sia altro.
   const longest = Math.max(...tours.map((t) => t.stops.length));
   const enough = Math.min(options.stops, longest) * MIN_STOPS;
-  return pickVaried(tours.filter((t) => t.risk <= allowed && t.worst >= floor && t.stops.length >= enough), limit, variety).map((tour) => {
-    if (!tour.returnJumps || fast) return tour;
-    // Tornare da un'altra parte fa vedere più sistemi: vale solo se la strada resta entro gli stessi limiti.
-    const out = tour.path.slice(0, tour.path.length - tour.returnJumps);
-    const passed = new Set(out.filter((i) => graph.systems[i].band === 'null'));
-    const back = graph.path(out[out.length - 1], start, { costOf: (i) => costOf(i) + (passed.has(i) ? REPEAT_COST : 0) });
-    const loop = finish(graph, scoreOf, options, out, tour.stops, tour.travelJumps, back);
-    return loop.fresh > tour.fresh && loop.risk <= allowed && loop.worst >= floor ? loop : tour;
-  });
+  return pickVaried(tours.filter((t) => t.risk <= allowed && t.worst >= floor && t.stops.length >= enough), limit, variety);
 }
 
-const roadsOf = (graph: StarGraph, scoreOf: ScoreOf, { avoid, roads = 'safe', storms }: PlannerOptions) => (i: number): number =>
-  (avoid.has(i) ? Infinity : roadCost(roads, scoreOf(i), graph.systems[i].band, stormCost(storms, i)));
-
-/** Lo stesso giro, con le stesse tappe, sulle strade del tipo scelto adesso. Undefined se una tappa non si raggiunge più. */
+/** Lo stesso giro, con le stesse tappe, sulle strade scelte adesso. Undefined se una tappa non si raggiunge più. */
 export function repave(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions, tour: Tour): Tour | undefined {
-  const costOf = roadsOf(graph, scoreOf, options);
+  const { avoid, storms, wormholes, roads = ROADS, homeRoads = HOME_ROADS } = options;
+  const extra = (i: number) => stormCost(storms, i);
   let out = [tour.path[0]];
   let travelJumps = 0;
   for (const [i, stop] of tour.stops.entries()) {
-    const leg = graph.path(out[out.length - 1], stop, { costOf, wormholes: i ? [] : options.wormholes });
+    const leg = waysBetween(graph, out[out.length - 1], roads, scoreOf, { avoid, extra, wormholes: i ? [] : wormholes }).path(stop);
     if (!leg.length) return undefined;
     out = [...out, ...leg.slice(1)];
     if (!i) travelJumps = leg.length - 1;
   }
-  const back = tour.returnJumps ? graph.path(out[out.length - 1], tour.path[0], { costOf }) : [];
+  const back = tour.returnJumps ? waysBetween(graph, out[out.length - 1], homeRoads, scoreOf, { avoid, extra }).path(tour.path[0]) : [];
   if (tour.returnJumps && !back.length) return undefined;
   return finish(graph, scoreOf, options, out, tour.stops, travelJumps, back);
 }
@@ -251,8 +230,11 @@ function stopValue(graph: StarGraph, scoreOf: ScoreOf, index: number, storms?: S
 
 function buildTour(
   graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions, approach: number[],
-  costOf: (i: number) => number, isTarget: (i: number) => boolean, home?: PathTree,
+  extra: (i: number) => number, isTarget: (i: number) => boolean, home?: Ways,
 ): Tour | undefined {
+  const { avoid, roads = ROADS } = options;
+  const blocked = (i: number) => avoid.has(i) || (roads.style === 'safe' && isBelow(roads.minScore, scoreOf(i), graph.systems[i].band));
+  const costOf = (i: number) => (blocked(i) ? Infinity : roadCost(roads, scoreOf(i), graph.systems[i].band, extra(i)));
   const entry = approach[approach.length - 1];
   const stops = [entry];
   const path = [...approach];
@@ -277,7 +259,7 @@ function buildTour(
   }
 
   // I gate valgono nei due sensi: la strada migliore da casa, al contrario, è la migliore per tornare.
-  const back = home ? StarGraph.trace(home, path[path.length - 1]).reverse() : [];
+  const back = home ? home.path(path[path.length - 1]) : [];
   if (home && !back.length) return undefined;
   return finish(graph, scoreOf, options, path, stops, approach.length - 1, back);
 }

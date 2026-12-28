@@ -14,7 +14,7 @@ const MAX_STOPS = 3;
 
 interface Found {
   types: Set<number>;
-  regions: string;
+  regions: Set<number>;
   orders: Map<number, Order[]>;
   /** Richieste senza risposta: può mancare qualche venditore. */
   failed: number;
@@ -36,8 +36,11 @@ class Cart {
   chosen = $state<string | undefined>();
 
   volume = $derived(settings.cart.reduce((sum, l) => sum + game.typeVolume(l.typeId) * l.quantity, 0));
-  /** Oggetti o zone cambiati dopo la ricerca. Le sole quantità si ricalcolano senza rileggere gli ordini. */
-  stale = $derived(!!this.found && (this.found.regions !== near.regions || settings.cart.some((l) => !this.found!.types.has(l.typeId))));
+  /**
+   * Oggetti o regioni in più dopo la ricerca. Quantità, strade e zone più piccole si ricalcolano senza rileggere gli
+   * ordini: la strada più sicura cambia anche da sola, e i piani non devono sparire per questo.
+   */
+  stale = $derived(!!this.found && ((!!near.regions && near.regions.split(',').some((r) => !this.found!.regions.has(Number(r)))) || settings.cart.some((l) => !this.found!.types.has(l.typeId))));
   plans = $derived.by((): CartPlan[] => {
     const { found } = this;
     if (!found || this.stale || !origin.system) return [];
@@ -95,7 +98,7 @@ class Cart {
       if (failed === total) this.failure = t.sell.search.noAnswer;
       else {
         const orders = new Map(types.map((type) => [type, list.flatMap((region) => books.get(`${region}:${type}`) ?? [])]));
-        this.found = { types: new Set(types), regions, orders, failed, at: Date.now() };
+        this.found = { types: new Set(types), regions: new Set(list), orders, failed, at: Date.now() };
         this.chosen = undefined;
       }
     } catch (error) {

@@ -4,6 +4,7 @@ export const sell = {
   title: 'Dove vendere',
   netHint: 'Netto, tasse e commissioni già tolte',
   noBuyers: 'Nessun compratore a un prezzo onesto per questi oggetti.',
+  cutOff: 'Nessun compratore si raggiunge restando in highsec. Come strada con carico scegli "Più sicura" o "Più rapida".',
   pasteToCompare: 'Incolla il bottino per confrontare hub e mercati vicini.',
   loot: {
     title: 'Il tuo bottino',
@@ -22,6 +23,7 @@ export const sell = {
   search: {
     reading: 'Leggo gli ordini…',
     readingPercent: (percent: number) => `Leggo gli ordini: ${percent}%`,
+    checkingRoads: 'Controllo i pericoli lungo le strade…',
     partial: (failed: number) => `CCP non ha risposto a ${failed} richieste: per qualche oggetto il confronto può essere incompleto`,
     market: 'Mercato',
     noAnswer: 'CCP non risponde',
@@ -81,6 +83,7 @@ export const sell = {
     broker: 'Skill Broker Relations:',
     fee: (percent: string) => `(commissione ${percent}%)`,
     lowsec: 'Includi stazioni in lowsec',
+    lowsecOut: 'Con la strada "Solo highsec", se parti dall\'highsec, le stazioni in lowsec restano fuori.',
   },
   waits: {
     none: 'niente, vendo subito',
@@ -102,7 +105,7 @@ export const sell = {
     origin: (from: string, now: string) => `è calcolato da ${from}, non da ${now}`,
     lowsecIncluded: 'le stazioni in lowsec sono ancora comprese',
     lowsecExcluded: 'le stazioni in lowsec non sono comprese',
-    roads: 'hai cambiato il tipo di strada',
+    roads: 'hai cambiato la strada con carico',
     oldPrices: (ago: string) => `i prezzi sono di ${ago}`,
     refresh: 'Aggiorna',
   },

@@ -1,41 +1,51 @@
 /** Dove si cerca chi vende: salti dalla partenza e regioni da leggere, per "Compra vicino" e per il carrello. */
+import { untrack } from 'svelte';
+import type { StarSystem } from '../../lib/domain/graph.ts';
+import type { Ways } from '../../lib/domain/roads.ts';
 import { game } from '../../lib/state/game.svelte.ts';
+import { intel } from '../../lib/state/intel.svelte.ts';
+import { avoided, rulesOf, storms, waysFrom } from '../../lib/state/roads.ts';
 import { settings } from '../../lib/state/settings.svelte.ts';
 import { origin } from './origin.svelte.ts';
 
-/** Con "solo highsec" anche la strada resta in highsec. */
-const bandCost = (): ((index: number) => number) | undefined =>
-  (settings.buyBand === 'high' ? (i) => (game.graph.systems[i].band === 'high' ? 1 : Infinity) : undefined);
+/** "Solo highsec" qui sceglie i venditori; la strada la decide la scelta per i viaggi con carico. */
+const wanted = (s: StarSystem): boolean => settings.buyBand === 'any' || s.band === 'high';
 
 class Near {
-  private tree = $derived(origin.system && game.graph.explore(origin.system.index, { maxHops: settings.buyJumps, costOf: bandCost() }));
-
-  jumpsTo = $derived((systemId: number): number => {
-    const target = game.graph.get(systemId);
-    const hops = target && this.tree ? this.tree.hops[target.index] : -1;
-    return hops < 0 ? Infinity : hops;
+  private allRegions = $derived([...new Set(game.graph.systems.map((s) => s.regionId))]);
+  /** Regioni di cui si sono lette le kill: cambia di rado, mentre i punteggi cambiano a ogni kill. */
+  private checked = $derived.by(() => {
+    void intel.version;
+    return this.allRegions.filter(intel.hasRegion).length;
   });
 
-  /** Salti da ogni sistema già chiesto: calcolarli costa, e il carrello li richiede a ogni ritocco. */
-  private trees = $derived.by(() => {
-    const costOf = bandCost();
-    const known = new Map<number, Int32Array>();
-    return (id: number) => {
-      let tree = known.get(id);
-      if (!tree) known.set(id, (tree = game.graph.explore(game.graph.get(id)!.index, { costOf }).hops));
-      return tree;
+  /** Strade da ogni sistema già chiesto: calcolarle costa, e il carrello le richiede a ogni ritocco. */
+  private ways = $derived.by(() => {
+    void [intel.updated, this.checked, rulesOf('cargo'), avoided(), storms()];
+    const known = new Map<number, Ways>();
+    return (from: number): Ways => {
+      let ways = known.get(from);
+      if (!ways) known.set(from, (ways = waysFrom(from, 'cargo')));
+      return ways;
     };
   });
 
-  /** Salti tra due sistemi qualsiasi, nella stessa zona; Infinity se non ci si arriva. */
+  /** Salti della strada che la rotta farà davvero; Infinity se non ci si arriva o se lì non si vuole comprare. */
   hops = (a: number, b: number): number => {
-    const target = game.graph.get(b);
-    const jumps = target ? this.trees(a)[target.index] : -1;
+    const [from, to] = [game.graph.get(a), game.graph.get(b)];
+    if (!from || !to || !wanted(to)) return Infinity;
+    const { ways } = this;
+    const jumps = untrack(() => ways(from.index).hops(to.index));
     return jumps < 0 ? Infinity : jumps;
   };
 
+  jumpsTo = (systemId: number): number => (origin.system ? this.hops(origin.system.id, systemId) : Infinity);
+
   /** Regioni con almeno una stazione raggiungibile, in ordine e separate da virgole: così si confrontano al volo. */
-  regions = $derived(this.tree ? [...new Set(game.graph.systems.filter((s) => s.stations && this.tree!.hops[s.index] >= 0).map((s) => s.regionId))].sort((a, b) => a - b).join() : '');
+  regions = $derived([...new Set(game.graph.systems.filter((s) => s.stations && wanted(s) && this.jumpsTo(s.id) <= settings.buyJumps).map((s) => s.regionId))].sort((a, b) => a - b).join());
+
+  /** Con la strada "solo highsec" chi manca può essere solo irraggiungibile: i messaggi lo dicono. */
+  highOnly = $derived(rulesOf('cargo').style === 'high');
 }
 
 export const near = new Near();

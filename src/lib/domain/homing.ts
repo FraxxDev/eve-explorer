@@ -38,8 +38,8 @@ export interface LegOptions {
   joined: (from: number, to: number) => boolean;
   /** Tappe da esplorare: restano sempre waypoint. */
   stops: ReadonlySet<number>;
-  /** Vero se tra i due sistemi il gioco non può passare da uno che l'utente vuole evitare. */
-  clear?: (from: number, to: number) => boolean;
+  /** Vero se in quel tratto il gioco segue di sicuro la stessa strada. */
+  same?: (leg: number[]) => boolean;
 }
 
 /** Costo per entrare in un sistema come lo vede il gioco con "Prefer Safer": il lowsec solo se serve. */
@@ -65,7 +65,7 @@ export interface Leg {
  * Il gioco rifiuta due waypoint uguali, quindi un giro con ritorno si invia a pezzi.
  *
  * Senza `auto` ogni sistema è un waypoint. Con `auto` un tratto da autopilota diventa una destinazione
- * sola, così il gioco non si ferma a ogni salto, e l'invio finisce dove finisce il tratto: il gioco non
+ * sola, con i waypoint che servono a tenerlo sulla strada della rotta, e l'invio finisce dove finisce il tratto: il gioco non
  * conosce il seguito e non può andare oltre da solo.
  */
 export function nextLeg(remaining: number[], auto?: LegOptions): Leg {
@@ -73,16 +73,16 @@ export function nextLeg(remaining: number[], auto?: LegOptions): Leg {
   let end = repeat < 0 ? remaining.length : repeat;
   if (!auto) return { waypoints: remaining.slice(1, end), jumps: end - 1 };
 
-  const { joined, stops, clear = () => true } = auto;
+  const { joined, stops, same = () => true } = auto;
   const hop = remaining.slice(1).map((to, i) => joined(remaining[i], to));
   const last = hop.findIndex((h, i) => h && hop[i + 1] === false);
   if (last >= 0) end = Math.min(end, last + 2);
 
   const waypoints: number[] = [];
-  let from = remaining[0];
+  let from = 0;
   for (let i = 1; i < end; i++) {
-    const through = hop[i - 1] && hop[i] && i < end - 1 && !stops.has(remaining[i]) && clear(from, remaining[i + 1]);
-    if (!through) waypoints.push(from = remaining[i]);
+    const through = hop[i - 1] && hop[i] && i < end - 1 && !stops.has(remaining[i]) && same(remaining.slice(from, i + 2));
+    if (!through) waypoints.push(remaining[from = i]);
   }
   return { waypoints, jumps: end - 1 };
 }
@@ -98,28 +98,16 @@ export function autopilotGoal(remaining: number[], { joined, stops }: LegOptions
 }
 
 /**
- * Con una destinazione sola la strada la sceglie il gioco, che non sa cosa vuoi evitare: qui si controlla
- * se un sistema escluso sta su una delle strade che può prendere.
+ * Con una destinazione sola la strada la sceglie il gioco, e l'app non può sapere se è impostato su "Prefer Shorter"
+ * o "Prefer Safer". Vero se il tratto è l'unica strada possibile per entrambi: altrimenti serve un waypoint in mezzo,
+ * o il gioco potrebbe tagliare dal lowsec o passare da un sistema da evitare.
  */
-export function clearOf(graph: StarGraph, avoided: Iterable<number>, autopilot: Autopilot): (from: number, to: number) => boolean {
-  const costOf = gameCost(graph, autopilot);
-  const banned = [...avoided].filter((i) => Number.isFinite(costOf(i))).map((i) => ({ i, onward: graph.explore(i, { costOf }).cost }));
-  if (!banned.length) return () => true;
-  return (from, to) => {
-    const { cost } = graph.explore(from, { costOf });
-    return banned.every(({ i, onward }) => !Number.isFinite(cost[i] + onward[to]) || cost[i] + onward[to] > cost[to]);
-  };
+export function onlyWay(graph: StarGraph, autopilot: Autopilot): (leg: number[]) => boolean {
+  const styles = [() => 1, gameCost(graph, autopilot)].map((costOf) => ({ costOf, trees: new Map<number, Float64Array>() }));
+  return (leg) => styles.every(({ costOf, trees }) => {
+    let cost = trees.get(leg[0]);
+    if (!cost) trees.set(leg[0], (cost = graph.explore(leg[0], { costOf }).cost));
+    // In ogni sistema si deve poter arrivare, al costo minimo, solo da quello che lo precede.
+    return leg.every((to, i) => !i || graph.neighbours[to].every((from) => (cost[from] + costOf(to) === cost[to]) === (from === leg[i - 1])));
+  });
 }
-
-/**
- * Per le strade più rapide: con una destinazione sola il gioco, che preferisce i sistemi sicuri, può fare il giro
- * largo. Vero se tra i due sistemi non allunga rispetto alla strada più corta.
- */
-export function directOf(graph: StarGraph, avoided: ReadonlySet<number>, autopilot: Autopilot): (from: number, to: number) => boolean {
-  const game = gameCost(graph, autopilot);
-  const shortest = (i: number) => (avoided.has(i) ? Infinity : 1);
-  return (from, to) => graph.explore(from, { costOf: game }).hops[to] <= graph.explore(from, { costOf: shortest }).hops[to];
-}
-
-/** Evita di cambiare strada per differenze minime. */
-export const worthSwitching = (current: number, candidate: number): boolean => candidate < current * 0.8;

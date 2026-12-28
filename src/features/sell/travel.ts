@@ -7,7 +7,7 @@ export function travelTo({ stops }: { stops: { system: { index: number } }[] }, 
   // Due mercati nello stesso sistema sono una tappa sola.
   const targets = stops.map((s) => s.system.index).filter((index, i, all) => index !== (i ? all[i - 1] : origin));
   if (!targets.length) return;
-  route.goTo(targets[0], origin);
+  route.goTo(targets[0], origin, 'cargo');
   for (const next of targets.slice(1)) route.extend(next);
   view.focus(route.path);
   go('explore');

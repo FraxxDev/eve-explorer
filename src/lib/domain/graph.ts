@@ -53,6 +53,8 @@ export interface SearchOptions {
   costOf?: (index: number) => number;
   maxHops?: number;
   wormholes?: Wormhole[];
+  /** Falso se da un sistema non si può passare a quello accanto. */
+  allows?: (from: number, to: number) => boolean;
 }
 
 export class StarGraph {
@@ -110,7 +112,7 @@ export class StarGraph {
   }
 
   /** Dijkstra da un sistema verso tutti gli altri. */
-  explore(start: number, { costOf = () => 1, maxHops = Infinity, wormholes = [] }: SearchOptions = {}): PathTree {
+  explore(start: number, { costOf = () => 1, maxHops = Infinity, wormholes = [], allows }: SearchOptions = {}): PathTree {
     const n = this.systems.length;
     const cost = new Float64Array(n).fill(Infinity);
     const hops = new Int32Array(n).fill(-1);
@@ -132,6 +134,7 @@ export class StarGraph {
       const links = extra.has(node) ? [...this.neighbours[node], ...extra.get(node)!] : this.neighbours[node];
       for (const next of links) {
         if (done[next] || NEVER_VISIT.has(this.systems[next].id)) continue;
+        if (allows && !allows(node, next)) continue;
         const total = cost[node] + costOf(next);
         if (total < cost[next]) {
           cost[next] = total;

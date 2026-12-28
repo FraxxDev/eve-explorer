@@ -31,7 +31,7 @@
 
   const quantity = $derived(Math.max(1, Math.floor(market.buying ?? 1)));
   const origin = $derived(start.system);
-  const { jumpsTo, regions } = $derived(near);
+  const { regions } = $derived(near);
   const inCart = $derived(settings.cart.find((l) => l.typeId === item)?.quantity);
 
   let answer = $state.raw<{ key: string; orders: Order[]; failed: number } | undefined>();
@@ -39,7 +39,7 @@
   let attempt = $state(0);
   const key = $derived(`${item}:${regions}`);
   const fresh = $derived(answer?.key === key ? answer : undefined);
-  const sellers = $derived(fresh && sellersNear(fresh.orders, quantity, jumpsTo, settings.buyJumps));
+  const sellers = $derived(fresh && sellersNear(fresh.orders, quantity, near.jumpsTo, settings.buyJumps));
   const shown = $derived(sellers?.slice(0, SHOWN) ?? []);
 
   $effect(() => {
@@ -71,7 +71,7 @@
   });
 
   function travel(systemId: number) {
-    route.goTo(game.graph.get(systemId)!.index, origin!.index);
+    route.goTo(game.graph.get(systemId)!.index, origin!.index, 'cargo');
     view.focus(route.path);
     go('explore');
   }
@@ -101,6 +101,6 @@
         {/each}
       </tbody></table>
       {#if sellers.length > SHOWN}<p class="dim small more">{t.market.buy.more(sellers.length - SHOWN)}</p>{/if}
-    {:else if !failure}<p class="empty">{sellers ? t.market.buy.none : t.market.readingOrders}</p>{/if}
+    {:else if !failure}<p class="empty">{sellers ? t.market.buy.none(near.highOnly) : t.market.readingOrders}</p>{/if}
   </div>
 </section>

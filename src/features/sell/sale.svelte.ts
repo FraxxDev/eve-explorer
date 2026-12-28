@@ -14,9 +14,7 @@ class Sale {
     this.searching = true;
     this.progress = t.sell.search.reading;
     try {
-      this.markets = await loadMarkets(lines, origin, (done, total) => {
-        this.progress = total > 50 ? t.sell.search.readingPercent(Math.floor((done / total) * 100)) : t.sell.search.reading;
-      });
+      this.markets = await loadMarkets(lines, origin, (text) => (this.progress = text));
       if (this.markets.failed) notify(t.sell.search.partial(this.markets.failed), 'warn');
     } catch (error) {
       notifyError(error, t.sell.search.market);

@@ -29,6 +29,7 @@
 
   :is(.calculator, .buy, .cart) .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: var(--gap-3); padding: var(--gap-3); border-bottom: 1px solid var(--line); }
 
+  .options :is(.road-choice, .wide-row) { grid-column: 1 / -1; }
   .buy .to-cart { grid-column: 1 / -1; flex-wrap: wrap; }
   .cart .add { display: flex; flex-direction: column; gap: var(--gap-2); padding: var(--gap-2) var(--gap-3); }
   .cart textarea { min-height: 80px; }

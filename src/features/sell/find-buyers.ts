@@ -3,13 +3,15 @@ import { t } from '../../lib/i18n/index.ts';
 import { averagePrices, ordersFor, priceHistory, stationNames } from '../../lib/api/esi.ts';
 import { pool } from '../../lib/api/http.ts';
 import { HUBS } from '../../lib/config.ts';
-import { StarGraph, type PathTree, type StarSystem } from '../../lib/domain/graph.ts';
+import type { StarGraph, StarSystem } from '../../lib/domain/graph.ts';
 import { acceptsAt, salesTax, type CargoLine, type DayPrice, type Order } from '../../lib/domain/market.ts';
-import { roadCost, type RoadStyle } from '../../lib/domain/planner.ts';
+import type { RoadRules, Ways } from '../../lib/domain/roads.ts';
 import { brokerFee, fairBuyers, groupsOf, listingFrom, orderings, planSale, type Fees, type Offer, type SalePlan } from '../../lib/domain/selling.ts';
 import { game } from '../../lib/state/game.svelte.ts';
 import { intel } from '../../lib/state/intel.svelte.ts';
+import { notify } from '../../lib/state/notices.svelte.ts';
 import { jumpsFrom } from '../../lib/state/reach.ts';
+import { regionsOf, rulesOf, waysFrom } from '../../lib/state/roads.ts';
 import { settings } from '../../lib/state/settings.svelte.ts';
 
 /** Stazione in cui vendere. */
@@ -27,18 +29,27 @@ interface Market extends Stop {
   lowball: Set<number>;
 }
 
+interface Road {
+  /** Vuota se con le regole scelte non ci si arriva. */
+  path: number[];
+  cost: number;
+}
+
+/** Strade già controllate, per sistema di partenza e di arrivo, e le regole con cui sono state scelte. */
+interface Roads {
+  roads: RoadRules;
+  ways: ReadonlyMap<number, ReadonlyMap<number, Road>>;
+}
+
 /** Dati scaricati una volta: i cursori ricalcolano senza altre richieste. */
-export interface Markets {
+export interface Markets extends Roads {
   cargo: CargoLine[];
   origin: number;
   /** Stazioni in lowsec comprese. */
   lowsec: boolean;
-  /** Tipo di strada usato per contare i salti. */
-  roads: RoadStyle;
   /** Quando sono stati letti i prezzi. */
   at: number;
   list: Market[];
-  tree: PathTree;
   /** Vero se contiene lo storico, necessario per stimare gli ordini. */
   withHistory: boolean;
   /** Richieste a cui CCP non ha risposto: per quegli oggetti il confronto è incompleto. */
@@ -69,6 +80,8 @@ const LOCAL_PER_REGION = 2;
 const ISK_PER_JUMP = 500_000;
 /** CCP accetta 100 richieste di storico al minuto: si stimano gli ordini solo per il carico che conta. */
 const HISTORY_TYPES = 12;
+/** Quante volte rifare le strade al massimo: le kill appena lette possono spostarle in altre regioni. */
+const ROAD_CHECKS = 10;
 /** Mercati considerati per dividere il carico. */
 const SPLIT_CANDIDATES = 7;
 const isNpcStation = (id: number) => id >= 60_000_000 && id < 64_000_000;
@@ -83,31 +96,31 @@ export const waitDays = (): number => WAITS[settings.saleWait]?.days ?? 0;
 const allowed = (s: StarSystem) => s.band === 'high' || (settings.allowLowsecSale && s.band === 'low');
 const feesNow = (): Fees => ({ tax: salesTax(settings.accounting), broker: brokerFee(settings.broker) });
 
-function travelTree(from: number): PathTree {
-  const { graph } = game;
-  const avoid = new Set(settings.avoid.flatMap((id) => graph.get(id)?.index ?? []));
-  return graph.explore(from, { costOf: (i) => (avoid.has(i) ? Infinity : roadCost(settings.roads, intel.scoreOf(i), graph.systems[i].band)) });
+/**
+ * Strade tra tutti questi sistemi, le stesse che poi apre la rotta. Fuori dall'highsec servono le kill delle 24 ore di
+ * ogni regione attraversata: finché ne manca una si leggono e si rifanno le strade. Le regioni in `failed` non si richiedono.
+ */
+async function checkedRoads(from: number[], to: number[], failed: Set<number>): Promise<Roads> {
+  const { systems } = game.graph;
+  for (let round = 0; ; round++) {
+    const ways = new Map([...new Set(from)].map((start) => {
+      const found = waysFrom(start, 'cargo');
+      return [start, new Map(to.map((end): [number, Road] => [end, { path: found.path(end), cost: found.cost(end) }]))];
+    }));
+    const crossed = [...ways.values()].flatMap((ends) => [...ends.values()].flatMap((road) => road.path));
+    const missing = regionsOf(crossed.filter((i) => systems[i].band !== 'high')).filter((r) => !intel.hasRegion(r) && !failed.has(r));
+    if (!missing.length || round === ROAD_CHECKS) return { roads: rulesOf('cargo'), ways };
+    await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => failed.add(r))));
+  }
 }
 
-/** Strade verso gli hub, contando le kill delle 24 ore dove si passa fuori dall'highsec. */
-async function safeTree(origin: number): Promise<PathTree> {
+export async function loadMarkets(cargo: CargoLine[], origin: number, progress: (text: string) => void = () => {}): Promise<Markets> {
   const { graph } = game;
-  const tree = travelTree(origin);
-  const risky = HUBS.flatMap((h) => StarGraph.trace(tree, graph.get(h.system)!.index)).map((i) => graph.systems[i]).filter((s) => s.band !== 'high');
-  const missing = [...new Set(risky.map((s) => s.regionId))].filter((r) => !intel.hasRegion(r));
-  if (!missing.length) return tree;
-  await Promise.all(missing.map((r) => intel.loadRegion(r).catch(() => undefined)));
-  return travelTree(origin);
-}
-
-export async function loadMarkets(cargo: CargoLine[], origin: number, progress: (done: number, total: number) => void = () => {}): Promise<Markets> {
-  const { graph } = game;
-  const { allowLowsecSale: lowsec, roads } = settings;
+  const { allowLowsecSale: lowsec } = settings;
   await intel.refresh();
-  const tree = await safeTree(origin);
   const withHistory = waitDays() > 0;
   const types = cargo.map((c) => c.typeId);
-  const nearby = nearbyRegions(graph, tree);
+  const nearby = nearbyRegions(graph, waysFrom(origin, 'cargo'));
   const hubRegions = HUBS.map((h) => h.region);
   const reference = await averagePrices();
   const worth = (c: CargoLine) => (reference[c.typeId] ?? 0) * c.quantity;
@@ -117,7 +130,8 @@ export async function loadMarkets(cargo: CargoLine[], origin: number, progress: 
   let [done, failed] = [0, 0];
   const report = (ok: boolean) => {
     if (!ok) failed++;
-    progress(++done, total);
+    done++;
+    if (total > 50) progress(t.sell.search.readingPercent(Math.floor((done / total) * 100)));
   };
   const [buy, sell, histories] = await Promise.all([
     ordersFor(regions, types, 'buy', report),
@@ -141,19 +155,28 @@ export async function loadMarkets(cargo: CargoLine[], origin: number, progress: 
     return market;
   };
 
-  const context: Markets = { cargo, origin, lowsec, roads, at: Date.now(), tree, withHistory, failed, list: [] };
+  const at = Date.now();
   const hubs = HUBS.map((h) => describe(h.region, h.station, graph.get(h.system)!, h.name));
-  const locals = nearby.flatMap((region) => {
-    const stations = localStations(types.flatMap((t) => buy.get(`${region}:${t}`)!));
-    return [...stations].map(([station, systemId]) => ({ station, system: graph.get(systemId)! }))
-      .filter(({ system }) => system && allowed(system))
-      .map(({ station, system }) => ({ market: describe(region, station, system), system }))
-      .map(({ market, system }) => ({ market, system, rating: evaluate(context, [market], [tree], 0)?.rating ?? -Infinity }))
-      .sort((a, b) => b.rating - a.rating)
-      .filter((b, i, all) => all.findIndex((other) => other.system === b.system) === i)
-      .slice(0, LOCAL_PER_REGION).map((l) => l.market);
-  });
+  const candidates = nearby.map((region) => [...localStations(types.flatMap((t) => buy.get(`${region}:${t}`)!))]
+    .map(([station, systemId]) => ({ station, system: graph.get(systemId)! }))
+    .filter(({ system }) => system && allowed(system))
+    .map(({ station, system }) => describe(region, station, system)));
+  progress(t.sell.search.checkingRoads);
+  const silent = new Set<number>();
+  const context: Markets = {
+    cargo, origin, lowsec, at, withHistory, failed, list: hubs,
+    ...await checkedRoads([origin], [...hubs, ...candidates.flat()].map((m) => m.system.index), silent),
+  };
+  const locals = candidates.flatMap((markets) => markets
+    .map((market) => ({ market, rating: evaluate(context, [market], 0)?.rating ?? -Infinity }))
+    .sort((a, b) => b.rating - a.rating)
+    .filter((b, i, all) => all.findIndex((other) => other.market.system === b.market.system) === i)
+    .slice(0, LOCAL_PER_REGION).map((l) => l.market));
   context.list = [...hubs, ...locals];
+  // Anche i tratti da un mercato all'altro: i cursori possono dividere il carico senza un'altra ricerca.
+  const places = context.list.map((m) => m.system.index);
+  Object.assign(context, await checkedRoads([origin, ...places], places, silent));
+  if (silent.size) notify(t.route.failedRegions(silent.size), 'warn');
   // Il nome della stazione è un aiuto: se manca, il confronto resta valido.
   const names = await stationNames(context.list.map((m) => Number(m.key))).catch(() => ({} as Record<number, string>));
   for (const market of context.list) market.station = names[Number(market.key)] ?? '';
@@ -167,10 +190,14 @@ async function loadHistories(regions: number[], types: number[]): Promise<Map<st
   return new Map(keys.map(({ region, type }, i) => [`${region}:${type}`, lists[i]]));
 }
 
-/** Guadagno e viaggio visitando i mercati nell'ordine dato; `trees[i]` parte da dove ci si trova prima della tappa i. */
-function evaluate(context: Markets, stops: Market[], trees: PathTree[], days: number): Buyer | undefined {
+/** Strade da una tappa all'altra, partendo dall'origine. */
+const legsOf = ({ origin, ways }: Markets, stops: Market[]): Road[] =>
+  stops.map((stop, i) => ways.get(i ? stops[i - 1].system.index : origin)!.get(stop.system.index)!);
+
+/** Guadagno e viaggio visitando i mercati nell'ordine dato. */
+function evaluate(context: Markets, stops: Market[], days: number): Buyer | undefined {
   const { graph } = game;
-  const legs = stops.map((stop, i) => StarGraph.trace(trees[i], stop.system.index));
+  const legs = legsOf(context, stops).map((road) => road.path);
   if (legs.some((leg) => !leg.length)) return undefined;
   const fees = feesNow();
   const plans = (wait: number) => context.cargo.map((line): SoldLine => {
@@ -197,21 +224,22 @@ export interface Comparison {
   divided: boolean;
   /** Il miglior giro diviso, quando non conviene: serve a spiegare perché manca. */
   rejected?: Buyer;
+  /** Nessun compratore, e con "solo highsec" qualche mercato non si raggiunge. */
+  cutOff?: boolean;
 }
 
 export function compareSales(context: Markets): Comparison {
   const days = context.withHistory ? waitDays() : 0;
   const byRating = (a: Buyer, b: Buyer) => b.rating - a.rating;
-  const singles = context.list.flatMap((m) => evaluate(context, [m], [context.tree], days) ?? []).filter((b) => b.net > 0).sort(byRating);
-  if (settings.saleStops < 2 || singles.length < 2) return { buyers: singles, divided: false };
+  const singles = context.list.flatMap((m) => evaluate(context, [m], days) ?? []).filter((b) => b.net > 0).sort(byRating);
+  const cutOff = !singles.length && context.roads.style === 'high' && context.list.some((m) => !legsOf(context, [m])[0].path.length);
+  if (settings.saleStops < 2 || singles.length < 2) return { buyers: singles, divided: false, cutOff };
 
   const candidates = singles.slice(0, SPLIT_CANDIDATES).map((b) => context.list.find((m) => m.key === b.key)!);
-  const trees = new Map(candidates.map((m) => [m, travelTree(m.system.index)]));
-  const treesFor = (stops: Market[]) => [context.tree, ...stops.slice(0, -1).map((s) => trees.get(s)!)];
-  const length = (stops: Market[]) => treesFor(stops).reduce((sum, tree, i) => sum + tree.cost[stops[i].system.index], 0);
+  const length = (stops: Market[]) => legsOf(context, stops).reduce((sum, road) => sum + road.cost, 0);
   const split = groupsOf(candidates, settings.saleStops).filter((group) => group.length > 1).flatMap((group) => {
     const stops = orderings(group).sort((a, b) => length(a) - length(b))[0];
-    const buyer = evaluate(context, stops, treesFor(stops), days);
+    const buyer = evaluate(context, stops, days);
     // Una tappa in cui non si vende nulla non serve.
     return buyer && stops.every((s) => buyer.lines.some((l) => l.plan.steps.some((step) => step.market === s.key))) ? [buyer] : [];
   }).sort(byRating)[0];
@@ -219,11 +247,12 @@ export function compareSales(context: Markets): Comparison {
   return { buyers: singles, divided: false, rejected: split };
 }
 
-function nearbyRegions(graph: StarGraph, tree: PathTree): number[] {
+function nearbyRegions(graph: StarGraph, ways: Ways): number[] {
   const hubRegions = new Set(HUBS.map((h) => h.region));
   const found = new Set<number>();
-  const byDistance = graph.systems.filter((s) => s.stations && allowed(s) && Number.isFinite(tree.cost[s.index])).sort((a, b) => tree.cost[a.index] - tree.cost[b.index]);
-  for (const s of byDistance) {
+  const byDistance = graph.systems.filter((s) => s.stations && allowed(s)).map((s) => ({ s, cost: ways.cost(s.index) }))
+    .filter(({ cost }) => Number.isFinite(cost)).sort((a, b) => a.cost - b.cost);
+  for (const { s } of byDistance) {
     if (!hubRegions.has(s.regionId)) found.add(s.regionId);
     if (found.size >= LOCAL_REGIONS) break;
   }

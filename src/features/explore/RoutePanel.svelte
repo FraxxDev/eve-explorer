@@ -10,6 +10,7 @@
   import { route } from '../../lib/state/route.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
   import Icon from '../../lib/ui/Icon.svelte';
+  import Rich from '../../lib/ui/Rich.svelte';
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
   import PilotsInput from './PilotsInput.svelte';
@@ -49,6 +50,8 @@
   }
 </script>
 
+{#snippet prefer()}<Rich text={t.explore.routePanel.prefer(route.rules.style === 'fast' ? 'Prefer Shorter' : 'Prefer Safer')} />{/snippet}
+
 <section class="panel route">
   <header>
     <h2 class="grow">{t.explore.routePanel.title} <span class="dim">{t.explore.routePanel.progress(route.progress, route.path.length - 1)}</span> <Help about="route" /></h2>
@@ -72,6 +75,19 @@
   {#if bubbleGates.length && !asking}
     <button class="item small" title={t.explore.routePanel.openFirst} onclick={() => (view.selected = view.inside = bubbleGates[0])}>
       <Icon name="orbit" size={15} /><span class="grow">{t.explore.routePanel.bubbleGates(bubbleGates.length)}</span><span class="dim">{t.explore.routePanel.checkThem}</span>
+    </button>
+  {/if}
+  {#if route.path.length && !asking}<p class="rules dim small">{t.explore.roads.summary(route.rules)}</p>{/if}
+  {#if route.proposal && !asking}
+    <div class="proposal small stack" role="status">
+      <span>{t.explore.routePanel.proposal(route.proposal.extra, route.proposal.avoids === undefined ? undefined : systems[route.proposal.avoids].name)}</span>
+      <div class="row"><button class="btn primary grow" onclick={() => route.acceptProposal()}>{t.explore.routePanel.takeProposal}</button><button class="btn" onclick={() => route.declineProposal()}>{t.explore.routePanel.keepRoute}</button></div>
+    </div>
+  {/if}
+  {#if route.dangers.length && !asking}
+    {const worst = $derived(systems[route.dangers[0]])}
+    <button class="item small danger-warning" title={t.explore.routePanel.showDanger(worst.name)} onclick={() => { view.selected = worst.index; view.focus([worst.index]); }}>
+      <Icon name="warn" size={15} /><span class="grow">{t.explore.routePanel.danger(route.dangers.length, route.rules.style === 'safe', worst.name, intel.scoreOf(worst.index))}</span><span class="dim">{t.explore.routePanel.show}</span>
     </button>
   {/if}
   {#if stormy.length && !asking}
@@ -105,7 +121,7 @@
     {#if pilot.session && asking}
       <div class="note warn stack" role="alertdialog" aria-label={t.explore.routePanel.confirmAria}>
         <p><b class="bright">{t.explore.routePanel.willErase}</b>{t.explore.routePanel.replaced}{asking === 'always' ? t.explore.routePanel.everyTime : ''}{t.explore.routePanel.irreversible}</p>
-        {#if settings.autopilot !== 'none'}<p>{t.explore.routePanel.preferBefore} <b class="bright">Prefer Safer</b>{t.explore.routePanel.preferAfter}</p>{/if}
+        {#if settings.autopilot !== 'none'}<p>{@render prefer()}</p>{/if}
         <div class="row"><button class="btn grow" onclick={() => (asking = undefined)}>{t.explore.cancel}</button><button class="btn primary grow" onclick={confirmSend}>{asking === 'always' ? t.explore.routePanel.enable : t.explore.routePanel.replace}</button></div>
       </div>
     {:else if pilot.session}
@@ -118,6 +134,7 @@
           <option value="null">{t.explore.routePanel.autopilotNull}</option>
           <option value="none">{t.explore.routePanel.autopilotNone}</option>
         </select>
+        {#if settings.autopilot !== 'none'}<p class="note warn small">{@render prefer()}</p>{/if}
         {#if settings.autopilot === 'null'}<p class="note bad small">{t.explore.routePanel.autopilotRisk}</p>{/if}
       </div>
     {:else}

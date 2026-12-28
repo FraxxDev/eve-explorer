@@ -21,13 +21,13 @@ Leggi solo i file della riga che ti serve.
 | Mappa interna del sistema | `src/features/explore/SystemMap.svelte`, `src/lib/domain/orbit.ts`, dati da `scripts/build-interiors.ts` |
 | Guida al nullsec (testi / struttura e fonti / disegni) | `src/lib/i18n/it/guide.ts` e `en/guide.ts` / `src/features/guide/nullsec.ts` / `Drawing.svelte` |
 | Controllo dei gate in nullsec | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` |
-| Invio al gioco: waypoint, tratti da autopilota / deviazioni scelte dal gioco | `src/lib/state/courier.svelte.ts`, `nextLeg` in `src/lib/domain/homing.ts` / `detour` in `src/lib/state/route.svelte.ts` |
+| Invio al gioco: waypoint, tratti da autopilota / deviazioni scelte dal gioco | `src/lib/state/courier.svelte.ts`, `nextLeg` e `onlyWay` in `src/lib/domain/homing.ts` / `detour` in `src/lib/state/route.svelte.ts` |
 | Sistemi già visitati, esclusi dai giri | `src/lib/domain/visits.ts`, `src/lib/state/visits.ts` |
 | Schede: posizioni, slot, misure / disegno e trascinamento / menu | `src/lib/domain/dock.ts` / `src/lib/ui/Dock.svelte` / `src/app/PanelMenu.svelte` |
 | Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza (pirati NPC: elenco in `config.ts`) | `src/lib/domain/risk.ts` |
 | Dati fissi del gioco, ricerca di oggetti e sistemi | `src/lib/domain/archive.ts`, caricati da `src/lib/state/game.svelte.ts` |
-| Ritorno a casa e rotta che segue la posizione | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
+| Ritorno a casa e rotta che segue la posizione, ritorno in attesa (`waiting` in `route.svelte.ts`) | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
 | Scelta del giro / varietà tra una ricerca e l'altra | `src/lib/domain/planner.ts` / `pickVaried` lì dentro, zone già proposte in `settings.seenTours` |
 | Fit predefinito | `src/lib/fitting/default-fit.ts` |
 | Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
@@ -52,7 +52,8 @@ Leggi solo i file della riga che ti serve.
 | Dati di progetti, minerali, colonie e skill | `convertProduction` e `training` in `src/lib/data/convert.ts`, `loadProduction` e `loadTraining` in `static.ts` |
 | Prezzi di molti oggetti insieme (Fuzzwork) | `src/lib/api/fuzzwork.ts` |
 | Esplora: scheda Viaggio (vale per ogni rotta) / Giri in nullsec (attività a parte, chiusa o aperta con `settings.toursOpen`) | `src/features/explore/TripPanel.svelte` / `PlannerPanel.svelte` |
-| Strada più sicura o più rapida: costi / pulsanti / ricalcolo | `roadCost` in `src/lib/domain/planner.ts` / `src/features/explore/RoadChoice.svelte` / `changeRoads` in `src/lib/state/route.svelte.ts` |
+| Scelta della strada (più sicura, più rapida, solo highsec, sicurezza minima): costi e regole / preferenze con e senza carico / comando / ricalcolo | `src/lib/domain/roads.ts` / `src/lib/state/roads.ts` / `src/lib/ui/RoadChoice.svelte` / `changeRoads` in `src/lib/state/route.svelte.ts` |
+| Strada migliore durante il viaggio: quando / proposta all'andata | `worthSwitching` in `src/lib/domain/roads.ts` / `review`, `suggest` in `route.svelte.ts`, riquadro in `RoutePanel.svelte` |
 | Tempeste metaliminali: zone / effetto sui giri | `src/lib/domain/storms.ts` / `stormCost` in `src/lib/domain/planner.ts` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
 | Login e permessi (un permesso nuovo: `SCOPES` e `renew.uses`) | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte`, rinnovo in `RenewAccess.svelte` |
@@ -62,6 +63,7 @@ Leggi solo i file della riga che ti serve.
 | Cosa finisce agli utenti, pubblicazione | `scripts/bundle.py`, `.github/workflows/publish.yml` |
 
 ## Regole
+- Ogni strada si calcola con `waysFrom(da, carico)` di `lib/state/roads.ts`: `empty` per Viaggio e giri, `cargo` per ritorno, Vendi, Compra vicino e carrello. Una strada nuova va mostrata solo dopo aver caricato le kill delle regioni che attraversa.
 - Esplora serve a molte attività: ciò che vale per ogni viaggio sta in Viaggio, ciò che serve a una sola attività in una scheda sua, richiudibile.
 - `lib/domain` è logica pura, senza rete né Svelte: ogni modifica ha un test in `tests/`.
 - Le chiamate di rete stanno solo in `lib/api`, `lib/auth`, `lib/data`. Un nuovo dominio va aggiunto anche a `POLICY` in `vite.config.ts`.

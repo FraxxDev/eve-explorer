@@ -18,6 +18,12 @@ export const route: typeof it = {
   checkingHome: (name) => `Checking kills on the way to ${name}…`,
   returnHome: (name, jumps, shortest) =>
     `Return to ${name}: ${count(jumps, 'jump')}${shortest < jumps ? `. The shortest path has ${shortest}, but it's riskier` : ''}`,
+  belowLimit: (limit, name, score) =>
+    `No path stays above ${limit}: this is the most careful one. The worst point is ${name} (${score}/100): if you can, wait and recalculate`,
+  dangersAhead: (n, name, score) =>
+    `The route crosses ${count(n, 'dangerous system')}. The worst is ${name} (${score}/100)`,
+  noHighRoad: (name) => `You cannot reach ${name} while staying in highsec`,
+  saferFound: 'There is a safer path: decide in the Route panel',
   saferWay: "Way home changed: there's a safer path now",
   sentPartial: (name, border) => `Route set up to ${name}${border}. The rest is sent when you get there, with the app open`,
   border: (band) => `, the last system before ${band}`,

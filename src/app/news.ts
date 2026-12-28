@@ -8,7 +8,7 @@ import type { Language } from '../lib/i18n/index.ts';
  * Comandi nuovi, segnati con un triangolo giallo (NewMark.svelte) finché l'utente non ci passa sopra col mouse.
  * Quando una novità è vecchia si toglie da qui, insieme al suo `<NewMark />`.
  */
-export const MARKS = ['trip', 'legend', 'cart', 'fitCart'] as const;
+export const MARKS = ['trip', 'legend', 'cart', 'fitCart', 'cargoRoads'] as const;
 export type Mark = (typeof MARKS)[number];
 
 export interface News {
@@ -19,6 +19,26 @@ export interface News {
 }
 
 export const NEWS: News[] = [
+  {
+    id: 9,
+    date: '2026-12-28',
+    items: {
+      it: [
+        { title: 'Nel gioco la stessa rotta dell\'app', text: 'Con l\'autopilota di EVE su "Prefer Shorter" il gioco poteva tagliare dal lowsec. Ora l\'app manda i waypoint che servono a tenerlo sulla strada scelta. Se hai già una rotta nel gioco, inviala di nuovo.' },
+        { title: 'La stessa scelta di strada ovunque', text: '"Più sicura", "Più rapida" o la nuova "Solo highsec", con la sicurezza minima accanto. Una scelta vale per i viaggi a stiva vuota e sta in Viaggio; l\'altra per quelli con merce o bottino, e la trovi in Ritorno a casa, Vendi, Compra vicino e carrello.' },
+        { title: 'Ritorno a casa più prudente', text: 'Quando torni a casa di solito hai nella stiva ciò che hai raccolto. Per questo la strada del ritorno ora fa più salti pur di aggirare i sistemi pericolosi, e l\'app avvisa se non può evitarli. Vale sempre, anche a stiva vuota. I giri sempre diversi non cambiano più la strada del ritorno.' },
+        { title: 'Una strada più sicura mentre viaggi', text: 'Se all\'andata un sistema diventa pericoloso e c\'è un\'alternativa, la scheda Rotta te la propone con i salti in più: decidi tu con un clic. Al ritorno, con "Tienilo pronto", la rotta cambia da sola come prima.' },
+        { title: 'Salti veri e controlli completi', text: 'Compra vicino e carrello contano i salti della strada che farai davvero. Vendi controlla le kill di tutte le strade prima di confrontare i mercati.' },
+      ],
+      en: [
+        { title: 'The same route in game and app', text: 'With the EVE autopilot on "Prefer Shorter" the game could cut through lowsec. The app now sends the waypoints needed to keep it on the chosen path. If you already have a route in the game, send it again.' },
+        { title: 'The same path choice everywhere', text: '"Safer", "Faster" or the new "Highsec only", with the minimum safety next to them. One choice is for trips with an empty hold and sits in Trip; the other is for trips with goods or loot, and you find it in Return home, Sell, Buy nearby and the cart.' },
+        { title: 'A more careful way home', text: 'On the way home your hold usually carries what you collected. So the way back now takes more jumps to get around dangerous systems, and the app warns you when it cannot avoid them. This always applies, even with an empty hold. Always-different tours no longer change the way back.' },
+        { title: 'A safer path while you travel', text: 'If a system turns dangerous on the way out and there is an alternative, the Route panel suggests it with the extra jumps: you decide with one click. On the way back, with "Keep it ready", the route changes by itself as before.' },
+        { title: 'Real jumps and full checks', text: 'Buy nearby and the cart count the jumps of the path you will really take. Sell checks the kills on every path before comparing markets.' },
+      ],
+    },
+  },
   {
     id: 8,
     date: '2026-12-28',

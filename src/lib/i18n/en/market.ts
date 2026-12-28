@@ -1,5 +1,7 @@
 import type { market as it } from '../it/market.ts';
 
+const WIDEN = 'Allow more jumps, or choose "Safer" or "Faster" as the path with cargo.';
+
 export const market: typeof it = {
   panels: {
     catalogue: 'Catalogue',
@@ -47,7 +49,8 @@ export const market: typeof it = {
     dearest: 'Priciest first',
     cheapest: 'Cheapest first',
   },
-  jumpsFrom: (name) => `Jumps from ${name}, by the shortest road`,
+  jumpsFrom: (name) => `Jumps from ${name} by the shortest path. The one with cargo may take more`,
+  atLeast: (n) => (n === 1 ? 'min. 1 jump' : `min. ${n} jumps`),
   viaHigh: (n) => `${n} in highsec`,
   hubs: {
     watch: 'Watch',
@@ -97,6 +100,7 @@ export const market: typeof it = {
     askQuantity: 'Enter how many units you have: hubs and markets near you will be compared.',
     noBuyers: 'Nobody buys it at a fair price. Try waiting longer.',
     comparing: 'Comparing markets…',
+    roadElsewhere: 'You change it in "Buy nearby".',
   },
   buy: {
     quantity: 'How many you want to buy',
@@ -111,7 +115,8 @@ export const market: typeof it = {
     only: (n) => `only ${n}`,
     go: 'Take me there',
     more: (n) => (n === 1 ? 'and one more station' : `and ${n} more stations`),
-    none: 'Nobody sells it this close. Allow more jumps or search anywhere.',
+    none: (high) => (high ? `Nobody sells it this close while staying in highsec. ${WIDEN}` : 'Nobody sells it this close. Allow more jumps or search anywhere.'),
+    outsideOut: 'With the "Highsec only" path, if you start in highsec, sellers outside are left out.',
     partial: (n) => (n === 1 ? 'One region did not answer: some sellers may be missing.' : `${n} regions did not answer: some sellers may be missing.`),
   },
   cart: {
@@ -145,8 +150,8 @@ export const market: typeof it = {
     copy: 'Copy for Multibuy',
     copyHint: 'In the game open Multibuy in the market and import the list from the clipboard',
     copied: 'List copied: import it into Multibuy in the game',
-    missing: (list) => `Not found: ${list}. Allow more jumps or search anywhere.`,
-    none: 'Nobody sells these this close. Allow more jumps or search anywhere.',
+    missing: (list, high) => (high ? `Not found while staying in highsec: ${list}. ${WIDEN}` : `Not found: ${list}. Allow more jumps or search anywhere.`),
+    none: (high) => (high ? `Nobody sells these this close while staying in highsec. ${WIDEN}` : 'Nobody sells these this close. Allow more jumps or search anywhere.'),
     empty: 'The cart is empty. Search for an item above, paste a list or use "Add to cart" on a catalogue item.',
   },
   watch: {

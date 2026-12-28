@@ -6,6 +6,7 @@ export const sell: typeof it = {
   title: 'Where to sell',
   netHint: 'Net, after tax and fees',
   noBuyers: 'No buyer at a fair price for these items.',
+  cutOff: 'No buyer can be reached while staying in highsec. As the path with cargo, choose "Safer" or "Faster".',
   pasteToCompare: 'Paste your loot to compare hubs and nearby markets.',
   loot: {
     title: 'Your loot',
@@ -24,6 +25,7 @@ export const sell: typeof it = {
   search: {
     reading: 'Reading orders…',
     readingPercent: (percent) => `Reading orders: ${percent}%`,
+    checkingRoads: 'Checking the dangers along the paths…',
     partial: (failed) => `CCP did not answer ${failed} requests: the comparison may be incomplete for some items`,
     market: 'Market',
     noAnswer: 'CCP is not responding',
@@ -83,6 +85,7 @@ export const sell: typeof it = {
     broker: 'Broker Relations skill:',
     fee: (percent) => `(fee ${percent}%)`,
     lowsec: 'Include lowsec stations',
+    lowsecOut: 'With the "Highsec only" path, if you start in highsec, lowsec stations are left out.',
   },
   waits: {
     none: 'none, sell now',
@@ -104,7 +107,7 @@ export const sell: typeof it = {
     origin: (from, now) => `it was worked out from ${from}, not from ${now}`,
     lowsecIncluded: 'lowsec stations are still included',
     lowsecExcluded: 'lowsec stations are not included',
-    roads: 'you changed the kind of path',
+    roads: 'you changed the path with cargo',
     oldPrices: (ago) => `prices are from ${ago}`,
     refresh: 'Refresh',
   },

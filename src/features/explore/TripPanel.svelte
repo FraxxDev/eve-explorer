@@ -12,7 +12,7 @@
   import Help from '../../lib/ui/Help.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
-  import RoadChoice from './RoadChoice.svelte';
+  import RoadChoice from '../../lib/ui/RoadChoice.svelte';
   import { view } from './view.svelte.ts';
 
   const start = $derived(game.graph.get(settings.startSystem));
@@ -49,10 +49,7 @@
       </div>
     </div>
     <div class="field"><span>{t.explore.trip.goal}</span><SystemSearch value={goal} placeholder={t.explore.trip.goalSystem} onpick={travel} /></div>
-    <div class="road-choice">
-      <RoadChoice />
-      <p class="dim small">{t.explore.roads.everywhere}</p>
-    </div>
+    <RoadChoice load="empty" />
     <details class="more">
       <summary class="small">{t.explore.trip.more}{#if avoided.length}{' '}· {t.explore.trip.avoiding(avoided.length)}{/if}</summary>
       <div class="stack">

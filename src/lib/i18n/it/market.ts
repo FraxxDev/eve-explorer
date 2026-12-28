@@ -1,3 +1,5 @@
+const WIDEN = 'Aumenta i salti, o come strada con carico scegli "Più sicura" o "Più rapida".';
+
 export const market = {
   panels: {
     catalogue: 'Catalogo',
@@ -45,7 +47,9 @@ export const market = {
     dearest: 'Dal più caro',
     cheapest: 'Dal più economico',
   },
-  jumpsFrom: (name: string) => `Salti da ${name}, per la strada più corta`,
+  jumpsFrom: (name: string) => `Salti da ${name} per la strada più corta. Quella con carico può farne di più`,
+  /** La strada più corta: quella che si farà può essere più lunga. */
+  atLeast: (n: number) => (n === 1 ? 'min. 1 salto' : `min. ${n} salti`),
   viaHigh: (n: number) => `${n} in highsec`,
   hubs: {
     watch: 'Osserva',
@@ -95,6 +99,7 @@ export const market = {
     askQuantity: 'Scrivi quanti pezzi hai: confronto gli hub e i mercati vicini a te.',
     noBuyers: "Nessuno lo compra a un prezzo onesto. Prova ad aumentare l'attesa.",
     comparing: 'Confronto i mercati…',
+    roadElsewhere: 'Si cambia in "Compra vicino".',
   },
   buy: {
     quantity: 'Quanti ne vuoi comprare',
@@ -109,7 +114,8 @@ export const market = {
     only: (n: string) => `solo ${n}`,
     go: 'Portami lì',
     more: (n: number) => (n === 1 ? 'e un\'altra stazione' : `e altre ${n} stazioni`),
-    none: 'Nessuno lo vende così vicino. Aumenta i salti o cerca ovunque.',
+    none: (high: boolean): string => (high ? `Nessuno lo vende così vicino restando in highsec. ${WIDEN}` : 'Nessuno lo vende così vicino. Aumenta i salti o cerca ovunque.'),
+    outsideOut: 'Con la strada "Solo highsec", se parti dall\'highsec, chi vende fuori resta escluso.',
     partial: (n: number) => (n === 1 ? 'Una regione non ha risposto: può mancare qualche venditore.' : `${n} regioni non hanno risposto: può mancare qualche venditore.`),
   },
   cart: {
@@ -143,8 +149,8 @@ export const market = {
     copy: 'Copia per Multibuy',
     copyHint: 'Nel gioco apri Multibuy nel mercato e importa l\'elenco dagli appunti',
     copied: 'Elenco copiato: importalo in Multibuy nel gioco',
-    missing: (list: string) => `Non si trovano: ${list}. Aumenta i salti o cerca ovunque.`,
-    none: 'Nessuno vende queste cose così vicino. Aumenta i salti o cerca ovunque.',
+    missing: (list: string, high: boolean) => (high ? `Non si trovano restando in highsec: ${list}. ${WIDEN}` : `Non si trovano: ${list}. Aumenta i salti o cerca ovunque.`),
+    none: (high: boolean): string => (high ? `Nessuno vende queste cose così vicino restando in highsec. ${WIDEN}` : 'Nessuno vende queste cose così vicino. Aumenta i salti o cerca ovunque.'),
     empty: 'Il carrello è vuoto. Cerca un oggetto qui sopra, incolla un elenco o usa "Aggiungi al carrello" in un oggetto del catalogo.',
   },
   watch: {

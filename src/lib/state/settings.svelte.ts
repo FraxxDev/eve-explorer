@@ -7,7 +7,8 @@ import type { Autopilot } from '../domain/homing.ts';
 import type { LogGroup } from '../domain/mining.ts';
 import { language, type Language } from '../i18n/index.ts';
 import type { Step } from '../domain/skills.ts';
-import type { Passage, RoadStyle } from '../domain/planner.ts';
+import type { Passage } from '../domain/planner.ts';
+import type { RoadStyle } from '../domain/roads.ts';
 import type { StormMode } from '../domain/storms.ts';
 import type { Visits } from '../domain/visits.ts';
 import type { Place } from './places.ts';
@@ -32,8 +33,11 @@ const DEFAULTS = {
   stops: 6,
   minScore: 70,
   useWormholes: false,
-  /** Strade più sicure o con meno salti: vale per giri, rotte, ritorno e vendite. */
+  /** Strada dei viaggi senza carico: rotte e giri. La soglia `minScore` vale anche per le tappe dei giri. */
   roads: 'safe' as RoadStyle,
+  /** Strada dei viaggi con carico: ritorno a casa, Vendi, "Compra vicino" e carrello. */
+  cargoRoads: 'safe' as RoadStyle,
+  cargoMinScore: 70,
   /** Propone giri diversi a ogni ricerca, tra quelli abbastanza sicuri. */
   varyTours: true,
   /** Zone proposte nelle ultime ricerche, dalla più recente. */
@@ -139,7 +143,7 @@ export async function loadSettings(): Promise<boolean> {
   // Chi usava già l'app ritrova aperti i giri in nullsec.
   // Le preferenze di versioni vecchie che non esistono più si perdono qui.
   const known = Object.entries(saved ?? {}).filter(([key]) => key in DEFAULTS);
-  Object.assign(settings, saved?.startSystem && { homeSystem: saved.startSystem }, saved && { toursOpen: true }, Object.fromEntries(known), { language });
+  Object.assign(settings, saved?.startSystem && { homeSystem: saved.startSystem }, saved && { toursOpen: true }, saved?.minScore && { cargoMinScore: saved.minScore }, Object.fromEntries(known), { language });
   return !!saved;
 }
 

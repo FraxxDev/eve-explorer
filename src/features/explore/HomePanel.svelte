@@ -3,9 +3,11 @@
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
+  import { rulesOf } from '../../lib/state/roads.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
   import Help from '../../lib/ui/Help.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
+  import RoadChoice from '../../lib/ui/RoadChoice.svelte';
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
   import { view } from './view.svelte.ts';
 
@@ -25,8 +27,13 @@
   <div class="body stack">
     <div class="row">
       <SystemSearch value={home} placeholder={t.explore.home.homeSystem} onpick={(s) => (settings.homeSystem = s.id)} />
-      <button class="btn" onclick={goHome} disabled={from === undefined || route.planning}><Icon name="flag" />{from === undefined ? t.explore.home.chooseWhere : t.explore.home.from(game.graph.systems[from].name)}</button>
+      <button class="btn" onclick={goHome} disabled={from === undefined}><Icon name="flag" />{from === undefined ? t.explore.home.chooseWhere : t.explore.home.from(game.graph.systems[from].name)}</button>
     </div>
+    {#if route.waiting}<p class="dim small" role="status">{t.explore.home.waiting}</p>{/if}
+    <details class="more">
+      <summary class="small">{t.explore.roads.summary(rulesOf('cargo'))}</summary>
+      <RoadChoice load="cargo" />
+    </details>
     {#if pilot.session}<label class="switch"><input type="checkbox" bind:checked={settings.autoHome} /> {t.explore.home.keepReady}</label>
     {:else}<p class="dim small">{t.explore.home.withoutBefore} <a href="#/profile">{t.explore.home.login}</a> {t.explore.home.withoutAfter}</p>{/if}
   </div>

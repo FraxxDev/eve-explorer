@@ -2,6 +2,7 @@
 import { untrack } from 'svelte';
 import { courier } from '../lib/state/courier.svelte.ts';
 import { game } from '../lib/state/game.svelte.ts';
+import { intel } from '../lib/state/intel.svelte.ts';
 import { pilot } from '../lib/state/pilot.svelte.ts';
 import { route } from '../lib/state/route.svelte.ts';
 import { settings } from '../lib/state/settings.svelte.ts';
@@ -26,6 +27,12 @@ export function followPilot(): void {
   $effect(() => {
     void route.path;
     if (here !== undefined) untrack(() => route.arrive(here));
+  });
+
+  // Il traffico di CCP cambia a ogni lettura: la strada scelta prima può non essere più la migliore.
+  $effect(() => {
+    void intel.updated;
+    untrack(() => route.review());
   });
 
   // Il gioco non accetta due volte lo stesso sistema: il tratto successivo parte quando finisce il primo.

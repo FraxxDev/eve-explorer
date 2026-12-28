@@ -53,7 +53,7 @@
     {#if start}<p class="small"><Rich text={t.explore.planner.from(start.name)} /></p>{/if}
     <label class="field"><span><Rich text={t.explore.planner.maxJumps(settings.maxJumps)} /> <Help about="maxJumps" /></span><input type="range" min="5" max="50" bind:value={settings.maxJumps} /></label>
     <label class="field"><span><Rich text={t.explore.planner.stops(settings.stops)} /> <Help about="stops" /></span><input type="range" min="3" max="12" bind:value={settings.stops} /></label>
-    <label class="field"><span><Rich text={t.explore.planner.minScore(settings.minScore)} /> <Help about="minScore" /></span><input type="range" min="40" max="95" step="5" bind:value={settings.minScore} /></label>
+    <p class="small"><Rich text={t.explore.planner.minScore(settings.minScore)} /> <Help about="minScore" /></p>
     <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.varyTours} /> {t.explore.planner.vary}</label><Help about="varyTours" /></div>
     <div class="row"><label class="switch"><input type="checkbox" bind:checked={settings.returnTrip} /> {t.explore.planner.returnTrip}</label><Help about="returnTrip" /></div>
     <div class="field">
@@ -83,7 +83,10 @@
         </details>
       {/if}
     {/if}
-    <button class="btn primary" onclick={plan} disabled={route.planning || !start}>{route.planning ? t.explore.planner.computing : !settings.varyTours ? t.explore.planner.find : route.tours.length ? t.explore.planner.findOthers : t.explore.planner.findVaried}</button>
+    {#if settings.roads === 'high'}
+      <div class="note warn small stack"><span>{t.explore.planner.noHigh}</span><button class="btn" onclick={() => route.changeRoads('empty', { style: 'safe' })}>{t.explore.roads.useSafer}</button></div>
+    {/if}
+    <button class="btn primary" onclick={plan} disabled={route.planning || !start || settings.roads === 'high'}>{route.planning ? t.explore.planner.computing : !settings.varyTours ? t.explore.planner.find : route.tours.length ? t.explore.planner.findOthers : t.explore.planner.findVaried}</button>
     {#if route.status && route.touring}<p class="dim small" role="status">{route.status}</p>{/if}
   </div>
   {#if route.tours.length}

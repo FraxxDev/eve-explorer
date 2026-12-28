@@ -1,7 +1,7 @@
 /** Invio della rotta al gioco. */
 import { t } from '../i18n/index.ts';
 import { sendRoute } from '../api/character.ts';
-import { clearOf, directOf, nextLeg } from '../domain/homing.ts';
+import { nextLeg, onlyWay } from '../domain/homing.ts';
 import { game } from './game.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
 import { pilot } from './pilot.svelte.ts';
@@ -28,10 +28,7 @@ class Courier {
     this.left = 0;
     const { systems } = game.graph;
     const { auto, remaining } = route;
-    const avoided = route.avoided();
-    const clear = clearOf(game.graph, avoided, settings.autopilot);
-    const direct = settings.roads === 'fast' ? directOf(game.graph, avoided, settings.autopilot) : () => true;
-    const { waypoints, jumps } = nextLeg(remaining, auto && { ...auto, clear: (from, to) => clear(from, to) && direct(from, to) });
+    const { waypoints, jumps } = nextLeg(remaining, auto && { ...auto, same: onlyWay(game.graph, settings.autopilot) });
     const left = remaining.length - 1 - jumps;
     const end = systems[remaining[jumps]];
     try {

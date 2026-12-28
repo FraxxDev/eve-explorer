@@ -16,6 +16,12 @@ export const route = {
   checkingHome: (name: string) => `Controllo le kill verso ${name}…`,
   returnHome: (name: string, jumps: number, shortest: number) =>
     `Ritorno a ${name}: ${jumps} salti${shortest < jumps ? `. La strada più breve ne ha ${shortest}, ma è più rischiosa` : ''}`,
+  belowLimit: (limit: number, name: string, score: number) =>
+    `Nessuna strada resta sopra ${limit}: questa è la più prudente. Il punto peggiore è ${name} (${score}/100): se puoi, aspetta e ricalcola`,
+  dangersAhead: (n: number, name: string, score: number) =>
+    `La rotta passa da ${n} ${n === 1 ? 'sistema pericoloso' : 'sistemi pericolosi'}. Il peggiore è ${name} (${score}/100)`,
+  noHighRoad: (name: string) => `Non si arriva a ${name} restando in highsec`,
+  saferFound: 'C\'è una strada più sicura: decidi nella scheda Rotta',
   saferWay: 'Ritorno cambiato: ora c\'è una strada più sicura',
   sentPartial: (name: string, border: string) => `Rotta impostata fino a ${name}${border}. Il resto parte da solo quando ci arrivi, con l'app aperta`,
   border: (band: string) => `, ultimo sistema prima del ${band}`,
