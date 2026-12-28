@@ -114,7 +114,7 @@
     touches.delete(event.pointerId);
     if (moved > 5 || event.type === 'pointercancel') return;
     const p = local(event);
-    view.selected = renderer?.camera.pick(p.x, p.y);
+    view.pick(renderer?.camera.pick(p.x, p.y));
     if (view.selected !== undefined) play('click');
   }
 

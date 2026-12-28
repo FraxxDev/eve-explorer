@@ -8,6 +8,7 @@ export const route = {
   planning: 'Pianificazione',
   unreachableAvoid: 'Sistema non raggiungibile con le esclusioni attuali',
   unreachable: 'Sistema non raggiungibile',
+  sameStart: (name: string) => `${name} è già la partenza: cambiala per avere una rotta fin qui`,
   checkingRoute: 'Controllo le kill lungo la rotta…',
   offRoute: 'Sei fuori rotta: giro ricalcolato da qui',
   alreadyHome: (name: string) => `Sei già a ${name}`,

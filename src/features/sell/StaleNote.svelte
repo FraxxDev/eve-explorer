@@ -21,6 +21,7 @@
     cargo: () => t.sell.stale.cargo,
     origin: () => t.sell.stale.origin(nameOf(markets.origin), nameOf(query.origin)),
     lowsec: () => (markets.lowsec ? t.sell.stale.lowsecIncluded : t.sell.stale.lowsecExcluded),
+    roads: () => t.sell.stale.roads,
   };
   const changes = $derived(changesSince(markets, query).map((c) => reasons[c]()));
   const old = $derived(now - markets.at >= OLD);

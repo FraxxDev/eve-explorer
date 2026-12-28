@@ -2,6 +2,7 @@ export const explore = {
   close: 'Chiudi',
   cancel: 'Annulla',
   legendTitle: 'Legenda',
+  legendHint: 'Mostra o nascondi la legenda della mappa',
   insideTitle: 'Interno del sistema',
   panels: {
     system: 'Sistema scelto',
@@ -60,6 +61,8 @@ export const explore = {
     electricStormText: ': tempesta elettrica, dove il cloak non funziona. Più intensa vicino al centro, arriva a 3 salti',
     otherStorm: 'Zona grigia con lettera',
     otherStormText: ': altre tempeste. G raggi gamma, P plasma, E esotica',
+    novelty: 'Triangolo giallo',
+    noveltyText: ': accanto a un comando nuovo. Sparisce quando ci passi sopra col mouse',
     hint: 'Trascina per spostarti, usa la rotella per lo zoom. Clicca un sistema per vedere punteggio, motivi e kill recenti.',
   },
   storm: {
@@ -150,6 +153,7 @@ export const explore = {
     remove: 'Togli dai luoghi salvati',
     saveAs: 'Salva con un nome',
   },
+  roads: { title: 'Strada', safe: 'Più sicura', fast: 'Più rapida' },
   planner: {
     title: 'Pianifica il giro',
     start: 'Partenza',
@@ -265,6 +269,7 @@ export const explore = {
     owner: (name: string) => `Territorio di ${name}`,
     camp: 'Possibile gate camp: evita di saltare qui adesso.',
     routeHere: 'Rotta qui',
+    routeFrom: (start: string) => `Parte da ${start}, la Partenza scelta in Pianifica il giro`,
     addStop: 'Aggiungi tappa',
     startHere: 'Parti da qui',
     avoidTitle: 'Giri e rotte non passeranno da qui',

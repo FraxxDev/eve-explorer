@@ -56,6 +56,11 @@
   .explore .dock { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
   .explore :is(.dock-panel, .divider) { pointer-events: auto; }
 
+  .roads { display: flex; align-items: center; gap: var(--gap-1); }
+  .roads > span { flex: none; margin-right: var(--gap-1); }
+  .roads .btn { flex: 1; min-width: 0; min-height: 26px; padding: 0 var(--gap-2); }
+  .route > .roads { flex: none; padding: var(--gap-1) var(--gap-3); }
+
   .home .btn { max-width: 150px; }
   .planner > .body { flex: none; overflow: visible; }
   .planner select { min-width: 0; }

@@ -43,7 +43,7 @@
     }
   }
 
-  const query = $derived(origin && { cargo: parsed.lines, origin: origin.index, lowsec: settings.allowLowsecSale });
+  const query = $derived(origin && { cargo: parsed.lines, origin: origin.index, lowsec: settings.allowLowsecSale, roads: settings.roads });
   const search = () => origin && void sale.search(parsed.lines, origin.index);
 
   // Per stimare gli ordini serve lo storico, che si scarica solo se si accetta di aspettare.

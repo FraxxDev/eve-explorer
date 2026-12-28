@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import { NEWS, unseen } from '../src/app/news.ts';
 import { buildCatalogue, byName, groupsAbove, nameMatcher, visibleRows, type CatalogueItem, type GroupRow } from '../src/lib/domain/catalogue.ts';
 import { bandOf, displaySecurity, StarGraph } from '../src/lib/domain/graph.ts';
-import { afterMove, autopilotGoal, clearOf, gameCost, joinedBy, nextLeg, worthSwitching, type Autopilot } from '../src/lib/domain/homing.ts';
+import { afterMove, autopilotGoal, clearOf, directOf, gameCost, joinedBy, nextLeg, worthSwitching, type Autopilot } from '../src/lib/domain/homing.ts';
 import { acceptsAt, averageOver, isLowball, levels, parseCargo, salesTax, weeklyChange, type Order } from '../src/lib/domain/market.ts';
 import { blocked, edgeWait, nextRequest } from '../src/lib/domain/live-feed.ts';
 import { arrange, distanceAu, findLookout, type Spot } from '../src/lib/domain/orbit.ts';
-import { planTours, travelCost } from '../src/lib/domain/planner.ts';
+import { planTours, repave, roadCost, travelCost } from '../src/lib/domain/planner.ts';
 import { ambushes, assess, hasPirates, isCamped, killHeat, spreadHeat, type Kill, type RiskInput } from '../src/lib/domain/risk.ts';
 import { brokerFee, changesSince, groupsOf, listingFrom, orderings, planSale, type Offer } from '../src/lib/domain/selling.ts';
 import { classifySite, parseSignatures } from '../src/lib/domain/sites.ts';
@@ -102,6 +102,50 @@ test('il pianificatore rispetta limiti ed esclusioni', () => {
   const avoid = new Set([tours[0].entry]);
   assert.ok(planTours(graph, () => 90, { ...options, avoid }).every((t) => !t.path.includes(tours[0].entry)));
   assert.equal(planTours(graph, () => 10, options).length, 0);
+});
+
+test('strada più rapida: mai un salto in più, e a parità di salti la più sicura', () => {
+  const [from, to] = [at('Jita'), at('Amarr')];
+  const score = (i: number) => (graph.systems[i].band === 'high' ? 100 : 0);
+  const road = (roads: 'safe' | 'fast') => graph.path(from, to, { costOf: (i) => roadCost(roads, score(i), graph.systems[i].band) });
+  const shortest = graph.path(from, to).length;
+  assert.equal(road('fast').length, shortest);
+  assert.ok(road('safe').length > shortest);
+  for (const s of graph.systems.filter((_, i) => i % 211 === 0)) {
+    const direct = graph.path(from, s.index).length;
+    assert.equal(graph.path(from, s.index, { costOf: (i) => roadCost('fast', (i * 37) % 101, graph.systems[i].band, 3) }).length, direct, s.name);
+  }
+  const worse = roadCost('fast', 20, 'low');
+  assert.ok(worse > roadCost('fast', 90, 'low') && worse < 1.01);
+  assert.equal(roadCost('safe', 60, 'null', 3), travelCost(60, 'null') + 3);
+});
+
+test('cambiare tipo di strada tiene le tappe del giro e rifà il percorso', () => {
+  const options = { start: at('Jita'), maxJumps: 35, stops: 4, minScore: 60, avoid: new Set<number>(), wormholes: [], returnTrip: true };
+  const score = (i: number) => (graph.systems[i].band === 'low' ? 40 : 90);
+  for (const tour of planTours(graph, score, options)) {
+    const fast = repave(graph, score, { ...options, roads: 'fast' }, tour)!;
+    assert.deepEqual(fast.stops, tour.stops);
+    assert.equal(fast.travelJumps, graph.path(options.start, tour.entry).length - 1);
+    assert.equal(fast.returnJumps, graph.path(tour.stops.at(-1)!, options.start).length - 1);
+    assert.equal(fast.path.at(-1), options.start);
+    assert.equal(fast.path.at(-1 - fast.returnJumps), tour.stops.at(-1));
+    assert.deepEqual(repave(graph, score, options, fast)!.path.length, tour.path.length);
+    assert.equal(repave(graph, score, { ...options, avoid: new Set([tour.entry]) }, tour), undefined);
+  }
+  for (const tour of planTours(graph, score, { ...options, roads: 'fast', variety: { seed: 3, seen: [] } })) {
+    assert.equal(tour.travelJumps, graph.path(options.start, tour.entry).length - 1);
+  }
+});
+
+test('strada più rapida: fermate in più dove il gioco farebbe il giro largo', () => {
+  const [jita, amarr] = [at('Jita'), at('Amarr')];
+  const way = graph.path(jita, amarr);
+  const direct = directOf(graph, new Set(), 'null');
+  assert.ok(!direct(jita, amarr), 'Prefer Safer resta in highsec');
+  const { waypoints } = nextLeg(way, { joined: joinedBy(graph, 'null'), stops: new Set(), clear: direct });
+  assert.ok(waypoints.length > 1);
+  [jita, ...waypoints].slice(0, -1).forEach((from, i) => assert.ok(direct(from, waypoints[i])));
 });
 
 test('giri vari: cambiano a ogni ricerca, restano stabili con lo stesso seme e dentro i limiti', () => {
@@ -420,11 +464,11 @@ test('vendita: commissione minima, quantità minime e ordini validi in più staz
 });
 
 test('vendita: il confronto è vecchio solo se cambia ciò da cui dipende', () => {
-  const done = { cargo: [{ typeId: 1, quantity: 5 }, { typeId: 2, quantity: 1 }], origin: 7, lowsec: false };
+  const done = { cargo: [{ typeId: 1, quantity: 5 }, { typeId: 2, quantity: 1 }], origin: 7, lowsec: false, roads: 'safe' as const };
   assert.deepEqual(changesSince(done, { ...done, cargo: [...done.cargo].reverse() }), [], 'l\'ordine non conta');
   assert.deepEqual(changesSince(done, { ...done, cargo: [{ typeId: 1, quantity: 6 }, done.cargo[1]] }), ['cargo']);
   assert.deepEqual(changesSince(done, { ...done, cargo: [done.cargo[0]] }), ['cargo']);
-  assert.deepEqual(changesSince(done, { cargo: [], origin: 8, lowsec: true }), ['cargo', 'origin', 'lowsec']);
+  assert.deepEqual(changesSince(done, { cargo: [], origin: 8, lowsec: true, roads: 'fast' }), ['cargo', 'origin', 'lowsec', 'roads']);
 });
 
 test('ordine di vendita: prezzo e richiesta dagli ultimi giorni', () => {

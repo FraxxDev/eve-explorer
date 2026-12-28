@@ -21,6 +21,7 @@
   import { view } from './view.svelte.ts';
 
   const { system }: { system: StarSystem } = $props();
+  const start = $derived(game.graph.get(settings.startSystem));
   const risk = $derived(intel.riskOf(system));
   const activity = $derived((void intel.version, intel.activityOf(system.id)));
   const kills = $derived((void intel.version, intel.killsIn(system.id).filter((k) => !k.npc)));
@@ -69,7 +70,7 @@
     {/each}
 
     <div class="system-actions">
-      <button class="btn" onclick={() => { route.goTo(system.index); view.focus(route.path); }}><Icon name="flag" />{t.explore.system.routeHere}</button>
+      <button class="btn" title={start && t.explore.system.routeFrom(start.name)} onclick={() => { route.goTo(system.index); view.focus(route.path); }}><Icon name="flag" />{t.explore.system.routeHere}</button>
       <button class="btn" onclick={() => route.extend(system.index)} disabled={!route.path.length}><Icon name="plus" />{t.explore.system.addStop}</button>
       <button class="btn" onclick={() => (settings.startSystem = system.id)}><Icon name="explore" />{t.explore.system.startHere}</button>
       <button class={['btn danger', { on: avoided }]} title={t.explore.system.avoidTitle} onclick={toggleAvoid}><Icon name="ban" />{avoided ? t.explore.system.unavoid : t.explore.system.avoid}</button>

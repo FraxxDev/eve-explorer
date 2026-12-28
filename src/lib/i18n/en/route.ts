@@ -10,6 +10,7 @@ export const route: typeof it = {
   planning: 'Planning',
   unreachableAvoid: "System can't be reached with your avoided systems",
   unreachable: "System can't be reached",
+  sameStart: (name) => `${name} is already the start: change it to get a route here`,
   checkingRoute: 'Checking kills along the route…',
   offRoute: "You're off route: trip recalculated from here",
   alreadyHome: (name) => `You're already in ${name}`,

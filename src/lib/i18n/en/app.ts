@@ -31,5 +31,6 @@ export const app: typeof it = {
   missedUpdates: (n) => `${n} updates since last time`,
   newsLabel: 'What\'s new in this update',
   closeNews: 'Close what\'s new',
+  newFeature: 'New: hover to clear the mark',
   gotIt: 'Got it',
 };

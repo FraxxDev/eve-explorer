@@ -13,6 +13,7 @@ Leggi solo i file della riga che ti serve.
 | Benvenuto all'apertura | `src/app/Welcome.svelte` |
 | Suoni: note e volume, clic / preferenza | `src/lib/ui/sound.ts` / `settings.sounds`, pulsante in `TopBar.svelte` |
 | Novità dopo un aggiornamento: testi / scheda | `src/app/news.ts` / `NewsCard.svelte` |
+| Triangolo giallo sui comandi nuovi: elenco / segno | `MARKS` in `src/app/news.ts` / `src/app/NewMark.svelte`, accanto al comando |
 | Aspetto di una sezione | `src/features/<sezione>/<sezione>.css` |
 | Mappa: stelle / rotta ed etichette / zoom | `src/features/explore/map-stars.ts` / `map-overlay.ts` / `map-camera.ts` |
 | Legenda della mappa (se cambi un simbolo o un colore, aggiornala) | `src/features/explore/MapLegend.svelte`, `SCALES` in `view.svelte.ts` |
@@ -48,6 +49,7 @@ Leggi solo i file della riga che ti serve.
 | Industria e mining: conti / schede | `src/lib/domain/industry.ts`, `mining.ts` / `src/features/production/industry/`, `mining/` |
 | Dati di progetti, minerali, colonie e skill | `convertProduction` e `training` in `src/lib/data/convert.ts`, `loadProduction` e `loadTraining` in `static.ts` |
 | Prezzi di molti oggetti insieme (Fuzzwork) | `src/lib/api/fuzzwork.ts` |
+| Strada più sicura o più rapida: costi / pulsanti / ricalcolo | `roadCost` in `src/lib/domain/planner.ts` / `src/features/explore/RoadChoice.svelte` / `changeRoads` in `src/lib/state/route.svelte.ts` |
 | Tempeste metaliminali: zone / effetto sui giri | `src/lib/domain/storms.ts` / `stormCost` in `src/lib/domain/planner.ts` |
 | Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
 | Login e permessi (un permesso nuovo: `SCOPES` e `renew.uses`) | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte`, rinnovo in `RenewAccess.svelte` |

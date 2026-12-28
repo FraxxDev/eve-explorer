@@ -10,6 +10,8 @@
     when?: boolean;
     /** Ha già un suo modo di chiudersi: niente pulsante per nasconderla e niente voce nel menu. */
     own?: boolean;
+    /** Quando cambia, la scheda passa davanti a quelle libere che la coprono, finché non se ne tocca un'altra. */
+    raise?: number;
   }
 </script>
 
@@ -47,6 +49,16 @@
   /** Disposizione provvisoria mentre si trascina un bordo. */
   let draft = $state.raw<DockLayout | undefined>();
   let drag = $state.raw<{ id: string; rect: Rect; slot?: Slot } | undefined>();
+
+  /** Scheda portata davanti alle altre. */
+  let front = $state<string | undefined>();
+  const raised = new Map<string, number | undefined>();
+  $effect(() => {
+    for (const { id, raise } of panels) {
+      if (raised.has(id) && raised.get(id) !== raise) front = id;
+      raised.set(id, raise);
+    }
+  });
 
   const fullWidth = $derived(Math.max(0, outerWidth - 2 * PADDING));
   const height = $derived(Math.max(0, outerHeight - 2 * PADDING));
@@ -107,10 +119,11 @@
     if (!wide.current) return '';
     const place = box(rectOf(panel.id));
     if (drag?.id === panel.id) return `${place};z-index:90`;
-    if (panel.id in base.floats) return `${place};z-index:${30 + order.indexOf(panel.id)}`;
+    const level = front === panel.id ? ';z-index:70' : '';
+    if (panel.id in base.floats) return `${place}${level || `;z-index:${30 + order.indexOf(panel.id)}`}`;
     const sized = base.columns.some((c) => c.panels.some((p) => p.id === panel.id && p.height !== undefined));
     // Chi segue il contenuto deve potersi accorciare: gli si dà solo un limite.
-    return panel.fit && !sized ? place.replace('height:', 'max-height:') : place;
+    return `${panel.fit && !sized ? place.replace('height:', 'max-height:') : place}${level}`;
   }
 
   /** Segue il puntatore fino al rilascio. `end` riceve vero se il gesto è stato annullato. */
@@ -133,6 +146,7 @@
     const target = event.target as HTMLElement;
     const id = target.closest<HTMLElement>('.dock-panel')?.dataset.panel;
     if (!id || event.button || !wide.current || target.closest('.edge')) return;
+    if (id !== front) front = undefined;
     if (id in layout.floats && order.at(-1) !== id) commit(float(layout, id, layout.floats[id]));
     if (!target.closest('.panel > header') || target.closest(CONTROLS)) return;
     const from = rectOf(id);
@@ -209,7 +223,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="dock-area" bind:this={area} style:height={wide.current ? `${solved.height}px` : undefined} onpointerdown={grab}>
     {#each shown as panel (panel.id)}
-      <div class={['dock-panel', { floating: isFloating(panel.id), held: drag?.id === panel.id }]} data-panel={panel.id} style={styleOf(panel)} {@attach measured(panel)}>
+      <div class={['dock-panel', { floating: isFloating(panel.id) || (front === panel.id && order.length > 0), held: drag?.id === panel.id }]} data-panel={panel.id} style={styleOf(panel)} {@attach measured(panel)}>
         {@render panel.view()}
         {#if !panel.own}<button class="dock-hide" title={t.ui.hidePanel} aria-label={t.ui.hidePanelNamed(panel.title)} onclick={() => toggle(panel.id)}><Icon name="minus" size={14} /></button>{/if}
         {#if wide.current && panel.id in base.floats}{#each EDGES as edge (edge)}<i class="edge {edge}" onpointerdown={(e) => stretch(e, panel.id, edge)}></i>{/each}{/if}

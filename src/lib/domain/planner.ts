@@ -35,6 +35,8 @@ export interface PlannerOptions {
   skip?: ReadonlySet<number>;
   wormholes: Wormhole[];
   storms?: StormChoice;
+  /** Strade più sicure (se manca) o con meno salti. */
+  roads?: RoadStyle;
   /** Aggiunge la strada per tornare alla partenza. */
   returnTrip?: boolean;
   /** Quante proposte restituire, ciascuna in una zona diversa. */
@@ -85,6 +87,17 @@ const HIGHSEC_DANGER_COST = DANGER_COST / 25;
 export function travelCost(score: number, band: Band): number {
   const danger = (100 - score) / 100;
   return 1 + (band === 'high' ? HIGHSEC_DANGER_COST : DANGER_COST) * danger * danger;
+}
+
+/** Come si sceglie la strada: aggirando i pericoli, o con meno salti possibile. */
+export type RoadStyle = 'safe' | 'fast';
+/** Così piccolo che tutti i pericoli di una strada insieme non valgono un salto: decide solo a parità di salti. */
+const TIE_BREAK = 1e-4;
+
+/** Costo per entrare in un sistema, tempeste comprese, secondo il tipo di strada scelto. */
+export function roadCost(roads: RoadStyle, score: number, band: Band, storm = 0): number {
+  const cost = travelCost(score, band) + storm;
+  return roads === 'fast' ? 1 + (cost - 1) * TIE_BREAK : cost;
 }
 
 /**
@@ -144,8 +157,10 @@ function chance(seed: number, index: number): number {
 
 export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions): Tour[] {
   const { start, maxJumps, minScore, avoid, wormholes, storms, variety } = options;
-  const roads = (seed?: number) => (i: number) => (avoid.has(i) ? Infinity
-    : travelCost(scoreOf(i), graph.systems[i].band) + stormCost(storms, i) + (seed === undefined ? 0 : ROAD_JITTER * chance(seed, i)));
+  const fast = options.roads === 'fast';
+  const plain = roadsOf(graph, scoreOf, options);
+  // Chi vuole arrivare prima non accetta salti in più per cambiare strada.
+  const roads = (seed?: number) => (seed === undefined || fast ? plain : (i: number) => plain(i) + ROAD_JITTER * chance(seed, i));
   const costOf = roads(variety?.seed);
   const isTarget = (i: number) => {
     const s = graph.systems[i];
@@ -180,7 +195,7 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
   const longest = Math.max(...tours.map((t) => t.stops.length));
   const enough = Math.min(options.stops, longest) * MIN_STOPS;
   return pickVaried(tours.filter((t) => t.risk <= allowed && t.worst >= floor && t.stops.length >= enough), limit, variety).map((tour) => {
-    if (!tour.returnJumps) return tour;
+    if (!tour.returnJumps || fast) return tour;
     // Tornare da un'altra parte fa vedere più sistemi: vale solo se la strada resta entro gli stessi limiti.
     const out = tour.path.slice(0, tour.path.length - tour.returnJumps);
     const passed = new Set(out.filter((i) => graph.systems[i].band === 'null'));
@@ -188,6 +203,25 @@ export function planTours(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOp
     const loop = finish(graph, scoreOf, options, out, tour.stops, tour.travelJumps, back);
     return loop.fresh > tour.fresh && loop.risk <= allowed && loop.worst >= floor ? loop : tour;
   });
+}
+
+const roadsOf = (graph: StarGraph, scoreOf: ScoreOf, { avoid, roads = 'safe', storms }: PlannerOptions) => (i: number): number =>
+  (avoid.has(i) ? Infinity : roadCost(roads, scoreOf(i), graph.systems[i].band, stormCost(storms, i)));
+
+/** Lo stesso giro, con le stesse tappe, sulle strade del tipo scelto adesso. Undefined se una tappa non si raggiunge più. */
+export function repave(graph: StarGraph, scoreOf: ScoreOf, options: PlannerOptions, tour: Tour): Tour | undefined {
+  const costOf = roadsOf(graph, scoreOf, options);
+  let out = [tour.path[0]];
+  let travelJumps = 0;
+  for (const [i, stop] of tour.stops.entries()) {
+    const leg = graph.path(out[out.length - 1], stop, { costOf, wormholes: i ? [] : options.wormholes });
+    if (!leg.length) return undefined;
+    out = [...out, ...leg.slice(1)];
+    if (!i) travelJumps = leg.length - 1;
+  }
+  const back = tour.returnJumps ? graph.path(out[out.length - 1], tour.path[0], { costOf }) : [];
+  if (tour.returnJumps && !back.length) return undefined;
+  return finish(graph, scoreOf, options, out, tour.stops, travelJumps, back);
 }
 
 /** Limiti dei giri vari, presi da quelli fissi: poco più rischio in tutto e nessun sistema peggiore del loro peggiore, oltre la soglia. */

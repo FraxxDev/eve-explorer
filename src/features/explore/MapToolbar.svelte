@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '../../lib/i18n/index.ts';
+  import NewMark from '../../app/NewMark.svelte';
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { route } from '../../lib/state/route.svelte.ts';
@@ -18,7 +19,7 @@
   }
 
   function show(index: number) {
-    view.selected = index;
+    view.pick(index);
     view.focus([index]);
   }
 </script>
@@ -31,5 +32,6 @@
   <button class="btn icon" title={t.explore.toolbar.frameRoute} aria-label={t.explore.toolbar.frameRoute} disabled={!route.path.length} onclick={() => view.focus(route.remaining)}><Icon name="focus" /></button>
   {#if here}<button class="btn icon" title={t.explore.toolbar.myPosition} aria-label={t.explore.toolbar.myPosition} onclick={() => show(here.index)}><Icon name="explore" /></button>{/if}
   <button class={['btn icon', { on: view.inside !== undefined }]} title={t.explore.insideTitle} aria-label={t.explore.insideTitle} aria-pressed={view.inside !== undefined} onclick={toggleInside}><Icon name="orbit" /></button>
-  <button class={['btn icon', { on: settings.showLegend }]} title={t.explore.legendTitle} aria-label={t.explore.legendTitle} aria-pressed={settings.showLegend} onclick={() => { settings.showLegend = view.inside !== undefined || !settings.showLegend; view.inside = undefined; }}><Icon name="help" /></button>
+  <button class={['btn', { on: settings.showLegend }]} title={t.explore.legendHint} aria-pressed={settings.showLegend} onclick={() => { settings.showLegend = view.inside !== undefined || !settings.showLegend; view.inside = undefined; }}><Icon name="legend" />{t.explore.legendTitle}</button>
+  <NewMark id="legend" />
 </div>

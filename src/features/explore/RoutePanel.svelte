@@ -13,6 +13,7 @@
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
   import PilotsInput from './PilotsInput.svelte';
+  import RoadChoice from './RoadChoice.svelte';
   import { view } from './view.svelte.ts';
 
   const { systems } = game.graph;
@@ -56,6 +57,7 @@
     <button class="btn icon quiet" title={t.explore.routePanel.recheck} aria-label={t.explore.routePanel.recheckAria} onclick={() => route.recheck()}><Icon name="refresh" /></button>
     <button class="btn icon quiet" title={t.explore.routePanel.clear} aria-label={t.explore.routePanel.clear} onclick={() => route.clear()}><Icon name="trash" /></button>
   </header>
+  {#if !asking}<RoadChoice />{/if}
   <!-- Mentre si chiede conferma il resto lascia il posto: su schermi bassi i pulsanti finirebbero fuori. -->
   {#if here && !asking}
     <button class="here-now" title={pilot.systemId ? t.explore.routePanel.hereLive : t.explore.routePanel.hereMarked} onclick={() => { view.selected = here.index; view.focus([here.index]); }}>

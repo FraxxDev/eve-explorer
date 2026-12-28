@@ -1,7 +1,7 @@
 /** Rotta attiva, proposte del pianificatore e avanzamento. */
 import { t } from '../i18n/index.ts';
 import { afterMove, autopilotGoal, gameCost, joinedBy, worthSwitching, type LegOptions } from '../domain/homing.ts';
-import { planTours, stormCost, travelCost, type StormChoice, type Tour, type Variety } from '../domain/planner.ts';
+import { planTours, repave, roadCost, stormCost, type PlannerOptions, type RoadStyle, type StormChoice, type Tour, type Variety } from '../domain/planner.ts';
 import { game } from './game.svelte.ts';
 import { intel } from './intel.svelte.ts';
 import { notify, notifyError } from './notices.svelte.ts';
@@ -87,8 +87,9 @@ class Route {
     this.set(tour.path, tour.stops, tour.path.length - 1 - tour.returnJumps);
   }
 
-  /** Rotta manuale verso un sistema, pesata sul rischio. */
-  goTo(index: number, from = this.position()): void {
+  /** Rotta manuale verso un sistema. Parte sempre dalla Partenza scelta, anche se c'è già un'altra rotta. */
+  goTo(index: number, from = game.graph.get(settings.startSystem)?.index): void {
+    if (from === index) return notify(t.route.sameStart(game.graph.systems[index].name));
     const path = from === undefined ? [] : game.graph.path(from, index, this.search());
     if (!path.length) return notify(t.route.unreachableAvoid, 'warn');
     this.selected = -1;
@@ -111,6 +112,20 @@ class Route {
     this.stops = [...this.stops, index];
     this.selected = -1;
     void this.verify();
+  }
+
+  /** Cambia tipo di strada e ricalcola subito i giri proposti e la rotta attiva, con le stesse tappe. */
+  changeRoads(roads: RoadStyle): void {
+    if (roads === settings.roads) return;
+    settings.roads = roads;
+    const options = this.options(this.path[0] ?? 0);
+    this.tours = this.tours.map((tour) => repave(game.graph, intel.scoreOf, options, tour) ?? tour);
+    if (!this.path.length) return;
+    // Un giro già iniziato riparte da dove sei, senza le tappe passate.
+    if (this.selected >= 0 && !this.progress && !this.done.size) {
+      this.select(this.selected);
+      void this.verify();
+    } else this.recheck();
   }
 
   /** Ricalcola con i rischi attuali. */
@@ -148,8 +163,16 @@ class Route {
     }
   }
 
+  /** Tappe non ancora superate; una appena aggiunta non è ancora sulla rotta. */
+  private get ahead(): number[] {
+    return this.stops.filter((s) => {
+      const at = this.path.indexOf(s);
+      return at < 0 || at >= this.progress;
+    });
+  }
+
   /** Ricalcola il resto della rotta mantenendo le tappe non ancora visitate. */
-  reroute(here = this.path[this.progress], stops = this.stops): void {
+  reroute(here = this.path[this.progress], stops = this.ahead): void {
     if (here === undefined) return;
     const left = stops.filter((s) => !this.done.has(s) && !settings.avoid.includes(game.graph.systems[s].id));
     let path = [here];
@@ -243,7 +266,7 @@ class Route {
       }
       const jumps = this.remaining.length - 1;
       const shortest = game.graph.path(from, home.index).length - 1;
-      notify(t.route.returnHome(home.name, jumps, shortest), 'good');
+      notify(t.route.returnHome(home.name, jumps, settings.roads === 'fast' ? jumps : shortest), 'good');
       if (failed.size) notify(t.route.failedRegions(failed.size), 'warn');
     } finally {
       this.planning = false;
@@ -254,7 +277,7 @@ class Route {
   /** Sulla via del ritorno passa a una strada nettamente più sicura, se nel frattempo ce n'è una. */
   review(): void {
     const here = this.path[this.progress];
-    if (!settings.autoHome || this.planning || this.home === undefined || here === undefined || this.progress < this.turn) return;
+    if (!settings.autoHome || settings.roads === 'fast' || this.planning || this.home === undefined || here === undefined || this.progress < this.turn) return;
     // Fino a casa guida l'autopilota: la strada la decide il gioco, e reinviarla lo fermerebbe soltanto.
     if (this.auto && autopilotGoal(this.remaining, this.auto) === this.remaining.length - 1) return;
     const path = this.pathHome(here, this.home);
@@ -290,10 +313,6 @@ class Route {
     this.done = new Set();
   }
 
-  private position(): number | undefined {
-    return this.path[this.progress] ?? game.graph.get(settings.startSystem)?.index;
-  }
-
   /** Solo gate: un wormhole può chiudersi mentre esplori. */
   private pathHome(from: number, home: number): number[] {
     return game.graph.path(from, home, { costOf: this.homeCost });
@@ -316,17 +335,21 @@ class Route {
     const { storms } = this;
     const avoid = this.avoided();
     return {
-      costOf: (i: number) => (avoid.has(i) ? Infinity : travelCost(intel.scoreOf(i), game.graph.systems[i].band) + stormCost(storms, i)),
+      costOf: (i: number) => (avoid.has(i) ? Infinity : roadCost(settings.roads, intel.scoreOf(i), game.graph.systems[i].band, stormCost(storms, i))),
       wormholes: settings.useWormholes ? intel.wormholes : [],
     };
   }
 
   private compute(start: number, variety?: Variety): Tour[] {
-    return planTours(game.graph, intel.scoreOf, {
+    return planTours(game.graph, intel.scoreOf, { ...this.options(start), variety });
+  }
+
+  private options(start: number): PlannerOptions {
+    return {
       start, maxJumps: settings.maxJumps, stops: settings.stops, minScore: settings.minScore,
       avoid: this.avoided(), skip: visitedIndexes(), wormholes: settings.useWormholes ? intel.wormholes : [],
-      returnTrip: settings.returnTrip, storms: this.storms, variety,
-    });
+      returnTrip: settings.returnTrip, storms: this.storms, roads: settings.roads,
+    };
   }
 
   private regionsToCheck(tours: Tour[]): number[] {

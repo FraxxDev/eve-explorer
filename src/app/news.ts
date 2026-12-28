@@ -4,6 +4,13 @@
  */
 import type { Language } from '../lib/i18n/index.ts';
 
+/**
+ * Comandi nuovi, segnati con un triangolo giallo (NewMark.svelte) finché l'utente non ci passa sopra col mouse.
+ * Quando una novità è vecchia si toglie da qui, insieme al suo `<NewMark />`.
+ */
+export const MARKS = ['roads', 'legend'] as const;
+export type Mark = (typeof MARKS)[number];
+
 export interface News {
   id: number;
   /** AAAA-MM-GG. */
@@ -12,6 +19,24 @@ export interface News {
 }
 
 export const NEWS: News[] = [
+  {
+    id: 6,
+    date: '2026-12-28',
+    items: {
+      it: [
+        { title: 'Strada più sicura o più rapida', text: 'Scegli tu in Pianifica il giro o nella Rotta: giri proposti e rotta attiva si ricalcolano subito.' },
+        { title: '"Rotta qui" parte da dove dici tu', text: 'Usa sempre la Partenza che hai impostato, anche se c\'è già un\'altra rotta.' },
+        { title: 'Scheda del sistema sempre in vista', text: 'Quando clicchi un sistema sulla mappa, la sua scheda passa davanti a quella della rotta.' },
+        { title: 'Triangolo giallo sulle novità', text: 'Segna i comandi nuovi e sparisce quando ci passi sopra col mouse. Lo trovi anche nella legenda, che ora si apre dal pulsante "Legenda" sopra la mappa.' },
+      ],
+      en: [
+        { title: 'Safer or faster path', text: 'Choose in Plan a trip or in the Route: suggested trips and the active route are recalculated at once.' },
+        { title: '"Route here" starts where you say', text: 'It always uses the Start you have set, even if there is already another route.' },
+        { title: 'System panel always in view', text: 'When you click a system on the map, its panel comes in front of the route.' },
+        { title: 'Yellow triangle on new features', text: 'It marks new controls and goes away when you move the mouse over it. It is in the legend too, which now opens from the "Legend" button above the map.' },
+      ],
+    },
+  },
   {
     id: 5,
     date: '2026-12-28',

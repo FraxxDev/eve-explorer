@@ -6,6 +6,7 @@ export const explore: typeof it = {
   close: 'Close',
   cancel: 'Cancel',
   legendTitle: 'Legend',
+  legendHint: 'Show or hide the map legend',
   insideTitle: 'System map',
   panels: {
     system: 'Selected system',
@@ -64,6 +65,8 @@ export const explore: typeof it = {
     electricStormText: ': electric storm, where cloaks do not work. Stronger near the centre, it reaches 3 jumps',
     otherStorm: 'Grey area with a letter',
     otherStormText: ': other storms. G gamma ray, P plasma, E exotic',
+    novelty: 'Yellow triangle',
+    noveltyText: ': next to a new control. It goes away when you move the mouse over it',
     hint: 'Drag to move, use the wheel to zoom. Click a system to see its score, the reasons and recent kills.',
   },
   storm: {
@@ -153,6 +156,7 @@ export const explore: typeof it = {
     remove: 'Remove from saved places',
     saveAs: 'Save with a name',
   },
+  roads: { title: 'Path', safe: 'Safer', fast: 'Faster' },
   planner: {
     title: 'Plan a trip',
     start: 'Start',
@@ -268,6 +272,7 @@ export const explore: typeof it = {
     owner: (name) => `Held by ${name}`,
     camp: "Possible gate camp: don't jump here now.",
     routeHere: 'Route here',
+    routeFrom: (start) => `Starts from ${start}, the Start chosen in Plan a trip`,
     addStop: 'Add stop',
     startHere: 'Start here',
     avoidTitle: 'Trips and routes will not pass through here',

@@ -35,7 +35,7 @@
   <Dock page="explore" columns={COLUMNS} bind:hole panels={[
     { id: 'interior', title: t.explore.insideTitle, view: interior, when: !!inside, min: 300, own: true },
     { id: 'legend', title: t.explore.legendTitle, view: legend, when: !inside && settings.showLegend, fit: true, own: true },
-    { id: 'system', title: t.explore.panels.system, view: system, when: !!selected, fit: true, min: 220, own: true },
+    { id: 'system', title: t.explore.panels.system, view: system, when: !!selected, fit: true, min: 320, own: true, raise: view.picks },
     { id: 'route', title: t.explore.panels.route, view: path, when: route.path.length > 1, min: 200 },
     { id: 'planner', title: t.explore.panels.planner, view: planner, fit: true, min: 420 },
     { id: 'home', title: t.explore.panels.home, view: home, fit: true },

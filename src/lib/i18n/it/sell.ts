@@ -102,6 +102,7 @@ export const sell = {
     origin: (from: string, now: string) => `è calcolato da ${from}, non da ${now}`,
     lowsecIncluded: 'le stazioni in lowsec sono ancora comprese',
     lowsecExcluded: 'le stazioni in lowsec non sono comprese',
+    roads: 'hai cambiato il tipo di strada',
     oldPrices: (ago: string) => `i prezzi sono di ${ago}`,
     refresh: 'Aggiorna',
   },

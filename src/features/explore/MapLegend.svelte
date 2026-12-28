@@ -43,6 +43,8 @@
         <span><b>{t.explore.legend.electricStorm}</b>{t.explore.legend.electricStormText}</span></li>
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--storm)" opacity="0.3" /><circle cx="12" cy="12" r="7.5" fill="#0b0e10" stroke="var(--storm)" stroke-width="1.5" /><text x="12" y="16">G</text></svg>
         <span><b>{t.explore.legend.otherStorm}</b>{t.explore.legend.otherStormText}</span></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 5l7 14H5z" fill="var(--new)" /></svg>
+        <span><b>{t.explore.legend.novelty}</b>{t.explore.legend.noveltyText}</span></li>
     </ul>
     <p class="dim small">{t.explore.legend.hint}</p>
   </div>

@@ -11,6 +11,8 @@ export type ColorMode = keyof typeof COLOR_MODES;
 
 class View {
   selected = $state<number | undefined>();
+  /** Aumenta a ogni sistema scelto dalla mappa: la sua scheda passa davanti alle altre. */
+  picks = $state(0);
   /** Sistema di cui si guarda l'interno. */
   inside = $state<number | undefined>();
   mode = $state<ColorMode>('risk');
@@ -18,6 +20,12 @@ class View {
   pose?: Pose;
   /** Sistemi da inquadrare; la mappa lo svuota appena li ha inquadrati. */
   frame = $state.raw<number[]>([]);
+
+  /** Sceglie un sistema dalla mappa o dalla ricerca. */
+  pick(index: number | undefined): void {
+    this.selected = index;
+    if (index !== undefined) this.picks++;
+  }
 
   focus(indices: number[]): void {
     this.frame = [...indices];

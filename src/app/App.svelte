@@ -25,7 +25,7 @@
   import { soundControls } from '../lib/ui/sound.ts';
   import { followPilot } from './follow-pilot.svelte.ts';
   import Neocom from './Neocom.svelte';
-  import { NEWS } from './news.ts';
+  import { MARKS, NEWS } from './news.ts';
   import NewsCard from './NewsCard.svelte';
   import Notices from './Notices.svelte';
   import { router } from './router.svelte.ts';
@@ -65,7 +65,11 @@
       try {
         const [known] = await Promise.all([loadSettings(), game.load()]);
         // Per chi apre l'app la prima volta è tutto nuovo: niente elenco di cambiamenti.
-        if (!known) settings.newsSeen = NEWS[0].id;
+        if (!known) {
+          // Alla prima apertura è tutto nuovo: niente da segnalare.
+          settings.newsSeen = NEWS[0].id;
+          settings.marksSeen = [...MARKS];
+        }
         ready = true;
         void pilot.start().then(() => greet(pilot.session?.name));
         setTimeout(greet, LOGIN_WAIT);

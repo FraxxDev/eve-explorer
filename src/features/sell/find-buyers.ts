@@ -5,7 +5,7 @@ import { pool } from '../../lib/api/http.ts';
 import { HUBS } from '../../lib/config.ts';
 import { StarGraph, type PathTree, type StarSystem } from '../../lib/domain/graph.ts';
 import { acceptsAt, salesTax, type CargoLine, type DayPrice, type Order } from '../../lib/domain/market.ts';
-import { travelCost } from '../../lib/domain/planner.ts';
+import { roadCost, type RoadStyle } from '../../lib/domain/planner.ts';
 import { brokerFee, fairBuyers, groupsOf, listingFrom, orderings, planSale, type Fees, type Offer, type SalePlan } from '../../lib/domain/selling.ts';
 import { game } from '../../lib/state/game.svelte.ts';
 import { intel } from '../../lib/state/intel.svelte.ts';
@@ -33,6 +33,8 @@ export interface Markets {
   origin: number;
   /** Stazioni in lowsec comprese. */
   lowsec: boolean;
+  /** Tipo di strada usato per contare i salti. */
+  roads: RoadStyle;
   /** Quando sono stati letti i prezzi. */
   at: number;
   list: Market[];
@@ -84,7 +86,7 @@ const feesNow = (): Fees => ({ tax: salesTax(settings.accounting), broker: broke
 function travelTree(from: number): PathTree {
   const { graph } = game;
   const avoid = new Set(settings.avoid.flatMap((id) => graph.get(id)?.index ?? []));
-  return graph.explore(from, { costOf: (i) => (avoid.has(i) ? Infinity : travelCost(intel.scoreOf(i), graph.systems[i].band)) });
+  return graph.explore(from, { costOf: (i) => (avoid.has(i) ? Infinity : roadCost(settings.roads, intel.scoreOf(i), graph.systems[i].band)) });
 }
 
 /** Strade verso gli hub, contando le kill delle 24 ore dove si passa fuori dall'highsec. */
@@ -100,7 +102,7 @@ async function safeTree(origin: number): Promise<PathTree> {
 
 export async function loadMarkets(cargo: CargoLine[], origin: number, progress: (done: number, total: number) => void = () => {}): Promise<Markets> {
   const { graph } = game;
-  const lowsec = settings.allowLowsecSale;
+  const { allowLowsecSale: lowsec, roads } = settings;
   await intel.refresh();
   const tree = await safeTree(origin);
   const withHistory = waitDays() > 0;
@@ -139,7 +141,7 @@ export async function loadMarkets(cargo: CargoLine[], origin: number, progress: 
     return market;
   };
 
-  const context: Markets = { cargo, origin, lowsec, at: Date.now(), tree, withHistory, failed, list: [] };
+  const context: Markets = { cargo, origin, lowsec, roads, at: Date.now(), tree, withHistory, failed, list: [] };
   const hubs = HUBS.map((h) => describe(h.region, h.station, graph.get(h.system)!, h.name));
   const locals = nearby.flatMap((region) => {
     const stations = localStations(types.flatMap((t) => buy.get(`${region}:${t}`)!));

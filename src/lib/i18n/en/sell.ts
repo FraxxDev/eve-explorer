@@ -104,6 +104,7 @@ export const sell: typeof it = {
     origin: (from, now) => `it was worked out from ${from}, not from ${now}`,
     lowsecIncluded: 'lowsec stations are still included',
     lowsecExcluded: 'lowsec stations are not included',
+    roads: 'you changed the kind of path',
     oldPrices: (ago) => `prices are from ${ago}`,
     refresh: 'Refresh',
   },

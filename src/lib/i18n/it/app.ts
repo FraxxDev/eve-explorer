@@ -30,5 +30,6 @@ export const app = {
   missedUpdates: (n: number) => `${n} aggiornamenti dall'ultima volta`,
   newsLabel: 'Novità dell\'aggiornamento',
   closeNews: 'Chiudi le novità',
+  newFeature: 'Novità: passaci sopra per togliere il segno',
   gotIt: 'Ho capito',
 };

@@ -111,5 +111,15 @@ export function clearOf(graph: StarGraph, avoided: Iterable<number>, autopilot: 
   };
 }
 
+/**
+ * Per le strade più rapide: con una destinazione sola il gioco, che preferisce i sistemi sicuri, può fare il giro
+ * largo. Vero se tra i due sistemi non allunga rispetto alla strada più corta.
+ */
+export function directOf(graph: StarGraph, avoided: ReadonlySet<number>, autopilot: Autopilot): (from: number, to: number) => boolean {
+  const game = gameCost(graph, autopilot);
+  const shortest = (i: number) => (avoided.has(i) ? Infinity : 1);
+  return (from, to) => graph.explore(from, { costOf: game }).hops[to] <= graph.explore(from, { costOf: shortest }).hops[to];
+}
+
 /** Evita di cambiare strada per differenze minime. */
 export const worthSwitching = (current: number, candidate: number): boolean => candidate < current * 0.8;

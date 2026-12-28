@@ -6,7 +6,7 @@ import type { Autopilot } from '../domain/homing.ts';
 import type { LogGroup } from '../domain/mining.ts';
 import { language, type Language } from '../i18n/index.ts';
 import type { Step } from '../domain/skills.ts';
-import type { Passage } from '../domain/planner.ts';
+import type { Passage, RoadStyle } from '../domain/planner.ts';
 import type { StormMode } from '../domain/storms.ts';
 import type { Visits } from '../domain/visits.ts';
 import type { Place } from './places.ts';
@@ -29,6 +29,8 @@ const DEFAULTS = {
   stops: 6,
   minScore: 70,
   useWormholes: false,
+  /** Strade più sicure o con meno salti: vale per giri, rotte, ritorno e vendite. */
+  roads: 'safe' as RoadStyle,
   /** Propone giri diversi a ogni ricerca, tra quelli abbastanza sicuri. */
   varyTours: true,
   /** Zone proposte nelle ultime ricerche, dalla più recente. */
@@ -113,6 +115,8 @@ const DEFAULTS = {
   defaultFit: '',
   /** Ultime novità chiuse dall'utente (src/app/news.ts). */
   newsSeen: 0,
+  /** Triangoli delle novità già visti (MARKS in src/app/news.ts). */
+  marksSeen: [] as string[],
 };
 
 export type Settings = typeof DEFAULTS;

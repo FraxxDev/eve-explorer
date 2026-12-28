@@ -15,6 +15,7 @@
   import Score from '../../lib/ui/Score.svelte';
   import { play } from '../../lib/ui/sound.ts';
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
+  import RoadChoice from './RoadChoice.svelte';
   import { view } from './view.svelte.ts';
 
   const start = $derived(game.graph.get(settings.startSystem));
@@ -56,6 +57,7 @@
         {/if}
       </div>
     </div>
+    <RoadChoice />
     <label class="field"><span><Rich text={t.explore.planner.maxJumps(settings.maxJumps)} /> <Help about="maxJumps" /></span><input type="range" min="5" max="50" bind:value={settings.maxJumps} /></label>
     <label class="field"><span><Rich text={t.explore.planner.stops(settings.stops)} /> <Help about="stops" /></span><input type="range" min="3" max="12" bind:value={settings.stops} /></label>
     <label class="field"><span><Rich text={t.explore.planner.minScore(settings.minScore)} /> <Help about="minScore" /></span><input type="range" min="40" max="95" step="5" bind:value={settings.minScore} /></label>

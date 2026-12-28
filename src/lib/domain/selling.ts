@@ -1,4 +1,5 @@
 /** Come vendere un oggetto: subito a chi compra, con un proprio ordine, o un po' e un po'. Logica pura. */
+import type { RoadStyle } from './planner.ts';
 import { isLowball, type DayPrice, type Order } from './market.ts';
 
 const DAY = 86_400_000;
@@ -130,13 +131,14 @@ export interface SaleQuery {
   cargo: { typeId: number; quantity: number }[];
   origin: number;
   lowsec: boolean;
+  roads: RoadStyle;
 }
 
-export type SaleChange = 'cargo' | 'origin' | 'lowsec';
+export type SaleChange = 'cargo' | 'origin' | 'lowsec' | 'roads';
 
 /** Cosa è cambiato da quando il confronto è stato fatto. L'ordine degli oggetti non conta. */
 export function changesSince(done: SaleQuery, now: SaleQuery): SaleChange[] {
   const before = new Map(done.cargo.map((c) => [c.typeId, c.quantity]));
   const sameCargo = before.size === now.cargo.length && now.cargo.every((c) => before.get(c.typeId) === c.quantity);
-  return [...(sameCargo ? [] : ['cargo' as const]), ...(done.origin === now.origin ? [] : ['origin' as const]), ...(done.lowsec === now.lowsec ? [] : ['lowsec' as const])];
+  return [...(sameCargo ? [] : ['cargo' as const]), ...(done.origin === now.origin ? [] : ['origin' as const]), ...(done.lowsec === now.lowsec ? [] : ['lowsec' as const]), ...(done.roads === now.roads ? [] : ['roads' as const])];
 }
