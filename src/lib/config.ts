@@ -10,6 +10,8 @@ export const ZKILL = 'https://zkillboard.com/api';
 export const R2Z2 = 'https://r2z2.zkillboard.com/ephemeral';
 export const EVE_SCOUT = 'https://api.eve-scout.com/v2/public/signatures';
 export const FUZZWORK = 'https://market.fuzzwork.co.uk/aggregates';
+/** Pagina del progetto: guide che non stanno nell'app (per esempio l'overlay su Hyprland nel README). */
+export const REPOSITORY = 'https://github.com/FraxxDev/eve-explorer';
 export const IMAGES = 'https://images.evetech.net';
 export const SDE_BASE = 'https://developers.eveonline.com/static-data/tranquility';
 export const FIT_DATA_PKG = 'https://registry.npmjs.org/@eveshipfit/sde';

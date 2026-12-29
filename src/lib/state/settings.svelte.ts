@@ -5,6 +5,7 @@ import type { CartLine } from '../domain/buying.ts';
 import type { DockLayout } from '../domain/dock.ts';
 import type { Autopilot } from '../domain/homing.ts';
 import type { LogGroup } from '../domain/mining.ts';
+import { DEFAULT_OVERLAY } from '../domain/overlay.ts';
 import { language, type Language } from '../i18n/index.ts';
 import type { Step } from '../domain/skills.ts';
 import type { Passage } from '../domain/planner.ts';
@@ -127,6 +128,10 @@ const DEFAULTS = {
   saleStops: 1,
   allowLowsecSale: false,
   defaultFit: '',
+  /** Blocchi dell'overlay sopra al gioco (features/overlay); da leggere con `reconcile`. */
+  overlay: DEFAULT_OVERLAY,
+  /** Spiegazione per Hyprland nell'overlay, finché l'utente non la chiude. */
+  overlayHyprlandTip: true,
   /** Ultime novità chiuse dall'utente (src/app/news.ts). */
   newsSeen: 0,
   /** Triangoli delle novità già visti (MARKS in src/app/news.ts). */

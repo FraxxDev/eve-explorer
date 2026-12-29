@@ -37,6 +37,27 @@ A push to `main` publishes: GitHub builds the app, tries the start file on Windo
 
 Texts live in `src/lib/i18n`, one folder per language. Code comments are in Italian.
 
+## Overlay on Hyprland
+
+The overlay (the button in the app's top bar) is a small window that stays above the game. It works with Chrome, Edge, Brave, Opera and Firefox from version 151, with EVE in "Windowed" or "Fixed Window" mode. On Windows and on Linux with X11 you just open it.
+
+On Wayland a program cannot decide by itself to stay above the others: the compositor decides. On Hyprland with the Lua config, add this block to `~/.config/hypr/hyprland.lua`, or to a file it loads (with dots-hyprland, `~/.config/hypr/custom/rules.lua`):
+
+```lua
+-- EVE Explorer: the overlay opens like any other browser window and gets its title right after,
+-- so a window_rule cannot recognise it. As soon as the title changes it becomes floating and small.
+hl.on("window.title", function(w)
+    if w.floating or not tostring(w.title):find("^EVE Explorer, overlay") then return end
+    local target = "address:" .. w.address
+    hl.dispatch(hl.dsp.window.float({ action = "enable", window = target }))
+    hl.dispatch(hl.dsp.window.resize({ x = 380, y = 420, relative = false, window = target }))
+end)
+```
+
+Save: Hyprland reloads the config by itself, otherwise run `hyprctl reload`. Then reopen the overlay: it opens small and floating, above the other windows of the workspace it opens in. It moves like any other floating window, usually by holding SUPER and dragging.
+
+It takes a hook rather than a `window_rule` because the window is born with the browser's generic name and gets the title "EVE Explorer, overlay" right after, while rules like `float` only apply when a window opens. It is not pinned (`pin`), because on Hyprland that would show it on every workspace. Tested on Hyprland 0.57. It is not yet verified whether it stays above EVE when the game is fullscreen in Hyprland.
+
 ## Notes
 
 Free, unofficial tool. EVE Online and its trademarks and data belong to CCP hf. Fit calculations: [EVEShip.fit](https://eveship.fit) (MIT). Data: CCP ESI and SDE, zKillboard, EVE-Scout.

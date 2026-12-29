@@ -9,6 +9,9 @@
   import Icon from '../lib/ui/Icon.svelte';
   import Sec from '../lib/ui/Sec.svelte';
   import { enableSound, play } from '../lib/ui/sound.ts';
+  import { overlay } from '../features/overlay/overlay.svelte.ts';
+  import { notify } from '../lib/state/notices.svelte.ts';
+  import NewMark from './NewMark.svelte';
   import PanelMenu from './PanelMenu.svelte';
 
   let now = $state(Date.now());
@@ -20,6 +23,11 @@
     settings.sounds = !settings.sounds;
     enableSound(settings.sounds);
     play('on');
+  }
+  /** Nei browser che non hanno la finestrella il pulsante resta, ma spiega perché non si apre. */
+  function toggleOverlay() {
+    if (overlay.supported) void overlay.toggle();
+    else notify(t.overlay.unsupported, 'warn');
   }
   const here = $derived(pilot.systemId ? game.graph.get(pilot.systemId) : undefined);
   const eveTime = $derived(new Date(now).toISOString().slice(11, 16));
@@ -35,6 +43,7 @@
     {#each Object.entries(LANGUAGES) as [code, { name }] (code)}<option value={code} title={name}>{code.toUpperCase()}</option>{/each}
   </select>
   <span class="sounds"><button class="btn icon quiet" title={settings.sounds ? t.app.muteSounds : t.app.unmuteSounds} aria-label={t.app.sounds} aria-pressed={settings.sounds} onclick={toggleSounds}><Icon name={settings.sounds ? 'sound' : 'muted'} size={16} /></button><span class="optional"><Help about="sounds" /></span></span>
+  <span class="overlay-toggle"><button class={['btn icon quiet', { on: overlay.open }]} title={overlay.open ? t.overlay.close : t.overlay.open} aria-label={overlay.open ? t.overlay.close : t.overlay.open} aria-pressed={overlay.open} aria-disabled={!overlay.supported} onclick={toggleOverlay}><Icon name="overlay" size={16} /></button><NewMark id="overlay" /><span class="optional"><Help about="overlay" /></span></span>
   <PanelMenu />
   {#if pilot.session}
     {#if here}<span><Sec value={here.security} /> {here.name}</span>{/if}

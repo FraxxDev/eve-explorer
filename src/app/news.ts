@@ -8,7 +8,7 @@ import type { Language } from '../lib/i18n/index.ts';
  * Comandi nuovi, segnati con un triangolo giallo (NewMark.svelte) finché l'utente non ci passa sopra col mouse.
  * Quando una novità è vecchia si toglie da qui, insieme al suo `<NewMark />`.
  */
-export const MARKS = ['trip', 'legend', 'cart', 'fitCart', 'cargoRoads'] as const;
+export const MARKS = ['trip', 'legend', 'cart', 'fitCart', 'cargoRoads', 'overlay'] as const;
 export type Mark = (typeof MARKS)[number];
 
 export interface News {
@@ -19,6 +19,18 @@ export interface News {
 }
 
 export const NEWS: News[] = [
+  {
+    id: 10,
+    date: '2026-12-28',
+    items: {
+      it: [
+        { title: 'Overlay sopra al gioco', text: 'Il nuovo pulsante in alto apre una finestrella che resta sopra a EVE. Mostra il sistema in cui sei e il prossimo, con kill, capsule, salti e NPC dell\'ultima ora, la rotta come una fila di quadratini colorati, i salti rimasti, le kill appena avvenute sulla strada e i verdetti sui siti che incolli dal Probe Scanner. Con l\'icona delle schede scegli i blocchi, il loro ordine e fino a tre pagine affiancate. Passa col mouse su un numero per sapere cosa vuol dire. Funziona con Chrome, Edge, Brave, Opera e Firefox dalla 151, con EVE in finestra. Su Linux con Hyprland serve un comando nella sua configurazione: l\'overlay te lo propone da copiare.' },
+      ],
+      en: [
+        { title: 'Overlay over the game', text: 'The new button at the top opens a small window that stays above EVE. It shows the system you are in and the next one, with kills, pods, jumps and NPCs of the last hour, the route as a row of coloured squares, the jumps left, kills that just happened on the way and verdicts on the sites you paste from the Probe Scanner. With the panels icon you choose the blocks, their order and up to three pages side by side. Hover over a number to see what it means. It works with Chrome, Edge, Brave, Opera and Firefox from 151, with EVE in a window. On Linux with Hyprland it needs a hook in its config: the overlay offers it for you to copy.' },
+      ],
+    },
+  },
   {
     id: 9,
     date: '2026-12-28',

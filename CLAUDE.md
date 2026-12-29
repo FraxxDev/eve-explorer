@@ -14,6 +14,7 @@ Leggi solo i file della riga che ti serve.
 | Suoni: note e volume, clic / preferenza | `src/lib/ui/sound.ts` / `settings.sounds`, pulsante in `TopBar.svelte` |
 | Novità dopo un aggiornamento: testi / scheda | `src/app/news.ts` / `NewsCard.svelte` |
 | Triangolo giallo sui comandi nuovi: elenco / segno | `MARKS` in `src/app/news.ts` / `src/app/NewMark.svelte`, accanto al comando |
+| Overlay sopra al gioco: finestrella (Chromium, Firefox 151+) / blocchi e pagine affiancate / ordine, pagine, kill e salti / comando per Hyprland | `src/features/overlay/overlay.svelte.ts` / `Overlay.svelte` / `src/lib/domain/overlay.ts`, `settings.overlay` / `hyprland.ts` e i due README |
 | Aspetto di una sezione | `src/features/<sezione>/<sezione>.css` |
 | Mappa: stelle / rotta ed etichette / zoom | `src/features/explore/map-stars.ts` / `map-overlay.ts` / `map-camera.ts` |
 | Legenda della mappa (se cambi un simbolo o un colore, aggiornala) | `src/features/explore/MapLegend.svelte`, `SCALES` in `view.svelte.ts` |
