@@ -90,6 +90,12 @@
       <Icon name="warn" size={15} /><span class="grow">{t.explore.routePanel.danger(route.dangers.length, route.rules.style === 'safe', worst.name, intel.scoreOf(worst.index))}</span><span class="dim">{t.explore.routePanel.show}</span>
     </button>
   {/if}
+  {#if route.fights.length && !asking}
+    {const near = $derived(route.fights[0])}
+    <button class="item small danger-warning" title={t.explore.routePanel.showDanger(systems[near.system].name)} onclick={() => { view.selected = near.system; view.focus([near.system]); }}>
+      <Icon name="warn" size={15} /><span class="grow">{t.explore.routePanel.fight(near.fight.fleet, systems[near.system].name, near.distance, near.fight.kills)}</span><span class="dim">{t.explore.routePanel.show}</span>
+    </button>
+  {/if}
   {#if stormy.length && !asking}
     <button class="item small storm-warning" title={t.explore.routePanel.showStorm(systems[stormy[0]].name)} onclick={() => { view.selected = stormy[0]; view.focus([stormy[0]]); }}>
       <Icon name="warn" size={15} /><span class="grow">{t.explore.routePanel.storm(new Set(stormy).size)}</span><span class="dim">{t.explore.routePanel.show}</span>

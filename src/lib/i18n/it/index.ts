@@ -20,5 +20,6 @@ import { data } from './data.ts';
 import { help } from './help.ts';
 import { guide } from './guide.ts';
 import { overlay } from './overlay.ts';
+import { beta } from './beta.ts';
 
-export const it = { app, ui, domain, sites, route, explore, sell, market, production, planets, industry, mining, skills, hangar, wallet, fit, profile, data, help, guide, overlay };
+export const it = { app, ui, domain, sites, route, explore, sell, market, production, planets, industry, mining, skills, hangar, wallet, fit, profile, data, help, guide, overlay, beta };

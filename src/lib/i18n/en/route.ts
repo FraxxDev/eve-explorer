@@ -32,4 +32,5 @@ export const route: typeof it = {
   inYourSystem: 'in your system',
   jumpsAway: (n) => `${count(n, 'jump')} from you`,
   destroyed: (ship, system, where) => `${ship} destroyed in ${system}, ${where}`,
+  campAhead: (system) => `Possible gate camp ahead, in ${system}`,
 };

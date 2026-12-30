@@ -2,6 +2,7 @@
 import { incursionSystems, playerSovereignty, systemActivity } from '../api/esi.ts';
 import { hubConnections, stormReports } from '../api/evescout.ts';
 import { followLiveKills, regionKills } from '../api/zkill.ts';
+import { FIGHT_KILLS, fightsIn, type Fight } from '../domain/battles.ts';
 import type { StarSystem, Wormhole } from '../domain/graph.ts';
 import { assess, gearOf, killHeat, spreadHeat, type Activity, type Kill, type Nearby, type Risk } from '../domain/risk.ts';
 import { holdings, type Holding } from '../domain/sovereignty.ts';
@@ -32,6 +33,7 @@ class Intel {
   private loadedRegions = new Set<number>();
   private risks = new Map<number, Risk>();
   private near?: Map<number, Nearby>;
+  private fighting?: Map<number, Fight>;
   private listeners = new Set<(kill: Kill) => void>();
 
   async refresh(): Promise<void> {
@@ -126,6 +128,22 @@ class Intel {
 
   scoreOf = (index: number): number => this.riskOf(game.graph.systems[index]).score;
 
+  /** Scontri in corso, per indice di sistema. */
+  fightsNow(): ReadonlyMap<number, Fight> {
+    void this.version;
+    if (!this.fighting && game.graph) {
+      const now = Date.now();
+      this.fighting = new Map();
+      for (const [id, list] of this.kills) {
+        if (list.size < FIGHT_KILLS) continue;
+        const system = game.graph.get(id);
+        const [fight] = fightsIn(this.killsIn(id), now);
+        if (system && fight?.ongoing) this.fighting.set(system.index, fight);
+      }
+    }
+    return this.fighting ?? new Map();
+  }
+
   /** Pericolo dai sistemi vicini, calcolato una volta per aggiornamento. */
   private nearbyHeat(): Map<number, Nearby> {
     if (!this.near) {
@@ -153,6 +171,7 @@ class Intel {
   private changed(): void {
     this.risks.clear();
     this.near = undefined;
+    this.fighting = undefined;
     this.version++;
   }
 }

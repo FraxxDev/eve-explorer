@@ -16,6 +16,7 @@
   import Rich from '../../lib/ui/Rich.svelte';
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
+  import FightNote from './FightNote.svelte';
   import PilotsInput from './PilotsInput.svelte';
   import PlaceEditor from './PlaceEditor.svelte';
   import { view } from './view.svelte.ts';
@@ -68,6 +69,7 @@
     </div>
     {#if wormhole}<WormholeInfo system={wormhole} />{/if}
     {#if risk.campSuspected}<p class="note bad">{t.explore.system.camp} <Help about="camp" /></p>{/if}
+    {#if risk.fight}<FightNote fight={risk.fight} />{/if}
 
     {#each storms as storm (storm.kind)}
       {const core = $derived(storm.strength === 'core')}

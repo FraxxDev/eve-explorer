@@ -32,6 +32,8 @@ export const overlay: typeof it = {
   toStop: (name: string) => `to stop ${name}`,
   killTitle: (ship: string, system: string, where: string, when: string) => `${ship} destroyed in ${system}, ${where}, ${when}`,
   camp: (system: string) => `Gate camp? ${system}`,
+  fight: (fleet: boolean, system: string, where: string) => `${fleet ? 'Battle' : 'Fight'}: ${system} · ${where}`,
+  fightOnRoute: 'on route',
   campTitle: (system: string) => `At least two ships destroyed at the same gate in ${system} in the last two hours`,
   danger: (name: string, score: number, more: number) => `${name}: safety ${score}${more ? `, and ${more} more` : ''}`,
   storm: (n: number) => `No cloak: ${n} ${n === 1 ? 'system' : 'systems'}`,

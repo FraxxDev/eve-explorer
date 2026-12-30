@@ -16,13 +16,17 @@ const SPACING = 1100;
 const kitOf = (attackers: any[]): number[] =>
   [...new Set(attackers.flatMap((a) => [a.ship_type_id, a.weapon_type_id]).filter((type): type is number => typeof type === 'number' && type > 0))];
 
+/** Alleanze diverse tra gli attaccanti, per sapere chi combatte in uno scontro. */
+const alliancesOf = (attackers: any[]): number[] =>
+  [...new Set(attackers.map((a) => a.alliance_id).filter((id): id is number => typeof id === 'number' && id > 0))];
+
 function toKill(id: number, esi: any, zkb: any): Kill {
   const npc = !!zkb.npc;
   return {
     id, time: Date.parse(esi.killmail_time), systemId: esi.solar_system_id,
     victimShip: esi.victim?.ship_type_id ?? 0, attackers: esi.attackers?.length ?? zkb.attackerCount ?? 0,
     locationId: zkb.locationID ?? 0, value: zkb.totalValue ?? 0, npc, pirates: npc && hasPirates(esi.attackers ?? []),
-    ...(npc ? {} : { kit: kitOf(esi.attackers ?? []) }),
+    ...(npc ? {} : { kit: kitOf(esi.attackers ?? []), victimAlliance: esi.victim?.alliance_id, alliances: alliancesOf(esi.attackers ?? []) }),
   };
 }
 

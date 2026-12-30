@@ -53,7 +53,38 @@ const SOUNDS = {
     { wave: 'triangle', from: 440, length: 0.11, level: 0.035 },
     { wave: 'triangle', from: 330, at: 0.13, length: 0.18, level: 0.035 },
   ],
+  // Allarmi: più forti degli altri e diversi tra loro, per riconoscerli dal gioco senza guardare l'app.
+  /** Qualcuno è appena morto sulla rotta: due colpi acuti. */
+  kill: [
+    { wave: 'square', from: 1568, length: 0.07, level: 0.07 },
+    { wave: 'square', from: 1568, at: 0.13, length: 0.07, level: 0.07 },
+    { wave: 'triangle', from: 1175, at: 0.26, length: 0.16, level: 0.1 },
+  ],
+  /** Possibile camp nei prossimi salti: tre note che scendono. */
+  camp: [
+    { wave: 'square', from: 988, length: 0.12, level: 0.06 },
+    { wave: 'square', from: 784, at: 0.15, length: 0.12, level: 0.06 },
+    { wave: 'square', from: 523, at: 0.3, length: 0.28, level: 0.07 },
+  ],
+  /** Battaglia in corso vicino alla rotta: sirena bassa che sale e scende due volte. */
+  fight: [
+    { wave: 'sawtooth', from: 220, to: 440, length: 0.32, level: 0.06, attack: 0.03 },
+    { wave: 'sawtooth', from: 440, to: 220, at: 0.32, length: 0.32, level: 0.06, attack: 0.02 },
+    { wave: 'sawtooth', from: 220, to: 440, at: 0.7, length: 0.32, level: 0.06, attack: 0.03 },
+    { wave: 'sawtooth', from: 440, to: 220, at: 1.02, length: 0.32, level: 0.06, attack: 0.02 },
+  ],
+  /** Sistemi pericolosi sulla rotta: due toni alternati. */
+  danger: [
+    { wave: 'triangle', from: 659, length: 0.14, level: 0.12 },
+    { wave: 'triangle', from: 494, at: 0.17, length: 0.14, level: 0.12 },
+    { wave: 'triangle', from: 659, at: 0.34, length: 0.14, level: 0.12 },
+    { wave: 'triangle', from: 494, at: 0.51, length: 0.22, level: 0.12 },
+  ],
 } satisfies Record<string, Note[]>;
+
+/** Suoni che avvisano di un pericolo: si sentono anche con l'app dietro al gioco. */
+export const ALARMS = ['kill', 'camp', 'fight', 'danger'] as const satisfies readonly (keyof typeof SOUNDS)[];
+export type AlarmName = (typeof ALARMS)[number];
 
 export type SoundName = keyof typeof SOUNDS;
 export const SOUND_NAMES = Object.keys(SOUNDS) as SoundName[];
@@ -94,7 +125,9 @@ export function enableSound(on: boolean): void {
 }
 
 export function play(name: SoundName): void {
-  if (!enabled || document.hidden || typeof AudioContext === 'undefined') return;
+  // Un allarme deve arrivare anche a chi sta giocando, con l'app nascosta.
+  const alarm = (ALARMS as readonly SoundName[]).includes(name);
+  if (!enabled || (document.hidden && !alarm) || typeof AudioContext === 'undefined') return;
   context ??= new AudioContext({ latencyHint: 'interactive' });
   const ready = context;
   if (ready.state === 'running') schedule(ready, name);

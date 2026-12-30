@@ -8,7 +8,7 @@
     const notice = notices.at(-1);
     if (!notice || notice.id <= latest) return;
     latest = notice.id;
-    play(notice.kind === 'warn' || notice.kind === 'bad' ? 'warn' : 'done');
+    play(notice.alarm ?? (notice.kind === 'warn' || notice.kind === 'bad' ? 'warn' : 'done'));
   });
 </script>
 

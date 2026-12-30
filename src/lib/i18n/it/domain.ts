@@ -5,6 +5,8 @@ export const domain = {
   shipsNearby: (n: number, jumps: number) => `${n} ${n === 1 ? 'nave distrutta' : 'navi distrutte'} entro ${jumps} salti nell'ultima ora`,
   olderNearby: (jumps: number) => `Kill nelle ultime ore entro ${jumps} salti`,
   pvpDay: (n: number) => `${n} kill PvP nelle ultime 24 ore`,
+  fightNow: (fleet: boolean, n: number) => `${fleet ? 'Battaglia di flotta' : 'Scontro'} in corso: ${n} navi distrutte`,
+  fightEnded: (fleet: boolean, n: number, hours: number) => `${fleet ? 'Battaglia di flotta finita' : 'Scontro finito'} ${hours === 1 ? "un'ora" : `${hours} ore`} fa (${n} navi): pesa come poche kill`,
   explorersLost: (n: number) => `${n} ${n === 1 ? 'nave' : 'navi'} da exploration perse in 24 ore`,
   camp: 'Possibile camp: più kill allo stesso gate',
   smartbombCamp: 'Possibile camp: smartbomb usate a un gate',

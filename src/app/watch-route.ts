@@ -14,7 +14,7 @@ export function watchRoute(): () => void {
     const distance = route.remaining.indexOf(system.index);
     if (distance < 0) return;
     const where = distance === 0 ? t.route.inYourSystem : t.route.jumpsAway(distance);
-    notify(t.route.destroyed(game.typeName(kill.victimShip), system.name, where), 'bad');
+    notify(t.route.destroyed(game.typeName(kill.victimShip), system.name, where), 'bad', 'kill');
     route.review();
   });
 }

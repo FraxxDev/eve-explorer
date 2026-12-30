@@ -1,5 +1,6 @@
 /** Rotta attiva, proposte del pianificatore e avanzamento. */
 import { t } from '../i18n/index.ts';
+import { fightsNear } from '../domain/battles.ts';
 import { afterMove, autopilotGoal, gameCost, joinedBy, type LegOptions } from '../domain/homing.ts';
 import { planTours, repave, stormCost, type PlannerOptions, type Tour, type Variety } from '../domain/planner.ts';
 import { DANGER_SCORE, isBelow, isDeadly, roadCost, worthSwitching, type RoadRules, type RoadState } from '../domain/roads.ts';
@@ -17,6 +18,8 @@ const MAX_REGIONS = 10;
 const SEEN_SEARCHES = 8;
 /** Oltre questa distanza un sistema non è più "vicino" alla rotta. */
 const NEARBY = 5;
+/** Salti davanti in cui cercare un camp. */
+const CAMP_AHEAD = 4;
 
 /** Strada migliore trovata durante l'andata: la rotta cambia solo se l'utente accetta. */
 export interface Proposal {
@@ -238,6 +241,12 @@ class Route {
     return isBelow(style === 'safe' ? minScore : DANGER_SCORE, intel.scoreOf(i), game.graph.systems[i].band);
   }))].sort((a, b) => intel.scoreOf(a) - intel.scoreOf(b)));
 
+  /** Sistemi dei prossimi salti dove si sospetta un camp, dal più vicino. */
+  camps = $derived(this.remaining.slice(1, 1 + CAMP_AHEAD).filter((i) => intel.riskOf(game.graph.systems[i]).campSuspected));
+
+  /** Scontri in corso sulla rotta ancora da fare o a 2 salti, dal più vicino. */
+  fights = $derived(game.graph ? fightsNear(this.remaining, intel.fightsNow(), game.graph.neighbours) : []);
+
   private warnDangers(): void {
     // La meta l'ha scelta l'utente: non dipende dalla strada.
     const goals = new Set([...this.stops, this.path[this.path.length - 1]]);
@@ -245,7 +254,7 @@ class Route {
     if (worst === undefined) return;
     const { name } = game.graph.systems[worst];
     const text = this.rules.style === 'safe' ? t.route.belowLimit(this.limit, name, intel.scoreOf(worst)) : t.route.dangersAhead(this.dangers.length, name, intel.scoreOf(worst));
-    notify(text, 'warn');
+    notify(text, 'warn', 'danger');
   }
 
   /** Tappe non ancora superate; una appena aggiunta non è ancora sulla rotta. */

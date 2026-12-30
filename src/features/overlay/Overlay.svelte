@@ -20,6 +20,7 @@
   import Score from '../../lib/ui/Score.svelte';
   import Sec from '../../lib/ui/Sec.svelte';
   import { hyprlandGuide, hyprlandHook, OVERLAY_SIZE, PAGE_WIDTH } from './hyprland.ts';
+  import BetaMark from '../../app/beta/BetaMark.svelte';
 
   const { win }: { win: Window } = $props();
 
@@ -59,9 +60,9 @@
     return killsAhead(route.remaining, (i) => intel.killsIn(systems[i].id), now);
   });
   const killed = $derived(new Set(routeKills.map((k) => k.system)));
-  const camp = $derived(route.remaining.slice(1, 1 + AHEAD + 1).find((i) => intel.riskOf(systems[i]).campSuspected));
+  const camp = $derived(route.camps[0]);
   const stormy = $derived(new Set(route.remaining.filter((i) => intel.electric.has(i))).size);
-  const calm = $derived(!routeKills.length && camp === undefined && !route.dangers.length && !stormy && !route.proposal);
+  const calm = $derived(!routeKills.length && camp === undefined && !route.dangers.length && !route.fights.length && !stormy && !route.proposal);
 
   // Una kill nuova sulla rotta accende il bordo per qualche secondo; quelle già presenti all'apertura no.
   const seen = new Set<number>();
@@ -153,6 +154,7 @@
 </script>
 
 <div bind:this={root} class={['overlay', { compact, flashing }]}>
+  <BetaMark />
   <header class="ov-bar">
     {#if here && !showsHere}<Sec value={here.security} /><b class="grow ellipsis bright">{here.name}</b>{:else}<span class="grow"></span>{/if}
     {#if !editing}
@@ -268,6 +270,11 @@
       </p>
     {/each}
     {#if camp !== undefined}<p class="row bad" title={t.overlay.campTitle(systems[camp].name)}><Icon name="warn" size={13} /><span class="grow ellipsis">{t.overlay.camp(systems[camp].name)}</span></p>{/if}
+    {#if route.fights.length}
+      {const near = $derived(route.fights[0])}
+      {const where = $derived(near.distance === 0 ? t.overlay.fightOnRoute : t.overlay.jumpsShort(near.distance))}
+      <p class="row bad" title={t.explore.routePanel.fight(near.fight.fleet, systems[near.system].name, near.distance, near.fight.kills)}><Icon name="warn" size={13} /><span class="grow ellipsis">{t.overlay.fight(near.fight.fleet, systems[near.system].name, where)}</span><span class="dim">{near.fight.kills}</span></p>
+    {/if}
     {#if route.dangers.length}
       {const worst = $derived(route.dangers[0])}
       <p class="row warn" title={t.explore.routePanel.danger(route.dangers.length, route.rules.style === 'safe', systems[worst].name, intel.scoreOf(worst))}><Icon name="warn" size={13} /><span class="grow ellipsis">{t.overlay.danger(systems[worst].name, intel.scoreOf(worst), route.dangers.length - 1)}</span></p>

@@ -24,6 +24,10 @@ export const NEWS: News[] = [
     date: '2026-12-30',
     items: {
       it: [
+        { title: 'Battaglie riconosciute', text: 'Quando in un sistema muoiono decine di navi di fila l\'app lo chiama battaglia di flotta o scontro, e nella scheda del sistema vedi quando, quante navi e ISK, a quale gate, chi ha perso di più e il collegamento al resoconto su zKillboard. Una battaglia finita non fa più sembrare pericolosissimi il sistema e i vicini per un giorno intero: misurato su 16 giorni di kill, pesa come poche kill sparse.' },
+        { title: 'Battaglie vicino alla rotta', text: 'Una battaglia in corso sulla rotta o a 2 salti compare nella scheda della rotta e nell\'overlay sopra al gioco.' },
+        { title: 'Allarmi', text: 'Kill sulla rotta, camp nei prossimi salti, battaglie vicine e sistemi pericolosi hanno ognuno un suono suo, più forte degli altri, che si sente anche con l\'app dietro al gioco.' },
+        { title: 'Versione beta', text: 'L\'app è ancora in prova: lo ricorda un avviso a ogni apertura e la scritta in basso a destra.' },
         { title: 'Smartbomb, dictor e HIC sui gate', text: 'Dalle kill delle ultime due ore l\'app riconosce con cosa sono state catturate le vittime. Un gate dove si usano le smartbomb conta come un camp: prendono anche capsule e navi che vanno in warp subito. Dictor e HIC dicono che lì ci sono bolle: li vedi accanto al gate, nell\'interno del sistema e nel controllo del gate da prendere.' },
         { title: 'Mappa delle alleanze', text: 'In "Colora la mappa per" c\'è "Alleanze (nullsec)": ogni sistema ha il colore di chi lo controlla, e la legenda elenca le alleanze più grandi. Passando sopra un sistema vedi di chi è il territorio.' },
         { title: 'Split e prezzo tra giocatori', text: 'Nel Mercato ogni hub mostra lo split, la media tra chi compra e chi vende, con il divario tra i due prezzi; il calcolatore lo conta sui pezzi che hai. In Vendi la riga "Tra giocatori" dà il valore del bottino subito, a split e in vendita, una percentuale per i buyback e un riepilogo da copiare.' },
@@ -32,6 +36,10 @@ export const NEWS: News[] = [
         { title: 'Siti utili', text: 'La Guida ha un elenco di strumenti della community, ognuno con una riga di spiegazione, e il promemoria di non dare mai la password di EVE a un sito esterno.' },
       ],
       en: [
+        { title: 'Battles recognised', text: 'When dozens of ships die in a row in one system the app calls it a fleet battle or a fight, and the system card shows when, how many ships and ISK, at which gate, who lost the most and the link to the full report on zKillboard. A finished battle no longer makes the system and its neighbours look deadly for a whole day: measured over 16 days of kills, it weighs like a few scattered kills.' },
+        { title: 'Battles near your route', text: 'A battle under way on your route or within 2 jumps shows in the route card and in the overlay on top of the game.' },
+        { title: 'Alarms', text: 'Kills on your route, camps in the next jumps, nearby battles and dangerous systems each have their own sound, louder than the rest, that you hear even with the app behind the game.' },
+        { title: 'Beta version', text: 'The app is still being tested: a notice at every start and the label in the bottom right remind you.' },
         { title: 'Smartbombs, dictors and HICs at gates', text: 'From the kills of the last two hours the app recognises what the victims were caught with. A gate where smartbombs are used counts as a camp: they also catch pods and ships that warp off instantly. Dictors and HICs mean bubbles: you see them next to the gate, inside the system and in the check of the gate you take.' },
         { title: 'Alliance map', text: '"Colour the map by" now has "Alliances (nullsec)": each system takes the colour of its owner, and the legend lists the largest alliances. Hover over a system to see whose territory it is.' },
         { title: 'Split and price between players', text: 'In the Market each hub shows the split, the midpoint between buyers and sellers, with the gap between the two prices; the calculator works it out for the pieces you have. In Sell the "Between players" row gives the value of your loot sold now, at split and listed, a percentage for buybacks and a summary to copy.' },

@@ -30,4 +30,5 @@ export const route = {
   inYourSystem: 'nel tuo sistema',
   jumpsAway: (n: number) => `a ${n} salti da te`,
   destroyed: (ship: string, system: string, where: string) => `${ship} distrutta in ${system}, ${where}`,
+  campAhead: (system: string) => `Possibile gate camp più avanti, a ${system}`,
 };

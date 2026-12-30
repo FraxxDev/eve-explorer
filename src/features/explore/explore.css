@@ -82,6 +82,11 @@
   .system .storm-name { font-size: var(--size-m); color: var(--storm); }
   .system .storm-name.electric { color: var(--storm-electric); }
   .effects { margin: var(--gap-1) 0; padding-left: var(--gap-3); list-style: disc; }
+  .fight { display: grid; gap: var(--gap-1); }
+  .system .fight h3 { font-size: var(--size-m); color: var(--text); margin: 0; }
+  .fight-sides { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--gap-2); margin: 0; }
+  .fight-sides dt { color: var(--text-dim); }
+  .fight-sides dd { margin: 0; }
   .system-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-1); }
   .system-actions .btn { justify-content: flex-start; }
   .system-actions .wide { grid-column: 1 / -1; }

@@ -28,6 +28,10 @@ export function ago(time: number, now = Date.now()): string {
   return t.ui.hoursAgo(Math.floor(minutes / 60), minutes % 60);
 }
 
+const hours = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+/** Ora del giorno, nel fuso di chi guarda. */
+export const clock = (time: number) => hours.format(time);
+
 /** Durata in giorni, ore e minuti: le due unità più grandi. */
 export function duration(ms: number): string {
   const minutes = Math.max(0, Math.ceil(ms / 60_000));

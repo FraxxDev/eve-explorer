@@ -14,6 +14,9 @@ Leggi solo i file della riga che ti serve.
 | Testi dei "?" (voce nuova o ambigua: aggiungi qui e metti `<Help about="…" />`) | `src/lib/i18n/it/help.ts` e `en/help.ts` |
 | Mappa interna del sistema | `src/features/explore/SystemMap.svelte`, `src/lib/domain/orbit.ts`, dati da `scripts/build-interiors.ts` |
 | Guida al nullsec (testi / struttura e fonti / disegni) | `src/lib/i18n/it/guide.ts` e `en/guide.ts` / `src/features/guide/nullsec.ts` / `Drawing.svelte` |
+| Scontri e battaglie: riconoscimento e peso / scheda nel sistema / vicino alla rotta e allarmi | `src/lib/domain/battles.ts` / `src/features/explore/FightNote.svelte` / `fights`, `camps` in `route.svelte.ts`, `src/app/alarms.svelte.ts` |
+| Allarmi di pericolo (suoni più forti): note / chi li suona | `ALARMS` in `src/lib/ui/sound.ts` / `notify(testo, tipo, allarme)`, `watch-route.ts`, `alarms.svelte.ts` |
+| Beta: scritta nell'angolo e avviso a ogni apertura (per toglierla vedi il commento in `Beta.svelte`) | `src/app/beta/`, testi in `src/lib/i18n/*/beta.ts` |
 | Controllo dei gate in nullsec / smartbomb, dictor e HIC dalle kill | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` / `gearOf`, `campCause`, `gearAt` in `src/lib/domain/risk.ts` |
 | Mappa per alleanza | `src/lib/domain/sovereignty.ts`, `holdings` in `intel.svelte.ts`, `view.svelte.ts` |
 | Invio al gioco: waypoint, tratti da autopilota / deviazioni scelte dal gioco | `src/lib/state/courier.svelte.ts`, `nextLeg` e `onlyWay` in `src/lib/domain/homing.ts` / `detour` in `src/lib/state/route.svelte.ts` |

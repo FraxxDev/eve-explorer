@@ -23,6 +23,8 @@
   import { autosaveSettings, loadSettings, settings } from '../lib/state/settings.svelte.ts';
   import Icon from '../lib/ui/Icon.svelte';
   import { soundControls } from '../lib/ui/sound.ts';
+  import { watchAlarms } from './alarms.svelte.ts';
+  import Beta from './beta/Beta.svelte';
   import { followPilot } from './follow-pilot.svelte.ts';
   import Neocom from './Neocom.svelte';
   import { MARKS, NEWS } from './news.ts';
@@ -52,6 +54,7 @@
   }
 
   followPilot();
+  watchAlarms();
   onMount(soundControls);
 
   const greet = (name?: string) => (greeting ??= name ?? t.app.pilot);
@@ -120,6 +123,7 @@
   <NewsCard />
 {/if}
 <Notices />
+<Beta ready={welcomed} />
 
 {#snippet shell()}
   <div class={['shell', { entering }]}>

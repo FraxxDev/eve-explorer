@@ -1,4 +1,5 @@
 /** Messaggi brevi mostrati in basso a destra. */
+import type { AlarmName } from '../ui/sound.ts';
 
 export type NoticeKind = 'info' | 'good' | 'warn' | 'bad';
 
@@ -6,6 +7,8 @@ export interface Notice {
   id: number;
   kind: NoticeKind;
   text: string;
+  /** Allarme da suonare al posto del suono solito. */
+  alarm?: AlarmName;
 }
 
 const LIFETIME = 7000;
@@ -18,9 +21,9 @@ export function dismiss(id: number): void {
   if (i >= 0) notices.splice(i, 1);
 }
 
-export function notify(text: string, kind: NoticeKind = 'info'): void {
+export function notify(text: string, kind: NoticeKind = 'info', alarm?: AlarmName): void {
   const id = ++counter;
-  notices.push({ id, kind, text });
+  notices.push({ id, kind, text, alarm });
   if (notices.length > 4) notices.shift();
   setTimeout(() => dismiss(id), LIFETIME);
 }
