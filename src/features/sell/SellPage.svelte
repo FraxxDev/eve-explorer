@@ -24,6 +24,7 @@
   import SaleOptions from './SaleOptions.svelte';
   import SplitNote from './SplitNote.svelte';
   import StaleNote from './StaleNote.svelte';
+  import TradeValue from './TradeValue.svelte';
   import { travelTo } from './travel.ts';
 
   const { markets, searching, progress } = $derived(sale);
@@ -65,6 +66,7 @@
       <div class="field"><span>{t.sell.loot.youAreIn}</span><SystemSearch value={origin} placeholder={t.sell.loot.currentSystem} onpick={(s) => (cargo.origin = s.id)} /></div>
       <SaleOptions />
       <button class="btn primary" onclick={search} disabled={searching || !parsed.lines.length || !origin}>{searching ? progress : t.sell.loot.find}</button>
+      <TradeValue lines={parsed.lines} />
     </div>
   </section>
 {/snippet}

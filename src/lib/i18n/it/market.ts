@@ -61,6 +61,9 @@ export const market = {
     wanted: 'Richiesti',
     lowest: 'più basso',
     highest: 'più alto',
+    split: 'Split',
+    gap: 'Divario',
+    wide: 'poco affidabile',
   },
   book: {
     count: (n: string) => `${n} pezzi`,
@@ -100,6 +103,11 @@ export const market = {
     noBuyers: "Nessuno lo compra a un prezzo onesto. Prova ad aumentare l'attesa.",
     comparing: 'Confronto i mercati…',
     roadElsewhere: 'Si cambia in "Compra vicino".',
+    trade: (hub: string, pieces: string) => `Tra giocatori, a ${hub} per ${pieces} pezzi`,
+    now: 'Subito, in media',
+    listed: 'In vendita, in media',
+    short: (buy: string, sell: string) => `Gli ordini coprono ${buy} pezzi da chi compra e ${sell} da chi vende: le medie valgono solo per quelli.`,
+    wide: 'Divario grande: lo split è poco affidabile, guarda anche l\'andamento dei prezzi.',
   },
   buy: {
     quantity: 'Quanti ne vuoi comprare',

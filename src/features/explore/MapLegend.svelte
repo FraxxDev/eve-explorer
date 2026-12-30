@@ -1,10 +1,16 @@
 <script lang="ts">
   import { t } from '../../lib/i18n/index.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
+  import { allianceName } from '../../lib/api/esi.ts';
+  import { allianceColor } from '../../lib/domain/sovereignty.ts';
+  import { intel } from '../../lib/state/intel.svelte.ts';
   import Icon from '../../lib/ui/Icon.svelte';
-  import { COLOR_MODES, SCALES, view } from './view.svelte.ts';
+  import { COLOR_MODES, scaleOf, UNCLAIMED, view } from './view.svelte.ts';
 
-  const scale = $derived(SCALES[view.mode]);
+  /** Alleanze elencate nella legenda. */
+  const SHOWN = 10;
+  const scale = $derived(scaleOf(view.mode));
+  const owners = $derived(view.mode === 'alliance' ? intel.holdings() : []);
 </script>
 
 <section class="panel legend" aria-label={t.explore.legend.aria}>
@@ -15,9 +21,24 @@
   <div class="body stack">
     <div>
       <h3>{t.explore.legend.color(COLOR_MODES[view.mode])}</h3>
-      <div class="scale" style:background="linear-gradient(90deg, {scale.colors.join(', ')})"></div>
-      <div class="ends"><span>{scale.from}</span><span>{scale.to}</span></div>
-      <p class="dim small">{scale.note}</p>
+      {#if scale}
+        <div class="scale" style:background="linear-gradient(90deg, {scale.colors.join(', ')})"></div>
+        <div class="ends"><span>{scale.from}</span><span>{scale.to}</span></div>
+        <p class="dim small">{scale.note}</p>
+      {:else}
+        <p class="dim small">{t.explore.alliances.note}</p>
+        {#if owners.length}
+          <h4>{t.explore.alliances.largest}</h4>
+          <ul class="alliances">
+            {#each owners.slice(0, SHOWN) as { alliance, systems } (alliance)}
+              <li><span class="swatch" style:background={allianceColor(alliance)}></span>
+                <span class="grow">{#await allianceName(alliance)}…{:then name}{name}{:catch}#{alliance}{/await}</span><span class="dim">{t.explore.alliances.systems(systems)}</span></li>
+            {/each}
+            <li><span class="swatch" style:background={UNCLAIMED}></span><span class="grow">{t.explore.alliances.npc}</span></li>
+          </ul>
+          {#if owners.length > SHOWN}<p class="dim small">{t.explore.alliances.others(owners.length - SHOWN)}</p>{/if}
+        {:else}<p class="dim small">{t.explore.alliances.loading}</p>{/if}
+      {/if}
     </div>
     <ul class="symbols">
       <li><svg viewBox="0 0 24 24" class="kill"><circle cx="12" cy="12" r="3" class="dot" /><circle cx="12" cy="12" r="10" class="wave" /></svg>

@@ -25,7 +25,11 @@ export const explore = {
     noPlanet: 'Nessun pianeta è abbastanza vicino per controllarlo',
     noPlanetLeaving: ': senza un tuo punto ci arrivi alla cieca. Se in local c\'è qualcuno, valuta un\'altra uscita',
     guide: 'Come si fa: guida al nullsec',
+    smartbomb: (ago: string) => `**Smartbomb** usate qui ${ago}: prendono anche capsule e navi che vanno in warp subito. Non passare con impianti costosi.`,
+    bubbler: (what: string, ago: string) => `**${what}** qui ${ago}: bolla probabile. Arriva da un tuo punto, non dritto sul gate.`,
   },
+  /** Nomi del gioco, uguali nelle due lingue. */
+  gear: { dictor: 'Dictor', hic: 'HIC', smartbomb: 'Smartbomb' },
   home: {
     title: 'Ritorno a casa',
     homeSystem: 'Sistema di casa',
@@ -107,6 +111,15 @@ export const explore = {
     security: 'Security status',
     jumps: 'Salti (ultima ora)',
     kills: 'Kill PvP recenti',
+    alliance: 'Alleanze (nullsec)',
+  },
+  alliances: {
+    note: 'Colore dell\'alleanza di giocatori che controlla ogni sistema nullsec: ogni alleanza ha sempre lo stesso colore. Grigio: nullsec degli NPC o senza padrone. Highsec e lowsec restano scuri.',
+    largest: 'Le alleanze più grandi',
+    systems: (n: number) => (n === 1 ? '1 sistema' : `${n} sistemi`),
+    others: (n: number) => (n === 1 ? 'e un\'altra alleanza' : `e altre ${n} alleanze`),
+    loading: 'Sovranità non ancora letta da CCP.',
+    npc: 'Nullsec degli NPC o senza padrone',
   },
   scales: {
     risk: {
@@ -289,6 +302,7 @@ export const explore = {
     arriveHere: 'arrivi da qui',
     kills: (n: number, last: string) => `${n} kill in 24 h, l'ultima ${last}`,
     pirates: (n: number) => `Pirati NPC: ${n} ${n === 1 ? 'perdita' : 'perdite'} da poco`,
+    gear: (list: string, last: string) => `Usati qui: ${list}, l'ultima volta ${last}`,
     waitingKills: 'Kill delle 24 ore in arrivo da zKillboard…',
   },
   system: {

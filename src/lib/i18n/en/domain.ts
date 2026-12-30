@@ -11,6 +11,8 @@ export const domain: typeof it = {
   pvpDay: (n) => `${n} PvP ${n === 1 ? 'kill' : 'kills'} in the last 24 hours`,
   explorersLost: (n) => `${n} exploration ${ships(n)} lost in 24 hours`,
   camp: 'Possible camp: several kills at the same gate',
+  smartbombCamp: 'Possible camp: smartbombs used at a gate',
+  bubblers: (hours) => `Warning: dictor or HIC at a gate in the last ${hours} hours, bubbles likely`,
   traffic: (jumps) => `Traffic: ${jumps} jumps in the last hour`,
   residents: (npcs) => `Active residents: ${npcs} NPCs killed in the last hour`,
   pilotsSeen: (n) => `${n} ${n === 1 ? 'pilot' : 'pilots'} seen on the in-game map`,

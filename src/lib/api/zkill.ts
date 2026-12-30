@@ -12,11 +12,17 @@ const MAX_PAGES = 5;
 /** zKillboard chiede di distanziare le richieste. */
 const SPACING = 1100;
 
+/** Navi e armi diverse usate dagli attaccanti. */
+const kitOf = (attackers: any[]): number[] =>
+  [...new Set(attackers.flatMap((a) => [a.ship_type_id, a.weapon_type_id]).filter((type): type is number => typeof type === 'number' && type > 0))];
+
 function toKill(id: number, esi: any, zkb: any): Kill {
+  const npc = !!zkb.npc;
   return {
     id, time: Date.parse(esi.killmail_time), systemId: esi.solar_system_id,
     victimShip: esi.victim?.ship_type_id ?? 0, attackers: esi.attackers?.length ?? zkb.attackerCount ?? 0,
-    locationId: zkb.locationID ?? 0, value: zkb.totalValue ?? 0, npc: !!zkb.npc, pirates: !!zkb.npc && hasPirates(esi.attackers ?? []),
+    locationId: zkb.locationID ?? 0, value: zkb.totalValue ?? 0, npc, pirates: npc && hasPirates(esi.attackers ?? []),
+    ...(npc ? {} : { kit: kitOf(esi.attackers ?? []) }),
   };
 }
 

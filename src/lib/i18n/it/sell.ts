@@ -109,4 +109,21 @@ export const sell = {
     oldPrices: (ago: string) => `i prezzi sono di ${ago}`,
     refresh: 'Aggiorna',
   },
+  trade: {
+    title: 'Tra giocatori',
+    hub: 'Hub di riferimento',
+    now: 'Subito',
+    listed: 'In vendita',
+    percent: '% del subito',
+    offer: (percent: string, value: string) => `Al ${percent}% del subito: ${value}`,
+    copy: 'Copia il riepilogo',
+    copied: 'Riepilogo copiato',
+    reading: 'Leggo i prezzi…',
+    failed: (reason: string) => `Prezzi non disponibili: ${reason}`,
+    missing: (n: number) => (n === 1 ? '1 oggetto senza prezzo in questo hub è escluso.' : `${n} oggetti senza prezzo in questo hub sono esclusi.`),
+    unreliable: (n: number) => (n === 1 ? '1 oggetto ha un divario grande: il suo split è poco affidabile.' : `${n} oggetti hanno un divario grande: il loro split è poco affidabile.`),
+    row: (name: string, quantity: string, each: string, total: string) => `${name} x${quantity} · split ${each} l'uno · ${total}`,
+    summary: (hub: string, rows: string[], now: string, split: string, listed: string, offer: string) =>
+      [`Valore a ${hub}`, ...rows, '', `Subito (buy): ${now}`, `Split: ${split}`, `In vendita (sell): ${listed}`, offer].join('\n'),
+  },
 };

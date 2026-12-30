@@ -19,6 +19,8 @@
   import PilotsInput from './PilotsInput.svelte';
   import PlaceEditor from './PlaceEditor.svelte';
   import { view } from './view.svelte.ts';
+  import WormholeInfo from '../sites/WormholeInfo.svelte';
+  import { wormholes } from '../sites/wormholes.svelte.ts';
 
   const { system }: { system: StarSystem } = $props();
   const start = $derived(game.graph.get(settings.startSystem));
@@ -29,6 +31,13 @@
   const storms = $derived((void intel.version, intel.storms.get(system.index) ?? []));
   const visited = $derived(visitedAt(system.id));
   const avoided = $derived(settings.avoid.includes(system.id));
+  /** Gli id dei sistemi wormhole partono da qui: sulla mappa c'è solo Thera. */
+  const inWormholeSpace = $derived(system.id >= 31_000_000);
+  const wormhole = $derived(inWormholeSpace ? wormholes.data?.get(system.id) : undefined);
+
+  $effect(() => {
+    if (inWormholeSpace) wormholes.need();
+  });
 
   $effect(() => {
     if (system.regionId < 11_000_000 && !intel.hasRegion(system.regionId)) intel.loadRegion(system.regionId).catch((e) => notifyError(e, 'zKillboard'));
@@ -57,6 +66,7 @@
         {#if owner}{#await allianceName(owner) then name}<p class="small">{t.explore.system.owner(name)} <Help about="owner" /></p>{:catch}{''}{/await}{/if}
       </div>
     </div>
+    {#if wormhole}<WormholeInfo system={wormhole} />{/if}
     {#if risk.campSuspected}<p class="note bad">{t.explore.system.camp} <Help about="camp" /></p>{/if}
 
     {#each storms as storm (storm.kind)}

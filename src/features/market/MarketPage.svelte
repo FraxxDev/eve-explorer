@@ -46,7 +46,7 @@
 {#snippet book()}<OrderBook {data} />{/snippet}
 {#snippet buy()}<BuyNearby item={market.item!} {tick} />{/snippet}
 {#snippet basket()}<CartPanel />{/snippet}
-{#snippet calculator()}<SellCalculator item={market.item!} {tick} />{/snippet}
+{#snippet calculator()}<SellCalculator item={market.item!} {tick} {data} />{/snippet}
 
 <Dock page="market" {columns} panels={[
   { id: 'catalogue', title: t.market.panels.catalogue, view: catalogue, grow: 3, min: 200 },

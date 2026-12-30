@@ -3,7 +3,8 @@ import { incursionSystems, playerSovereignty, systemActivity } from '../api/esi.
 import { hubConnections, stormReports } from '../api/evescout.ts';
 import { followLiveKills, regionKills } from '../api/zkill.ts';
 import type { StarSystem, Wormhole } from '../domain/graph.ts';
-import { assess, killHeat, spreadHeat, type Activity, type Kill, type Nearby, type Risk } from '../domain/risk.ts';
+import { assess, gearOf, killHeat, spreadHeat, type Activity, type Kill, type Nearby, type Risk } from '../domain/risk.ts';
+import { holdings, type Holding } from '../domain/sovereignty.ts';
 import { electricAreas, stormAreas, type StormEffect, type StormStrength } from '../domain/storms.ts';
 import { game } from './game.svelte.ts';
 
@@ -104,6 +105,8 @@ class Intel {
 
   activityOf = (id: number): Activity => this.activity[id] ?? QUIET;
   ownerOf = (id: number): number | undefined => this.owners[id];
+  /** Alleanze dalla più grande; vuoto finché CCP non ha risposto. */
+  holdings = (): Holding[] => (void this.version, holdings(this.owners));
   killsIn = (id: number): Kill[] => [...(this.kills.get(id)?.values() ?? [])].sort((a, b) => b.time - a.time);
 
   riskOf(system: StarSystem): Risk {
@@ -141,8 +144,11 @@ class Intel {
     if (Date.now() - kill.time > DAY) return;
     let list = this.kills.get(kill.systemId);
     if (!list) this.kills.set(kill.systemId, (list = new Map()));
-    list.set(kill.id, kill);
+    list.set(kill.id, kill.kit ? { ...kill, gear: gearOf(kill.kit, this.groupOf) } : kill);
   }
+
+  /** Gruppo di una nave o di un modulo, come "Interdictor" o "Smart Bomb". */
+  private groupOf = (type: number): string | undefined => game.hulls.get(type)?.group ?? game.modules.get(type)?.group;
 
   private changed(): void {
     this.risks.clear();

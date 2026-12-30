@@ -1,11 +1,12 @@
 <script lang="ts">
   import { t } from '../../lib/i18n/index.ts';
+  import { splitFor } from '../../lib/domain/appraisal.ts';
   import { changesSince, type SaleQuery } from '../../lib/domain/selling.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { pilot } from '../../lib/state/pilot.svelte.ts';
   import { rulesOf } from '../../lib/state/roads.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
-  import { dec } from '../../lib/ui/format.ts';
+  import { dec, int, isk, price } from '../../lib/ui/format.ts';
   import Help from '../../lib/ui/Help.svelte';
   import SystemSearch from '../../lib/ui/SystemSearch.svelte';
   import BuyerList from '../sell/BuyerList.svelte';
@@ -13,10 +14,12 @@
   import { compareSales, loadMarkets, waitDays, type Markets } from '../sell/find-buyers.ts';
   import SaleOptions from '../sell/SaleOptions.svelte';
   import SplitNote from '../sell/SplitNote.svelte';
+  import TradePrices from '../sell/TradePrices.svelte';
   import { travelTo } from '../sell/travel.ts';
+  import type { ItemData } from './item.svelte.ts';
   import { market } from './market.svelte.ts';
 
-  const { item, tick }: { item: number; tick: number } = $props();
+  const { item, tick, data }: { item: number; tick: number; data: ItemData } = $props();
   /** Attende che si finisca di scrivere. */
   const PAUSE = 400;
 
@@ -30,6 +33,8 @@
   /** La scelta della strada sta in "Compra vicino", nella stessa pagina: qui torna solo se quella scheda è nascosta. */
   const roadsElsewhere = $derived(!settings.docks.market?.hidden?.includes('buy'));
   const result = $derived(current && compareSales(current));
+  /** Prezzo medio consumando gli ordini dell'hub scelto, per uno scambio tra giocatori. */
+  const trade = $derived(quantity && data.book ? splitFor(data.book, quantity) : undefined);
 
   $effect(() => {
     void [tick, patient];
@@ -56,6 +61,14 @@
     <div class="field"><span>{t.market.calculator.from}</span><SystemSearch value={origin} placeholder={t.market.currentSystem} onpick={(s) => (cargo.origin = s.id)} /></div>
     <SaleOptions roads={roadsElsewhere ? road : undefined} />
   </div>
+  {#if trade}
+    <div class="trade-split">
+      <p class="dim small">{t.market.calculator.trade(market.hub.name, int(quantity))} <Help about="split" /></p>
+      <TradePrices now={price(trade.buy)} split={trade.short ? price(trade.split) : `${price(trade.split)} · ${isk(trade.split * quantity)}`} listed={price(trade.sell)} nowLabel={t.market.calculator.now} listedLabel={t.market.calculator.listed} />
+      {#if trade.short}<p class="note warn small">{t.market.calculator.short(int(trade.buyFilled), int(trade.sellFilled))}</p>{/if}
+      {#if trade.wide}<p class="note warn small">{t.market.calculator.wide}</p>{/if}
+    </div>
+  {/if}
   {#if failure}<p class="note bad">{t.market.calculator.failed(failure)}</p>
   {:else if !quantity}<p class="empty">{t.market.calculator.askQuantity}</p>
   {:else}{#if result}<SplitNote {result} />{/if}<BuyerList buyers={result?.buyers ?? []} empty={result?.cutOff ? t.sell.cutOff : current ? t.market.calculator.noBuyers : t.market.calculator.comparing} ontravel={(b) => travelTo(b, origin!.index)} />{/if}

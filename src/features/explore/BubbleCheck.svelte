@@ -4,7 +4,8 @@
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { DSCAN_AU } from '../../lib/domain/orbit.ts';
   import { hasPerch, setPerch } from '../../lib/state/perches.ts';
-  import { dec } from '../../lib/ui/format.ts';
+  import type { GateGear } from '../../lib/domain/risk.ts';
+  import { ago, dec } from '../../lib/ui/format.ts';
   import Help from '../../lib/ui/Help.svelte';
 
   interface Props {
@@ -17,10 +18,15 @@
     distance?: number;
     /** Pianeta da cui lo scanner vede il gate da prendere. */
     lookout?: { name: string };
+    /** Dictor, HIC o smartbomb usati da poco al gate da prendere. */
+    gear?: GateGear[];
   }
-  const { system, from, to, distance, lookout }: Props = $props();
+  const { system, from, to, distance, lookout, gear = [] }: Props = $props();
   /** Le bolle esistono solo in nullsec e nei wormhole. */
   const bubbles = $derived(system.band === 'null');
+  const smartbomb = $derived(gear.find((g) => g.gear === 'smartbomb'));
+  /** Le bolle contano solo in nullsec; lo smartbomb ovunque. */
+  const bubbler = $derived(bubbles ? gear.find((g) => g.gear !== 'smartbomb') : undefined);
   /** Primo sistema nullsec: i punti fatti qui servono per tornare a casa. */
   const entering = $derived(from && from.band !== 'null' ? from : undefined);
   const leaving = $derived(to && to.band !== 'null' ? to : undefined);
@@ -39,6 +45,8 @@
       {/if}
       {#if to}
         <h3>{t.explore.bubbles.gateTo(to.name)} <Help about="bubbles" /></h3>
+        {#if smartbomb}<p class="bad"><Rich text={t.explore.bubbles.smartbomb(ago(smartbomb.time))} /> <Help about="gear" /></p>{/if}
+        {#if bubbler}<p class="bad"><Rich text={t.explore.bubbles.bubbler(t.explore.gear[bubbler.gear], ago(bubbler.time))} /> <Help about="gear" /></p>{/if}
         {#if prepared}
           <p>{t.explore.bubbles.checkFromPoint}</p>
         {:else if distance !== undefined && distance <= DSCAN_AU}

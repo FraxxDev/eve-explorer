@@ -111,4 +111,21 @@ export const sell: typeof it = {
     oldPrices: (ago) => `prices are from ${ago}`,
     refresh: 'Refresh',
   },
+  trade: {
+    title: 'Between players',
+    hub: 'Reference hub',
+    now: 'At once',
+    listed: 'On sale',
+    percent: '% of at once',
+    offer: (percent, value) => `At ${percent}% of at once: ${value}`,
+    copy: 'Copy the summary',
+    copied: 'Summary copied',
+    reading: 'Reading prices…',
+    failed: (reason) => `Prices not available: ${reason}`,
+    missing: (n) => (n === 1 ? '1 item with no price in this hub is left out.' : `${n} items with no price in this hub are left out.`),
+    unreliable: (n) => (n === 1 ? '1 item has a large gap: its split is unreliable.' : `${n} items have a large gap: their split is unreliable.`),
+    row: (name, quantity, each, total) => `${name} x${quantity} · split ${each} each · ${total}`,
+    summary: (hub, rows, now, split, listed, offer) =>
+      [`Value in ${hub}`, ...rows, '', `At once (buy): ${now}`, `Split: ${split}`, `On sale (sell): ${listed}`, offer].join('\n'),
+  },
 };

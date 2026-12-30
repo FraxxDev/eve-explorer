@@ -6,44 +6,34 @@ Leggi solo i file della riga che ti serve.
 | Per cambiare | Apri |
 | --- | --- |
 | Testi dell'interfaccia (ogni voce in entrambe le lingue) | `src/lib/i18n/it/<sezione>.ts` e `en/<sezione>.ts` |
-| Scelta della lingua, lingua nuova | `src/lib/i18n/index.ts`, `src/main.ts` |
-| Colori, spazi, font | `src/styles/tokens.css` |
-| Pulsanti, campi, liste, pannelli | `src/styles/controls.css`, `panels.css` |
-| Barra laterale, barra in alto | `src/app/` |
-| Benvenuto all'apertura | `src/app/Welcome.svelte` |
 | Suoni: note e volume, clic / preferenza | `src/lib/ui/sound.ts` / `settings.sounds`, pulsante in `TopBar.svelte` |
 | Novità dopo un aggiornamento: testi / scheda | `src/app/news.ts` / `NewsCard.svelte` |
 | Triangolo giallo sui comandi nuovi: elenco / segno | `MARKS` in `src/app/news.ts` / `src/app/NewMark.svelte`, accanto al comando |
 | Overlay sopra al gioco: finestrella (Chromium, Firefox 151+) / blocchi e pagine affiancate / ordine, pagine, kill e salti / comando per Hyprland | `src/features/overlay/overlay.svelte.ts` / `Overlay.svelte` / `src/lib/domain/overlay.ts`, `settings.overlay` / `hyprland.ts` e i due README |
-| Aspetto di una sezione | `src/features/<sezione>/<sezione>.css` |
-| Mappa: stelle / rotta ed etichette / zoom | `src/features/explore/map-stars.ts` / `map-overlay.ts` / `map-camera.ts` |
 | Legenda della mappa (se cambi un simbolo o un colore, aggiornala) | `src/features/explore/MapLegend.svelte`, `SCALES` in `view.svelte.ts` |
 | Testi dei "?" (voce nuova o ambigua: aggiungi qui e metti `<Help about="…" />`) | `src/lib/i18n/it/help.ts` e `en/help.ts` |
 | Mappa interna del sistema | `src/features/explore/SystemMap.svelte`, `src/lib/domain/orbit.ts`, dati da `scripts/build-interiors.ts` |
 | Guida al nullsec (testi / struttura e fonti / disegni) | `src/lib/i18n/it/guide.ts` e `en/guide.ts` / `src/features/guide/nullsec.ts` / `Drawing.svelte` |
-| Controllo dei gate in nullsec | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` |
+| Controllo dei gate in nullsec / smartbomb, dictor e HIC dalle kill | `src/features/explore/BubbleCheck.svelte`, `findLookout` in `src/lib/domain/orbit.ts` / `gearOf`, `campCause`, `gearAt` in `src/lib/domain/risk.ts` |
+| Mappa per alleanza | `src/lib/domain/sovereignty.ts`, `holdings` in `intel.svelte.ts`, `view.svelte.ts` |
 | Invio al gioco: waypoint, tratti da autopilota / deviazioni scelte dal gioco | `src/lib/state/courier.svelte.ts`, `nextLeg` e `onlyWay` in `src/lib/domain/homing.ts` / `detour` in `src/lib/state/route.svelte.ts` |
-| Sistemi già visitati, esclusi dai giri | `src/lib/domain/visits.ts`, `src/lib/state/visits.ts` |
 | Schede: posizioni, slot, misure / disegno e trascinamento / menu | `src/lib/domain/dock.ts` / `src/lib/ui/Dock.svelte` / `src/app/PanelMenu.svelte` |
-| Luoghi salvati | `src/lib/state/places.ts`, `src/features/explore/PlaceEditor.svelte` |
 | Punteggio di sicurezza (pirati NPC: elenco in `config.ts`) | `src/lib/domain/risk.ts` |
 | Dati fissi del gioco, ricerca di oggetti e sistemi | `src/lib/domain/archive.ts`, caricati da `src/lib/state/game.svelte.ts` |
 | Ritorno a casa e rotta che segue la posizione, ritorno in attesa (`waiting` in `route.svelte.ts`) | `src/lib/domain/homing.ts`, `src/app/follow-pilot.svelte.ts`, `src/features/explore/HomePanel.svelte` |
 | Scelta del giro / varietà tra una ricerca e l'altra | `src/lib/domain/planner.ts` / `pickVaried` lì dentro, zone già proposte in `settings.seenTours` |
-| Fit predefinito | `src/lib/fitting/default-fit.ts` |
-| Cerchio del fitting | `src/features/fit/FitRing.svelte`, `ring-geometry.ts` |
+| Split e divario: conti / Mercato / riga "Tra giocatori" in Vendi | `src/lib/domain/appraisal.ts` / `HubPrices.svelte`, `SellCalculator.svelte` / `src/features/sell/TradeValue.svelte` |
+| Siti: D-Scan incollato / classe ed effetto dei wormhole (dati da `scripts/build-wormholes.ts`) / link utili nella Guida | `src/lib/domain/dscan.ts` / `src/lib/domain/wormholes.ts`, `src/features/sites/WormholeInfo.svelte` / `src/features/guide/links.ts` |
 | Elenco incollato in Vendi: lettura / cosa resta fuori | `parseCargo` in `src/lib/domain/market.ts` / `src/features/sell/LeftOut.svelte` |
 | Dove e come vendere (Vendi e calcolatore del Mercato) | `src/features/sell/find-buyers.ts`, `src/lib/domain/selling.ts`, `market.ts`; cursori in `SaleOptions.svelte`; ultimo confronto in `sale.svelte.ts`, avviso se è vecchio in `StaleNote.svelte` |
 | Mercato: disposizione / dati / hub / grafico / osservati | `src/features/market/MarketPage.svelte` / `market.svelte.ts`, `item.svelte.ts` / `HubPrices.svelte` / `PriceChart.svelte` / `WatchList.svelte` |
 | Catalogo del Mercato: elenco / filtri / albero | `src/features/market/Catalogue.svelte` / `filters.svelte.ts` / `src/lib/domain/catalogue.ts` |
-| Produzione: schede in alto | `src/features/production/ProductionPage.svelte` |
 | Pianeti: conti e resa degli estrattori / calcolatore / colonie vere e avvisi | `src/lib/domain/planets.ts` / `src/features/production/planets/planner.svelte.ts` / `src/lib/state/colonies.svelte.ts` |
 | Aprire un oggetto nel gioco: comando / icona / nome con i due collegamenti | `src/lib/state/game-window.ts` / `src/lib/ui/GameLink.svelte` / `src/features/market/ItemLink.svelte` |
 | Salti nel Mercato: partenza / etichetta | `src/features/market/origin.svelte.ts` / `Jumps.svelte` |
 | "Compra vicino": conti / scheda | `src/lib/domain/buying.ts` / `src/features/market/BuyNearby.svelte` |
 | Carrello: conti / ricerca e piani / scheda; partenza e zona comuni con "Compra vicino" | `planCart` in `src/lib/domain/buying.ts` / `src/features/market/cart.svelte.ts` / `CartPanel.svelte`; `near.svelte.ts`, `NearOptions.svelte` |
 | Peso della strada nel carrello / dal Fit al carrello | `STOP_JUMPS` e `MOST` in `src/lib/domain/buying.ts`, `settings.cartJumpCost` / `src/features/fit/FitPrices.svelte`, `shoppingList` in `src/lib/fitting/pricing.ts` |
-| Nomi di stazioni e strutture | `src/lib/state/locations.ts` |
 | Hangar: conti / dati e ricerca / schede | `src/lib/domain/assets.ts` / `src/features/hangar/stock.svelte.ts` / `PlaceList.svelte`, `PlaceContents.svelte` |
 | Portafoglio: categorie, ordini superati / dati e archivio dei movimenti / schede | `src/lib/domain/wallet.ts` / `src/features/wallet/sources.ts` / `*Panel.svelte` |
 | Skill: conti (tempi, requisiti, ordine del piano) / livelli e coda veri, avvisi / obiettivo e piano salvato | `src/lib/domain/skills.ts` / `src/lib/state/training.svelte.ts` / `src/features/skills/goal.svelte.ts` |
@@ -51,16 +41,11 @@ Leggi solo i file della riga che ti serve.
 | Dati personali letti da CCP con un permesso: caricamento / scheda "manca il permesso" | `src/lib/state/personal.svelte.ts` / `src/lib/ui/NeedsAccess.svelte` |
 | Industria e mining: conti / schede | `src/lib/domain/industry.ts`, `mining.ts` / `src/features/production/industry/`, `mining/` |
 | Dati di progetti, minerali, colonie e skill | `convertProduction` e `training` in `src/lib/data/convert.ts`, `loadProduction` e `loadTraining` in `static.ts` |
-| Prezzi di molti oggetti insieme (Fuzzwork) | `src/lib/api/fuzzwork.ts` |
 | Esplora: scheda Viaggio (vale per ogni rotta) / Giri in nullsec (attività a parte, chiusa o aperta con `settings.toursOpen`) | `src/features/explore/TripPanel.svelte` / `PlannerPanel.svelte` |
 | Scelta della strada (più sicura, più rapida, solo highsec, sicurezza minima): costi e regole / preferenze con e senza carico / comando / ricalcolo | `src/lib/domain/roads.ts` / `src/lib/state/roads.ts` / `src/lib/ui/RoadChoice.svelte` / `changeRoads` in `src/lib/state/route.svelte.ts` |
 | Strada migliore durante il viaggio: quando / proposta all'andata | `worthSwitching` in `src/lib/domain/roads.ts` / `review`, `suggest` in `route.svelte.ts`, riquadro in `RoutePanel.svelte` |
 | Tempeste metaliminali: zone / effetto sui giri | `src/lib/domain/storms.ts` / `stormCost` in `src/lib/domain/planner.ts` |
-| Verdetti sui siti | `src/lib/domain/sites.ts`, `src/features/sites/reference.ts` |
 | Login e permessi (un permesso nuovo: `SCOPES` e `renew.uses`) | `src/lib/auth/sso.ts`, guida in `src/features/profile/LoginGuide.svelte`, rinnovo in `RenewAccess.svelte` |
-| Hub, navi consigliate, indirizzi API | `src/lib/config.ts` |
-| Avvio (Windows / Linux e Mac) | `launcher/avvia.bat` / `avvia.sh` |
-| Aggiornamento via git, server locale | `launcher/update.py`, `launcher/server.py` |
 | Cosa finisce agli utenti, pubblicazione | `scripts/bundle.py`, `.github/workflows/publish.yml` |
 
 ## Regole
@@ -78,4 +63,5 @@ Leggi solo i file della riga che ti serve.
 - Python passa sempre da uv (`pyproject.toml`, `uv.lock`, `.venv`). Le dipendenze di `update.py` stanno anche nella sua intestazione, usata alla prima installazione: un test controlla che coincidano.
 - `avvia.bat` e `avvia.sh` non si aggiornano da soli sui PC degli utenti: tienili minimi, la logica va in `update.py`. `avvia.bat` solo ASCII.
 - Ogni pubblicazione che cambia qualcosa per gli utenti aggiunge una voce, nelle due lingue, in cima a `src/app/news.ts` (`id` più alto): senza, la scheda delle novità non si apre.
+- Prima di cambiare uno stato o una funzione usata da più sezioni: `graphify callers <nome>` / `graphify importers <file>`. `graphify query` solo con nomi di simboli esatti e `--budget` sotto 800. Se il grafo è più vecchio dell'ultimo commit, `/graphify --update`.
 - Prima di chiudere: `npm run bundle` e `uv run python -m unittest discover tests`. Un push su `main` arriva agli utenti se le prove su GitHub passano.

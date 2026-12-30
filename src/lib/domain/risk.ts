@@ -24,6 +24,21 @@ export interface Kill {
   npc: boolean;
   /** Uccisa solo da NPC, e tra loro c'erano pirati. */
   pirates?: boolean;
+  /** Navi e armi degli attaccanti (id dei tipi), per riconoscere come catturano. */
+  kit?: number[];
+  /** Strumenti da cattura riconosciuti in `kit`: li aggiunge chi conosce i gruppi dei tipi (vedi `gearOf`). */
+  gear?: Gear[];
+}
+
+/** Navi e armi che dicono come si cattura a un gate: bolle (dictor, HIC) o onde di danno senza aggancio. */
+export type Gear = 'dictor' | 'hic' | 'smartbomb';
+const GEAR_GROUPS: Record<string, Gear> = { Interdictor: 'dictor', 'Heavy Interdiction Cruiser': 'hic', 'Smart Bomb': 'smartbomb' };
+export const GEARS: Gear[] = ['smartbomb', 'hic', 'dictor'];
+
+/** Strumenti da cattura tra le navi e le armi degli attaccanti, nell'ordine di `GEARS`. */
+export function gearOf(kit: number[], groupOf: (type: number) => string | undefined): Gear[] {
+  const found = new Set(kit.map((type) => GEAR_GROUPS[groupOf(type) ?? '']));
+  return GEARS.filter((g) => found.has(g));
 }
 
 export interface Nearby {
@@ -88,20 +103,47 @@ const OLDER = 0.3;
  */
 const AMBUSH_HOURS = 8;
 const isStargate = (id: number) => id >= 50_000_000 && id < 60_000_000;
+/**
+ * Finestra in cui una kill a un gate fa sospettare un camp. Misurato su 2.764 kill PvP di 24 ore in 10 regioni
+ * nullsec (30/12/2026): dopo una kill a un gate, un'altra arriva tra 15 e 60 minuti nel 16% dei gate; dopo due kill
+ * in due ore nel 21%; dopo una kill con smartbomb nel 50% (44% anche senza una seconda kill). Dictor e HIC invece
+ * no: 15% se non c'era già un camp. Dicono come si è catturato, non che si continuerà: restano un avviso.
+ */
+const CAMP_HOURS = 2;
 
 export function levelOf(score: number): RiskLevel {
   if (score >= 75) return 'safe';
   return score >= 50 ? 'caution' : 'danger';
 }
 
-/** Vero se almeno due navi sono morte allo stesso gate nelle ultime due ore. */
-export function isCamped(kills: Kill[], now: number): boolean {
+/** Kill PvP a un gate nelle ultime due ore. */
+const atGates = (kills: Kill[], now: number) => kills.filter((k) => !k.npc && now - k.time <= CAMP_HOURS * HOUR && isStargate(k.locationId));
+
+/** Perché si sospetta un camp: più navi morte allo stesso gate nelle ultime due ore, o smartbomb usate a un gate. */
+export function campCause(kills: Kill[], now: number): 'kills' | 'smartbomb' | undefined {
+  const recent = atGates(kills, now);
+  if (recent.some((k) => k.gear?.includes('smartbomb'))) return 'smartbomb';
   const perGate = new Map<number, number>();
-  for (const k of kills) {
-    if (k.npc || now - k.time > 2 * HOUR || !isStargate(k.locationId)) continue;
-    perGate.set(k.locationId, (perGate.get(k.locationId) ?? 0) + 1);
+  for (const k of recent) perGate.set(k.locationId, (perGate.get(k.locationId) ?? 0) + 1);
+  return Math.max(0, ...perGate.values()) >= 2 ? 'kills' : undefined;
+}
+
+export const isCamped = (kills: Kill[], now: number): boolean => campCause(kills, now) !== undefined;
+
+export interface GateGear {
+  gear: Gear;
+  /** Ultima kill con questo strumento, in millisecondi epoch. */
+  time: number;
+}
+
+/** Strumenti da cattura usati a un gate nelle ultime due ore, dal più pericoloso, con l'ora dell'ultima volta. */
+export function gearAt(kills: Kill[], gateId: number, now: number): GateGear[] {
+  const last = new Map<Gear, number>();
+  for (const k of atGates(kills, now)) {
+    if (k.locationId !== gateId) continue;
+    for (const g of k.gear ?? []) last.set(g, Math.max(last.get(g) ?? 0, k.time));
   }
-  return Math.max(0, ...perGate.values()) >= 2;
+  return GEARS.filter((g) => last.has(g)).map((gear) => ({ gear, time: last.get(gear)! }));
 }
 
 interface Attacker {
@@ -171,8 +213,9 @@ export function assess(input: RiskInput): Risk {
   const explorers = pvp.filter((k) => EXPLORER_VICTIMS.has(k.victimShip)).length;
   danger(Math.min(18, explorers * 9), t.domain.explorersLost(explorers));
 
-  const campSuspected = isCamped(pvp, now);
-  if (campSuspected) danger(28, t.domain.camp);
+  const cause = campCause(pvp, now);
+  const campSuspected = cause !== undefined;
+  if (cause) danger(28, cause === 'smartbomb' ? t.domain.smartbombCamp : t.domain.camp);
 
   if (!lawful && activity.jumps > 3) penalty(Math.min(22, 4 * Math.log2(activity.jumps / 3)), t.domain.traffic(activity.jumps));
   if (!lawful) penalty(Math.min(10, activity.npcKills / 60), t.domain.residents(activity.npcKills));
@@ -189,6 +232,9 @@ export function assess(input: RiskInput): Risk {
   if (input.noCloak) reasons.push({ points: 0, text: t.domain.noCloak });
   const byNpc = ambushes(input.kills, now).length;
   if (byNpc) reasons.push({ points: 0, text: t.domain.ambush(byNpc, AMBUSH_HOURS) });
+  // Le bolle esistono solo in nullsec. Non annunciano altre kill (vedi CAMP_HOURS): solo un avviso.
+  const bubblers = atGates(input.kills, now).some((k) => k.gear?.some((g) => g !== 'smartbomb'));
+  if (bubblers && input.band === 'null') reasons.push({ points: 0, text: t.domain.bubblers(CAMP_HOURS) });
   if (input.pilots === 0) reasons.push({ points: 0, text: t.domain.noPilots });
   if (!input.killsLoaded) reasons.push({ points: 0, text: t.domain.killsMissing });
   return { score, level: levelOf(score), reasons, campSuspected, recentKills: last30 };

@@ -1,5 +1,6 @@
 <script lang="ts">
   /** Prezzi negli hub: un clic su una riga la sceglie per grafico e ordini. */
+  import { splitOf } from '../../lib/domain/appraisal.ts';
   import { locale, t } from '../../lib/i18n/index.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { settings } from '../../lib/state/settings.svelte.ts';
@@ -30,15 +31,17 @@
   </header>
   <div class="body flush">
     {#if data.failure}<p class="note bad">{t.market.hubs.unavailable(data.failure)}</p>{/if}
-    <table class={['table hub-table', { choice }]}><thead><tr><th>{t.market.hubs.hub} <Help about="hubs" /></th><th class="num">{t.market.hubs.buyAt}</th><th class="num">{t.market.hubs.forSale}</th><th class="num">{t.market.hubs.sellAt}</th><th class="num">{t.market.hubs.wanted}</th></tr></thead><tbody>
+    <table class={['table hub-table', { choice }]}><thead><tr><th>{t.market.hubs.hub} <Help about="hubs" /></th><th class="num">{t.market.hubs.buyAt}</th><th class="num">{t.market.hubs.forSale}</th><th class="num">{t.market.hubs.sellAt}</th><th class="num">{t.market.hubs.wanted}</th><th class="num">{t.market.hubs.split} <Help about="split" /></th></tr></thead><tbody>
       {#each data.list as b (b.hub.name)}
         {const on = $derived(b.hub.name === market.hub.name)}
+        {const split = $derived(splitOf(b.buy[0]?.price, b.sell[0]?.price))}
         <tr class={{ on }} onclick={choice ? () => (settings.marketHub = b.hub.name) : undefined}>
           <td>{#if choice}<button class="link" aria-pressed={on}>{b.hub.name}</button>{:else}{b.hub.name}{/if} <Jumps system={b.hub.system} /></td>
           <td class="num bright">{#if b.sell[0]}{price(b.sell[0].price)}{#if choice && b.sell[0].price === cheapest} <span class="tag good">{t.market.hubs.lowest}</span>{/if}{:else}<span class="dim">–</span>{/if}</td><td class="num">{int(pieces(b.sell))}</td>
           <td class="num bright">{#if b.buy[0]}{price(b.buy[0].price)}{#if choice && b.buy[0].price === richest} <span class="tag good">{t.market.hubs.highest}</span>{/if}{:else}<span class="dim">–</span>{/if}</td><td class="num">{int(pieces(b.buy))}</td>
+          <td class="num">{#if split}{price(split.split)}<span class="gap small dim">{t.market.hubs.gap} {int(Math.round(split.gap * 100))}%</span>{#if split.wide}<span class="tag warn">{t.market.hubs.wide}</span>{/if}{:else}<span class="dim">–</span>{/if}</td>
         </tr>
-      {:else}<tr><td class="dim" colspan="5">{data.failure ? t.market.noData : t.market.readingOrders}</td></tr>{/each}
+      {:else}<tr><td class="dim" colspan="6">{data.failure ? t.market.noData : t.market.readingOrders}</td></tr>{/each}
     </tbody></table>
   </div>
 </section>

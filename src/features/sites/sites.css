@@ -8,8 +8,15 @@
   .verdict { color: var(--tone); font-weight: 600; margin-right: 4px; }
   .tips { list-style: decimal; padding: var(--gap-3) var(--gap-3) var(--gap-3) 30px; display: grid; gap: var(--gap-2); max-width: 70ch; }
 
+  .dscan .part { color: var(--text-bright); }
+  .scan-list { display: grid; gap: 2px; }
+  .scan-list li { display: flex; gap: var(--gap-2); }
+
   .names .part { padding: var(--gap-3) var(--gap-3) 0; }
   .words { margin: 0; padding: var(--gap-2) var(--gap-3) var(--gap-3); display: grid; gap: var(--gap-2); max-width: 80ch; }
   .words dt { color: var(--text-bright); }
   .words dd { margin: 0; color: var(--text-dim); }
+
+  .wormhole-changes { display: grid; gap: 2px; }
+  .wormhole-changes li { display: flex; justify-content: space-between; gap: var(--gap-3); }
 }

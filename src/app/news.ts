@@ -20,6 +20,28 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    id: 11,
+    date: '2026-12-30',
+    items: {
+      it: [
+        { title: 'Smartbomb, dictor e HIC sui gate', text: 'Dalle kill delle ultime due ore l\'app riconosce con cosa sono state catturate le vittime. Un gate dove si usano le smartbomb conta come un camp: prendono anche capsule e navi che vanno in warp subito. Dictor e HIC dicono che lì ci sono bolle: li vedi accanto al gate, nell\'interno del sistema e nel controllo del gate da prendere.' },
+        { title: 'Mappa delle alleanze', text: 'In "Colora la mappa per" c\'è "Alleanze (nullsec)": ogni sistema ha il colore di chi lo controlla, e la legenda elenca le alleanze più grandi. Passando sopra un sistema vedi di chi è il territorio.' },
+        { title: 'Split e prezzo tra giocatori', text: 'Nel Mercato ogni hub mostra lo split, la media tra chi compra e chi vende, con il divario tra i due prezzi; il calcolatore lo conta sui pezzi che hai. In Vendi la riga "Tra giocatori" dà il valore del bottino subito, a split e in vendita, una percentuale per i buyback e un riepilogo da copiare.' },
+        { title: 'Leggi lo scanner direzionale', text: 'In Siti incolli i risultati del D-Scan e vedi le navi per classe, vicine o lontane, con in cima bolle, dictor, HIC, capital e navi che si occultano. Il testo resta sul tuo computer.' },
+        { title: 'Sistemi wormhole', text: 'In Siti scrivi il nome di un sistema J, o fai il login e trovati in un wormhole: vedi la classe, quanto sono forti gli Sleeper e l\'effetto della stella con le percentuali vere. I siti Forgotten e Unsecured incollati dal Probe Scanner dicono quanto sono pericolosi in quella classe.' },
+        { title: 'Siti utili', text: 'La Guida ha un elenco di strumenti della community, ognuno con una riga di spiegazione, e il promemoria di non dare mai la password di EVE a un sito esterno.' },
+      ],
+      en: [
+        { title: 'Smartbombs, dictors and HICs at gates', text: 'From the kills of the last two hours the app recognises what the victims were caught with. A gate where smartbombs are used counts as a camp: they also catch pods and ships that warp off instantly. Dictors and HICs mean bubbles: you see them next to the gate, inside the system and in the check of the gate you take.' },
+        { title: 'Alliance map', text: '"Colour the map by" now has "Alliances (nullsec)": each system takes the colour of its owner, and the legend lists the largest alliances. Hover over a system to see whose territory it is.' },
+        { title: 'Split and price between players', text: 'In the Market each hub shows the split, the midpoint between buyers and sellers, with the gap between the two prices; the calculator works it out for the pieces you have. In Sell the "Between players" row gives the value of your loot sold now, at split and listed, a percentage for buybacks and a summary to copy.' },
+        { title: 'Read the directional scanner', text: 'In Sites you paste the D-Scan results and see the ships by class, near or far, with bubbles, dictors, HICs, capitals and cloaking ships on top. The text stays on your computer.' },
+        { title: 'Wormhole systems', text: 'In Sites type the name of a J system, or log in while you are in a wormhole: you see its class, how strong the Sleepers are and the star effect with the real percentages. Forgotten and Unsecured sites pasted from the Probe Scanner tell how dangerous they are in that class.' },
+        { title: 'Useful sites', text: 'The Guide has a list of community tools, each with one line of explanation, and the reminder never to give your EVE password to an outside site.' },
+      ],
+    },
+  },
+  {
     id: 10,
     date: '2026-12-28',
     items: {

@@ -4,7 +4,7 @@
   import { stationNames } from '../../lib/api/esi.ts';
   import { loadInteriors, type Interior } from '../../lib/data/interiors.ts';
   import { arrange, distanceAu, DSCAN_AU, findLookout, type Spot } from '../../lib/domain/orbit.ts';
-  import { ambushes } from '../../lib/domain/risk.ts';
+  import { ambushes, gearAt, type GateGear } from '../../lib/domain/risk.ts';
   import type { StarSystem } from '../../lib/domain/graph.ts';
   import { game } from '../../lib/state/game.svelte.ts';
   import { intel } from '../../lib/state/intel.svelte.ts';
@@ -38,6 +38,8 @@
     kills: number[];
     /** Perdite recenti causate dai pirati NPC: un avviso, non un punteggio. */
     pirates?: number;
+    /** Dictor, HIC o smartbomb usati qui da poco, per i gate. */
+    gear?: GateGear[];
     role?: 'in' | 'out';
   }
 
@@ -79,12 +81,13 @@
     void intel.version;
     const all = intel.killsIn(system.id);
     const kills = all.filter((k) => !k.npc);
-    const pirates = ambushes(all, Date.now());
+    const now = Date.now();
+    const pirates = ambushes(all, now);
     const at = (id: number) => kills.filter((k) => k.locationId === id).map((k) => k.time);
     return [
       ...data.gates.flatMap(([id, target, ...spot]): Body[] => {
         const to = game.graph.get(target);
-        return to ? [{ key: `g${id}`, kind: 'gate', name: to.name, spot, to, color: securityColor(to.security), kills: at(id), pirates: pirates.filter((k) => k.locationId === id).length, role: to.index === leavesTo ? 'out' : to.index === arrivesFrom ? 'in' : undefined }] : [];
+        return to ? [{ key: `g${id}`, kind: 'gate', name: to.name, spot, to, color: securityColor(to.security), kills: at(id), pirates: pirates.filter((k) => k.locationId === id).length, gear: gearAt(kills, id, now), role: to.index === leavesTo ? 'out' : to.index === arrivesFrom ? 'in' : undefined }] : [];
       }),
       ...data.stations.map(([id, planet, ...spot]): Body => ({ key: `s${id}`, kind: 'station', name: names[id]?.replace(`${system.name} `, '') ?? t.explore.interior.station(ROMAN[planet] ?? planet), spot, color: 'var(--text)', kills: at(id) })),
       ...data.planets.map(([index, type, x, y, z]): Body => ({ key: `p${index}`, kind: 'planet', name: t.explore.interior.planet(ROMAN[index] ?? index, PLANETS[type]?.[0] ?? t.explore.interior.planetKinds.shattered), spot: [x, y, z], color: PLANETS[type]?.[1] ?? '#777', kills: [] })),
@@ -161,7 +164,7 @@
         </svg>
       </div>
       <div class="places">
-        <BubbleCheck {system} from={entry?.to} to={exit?.to} {distance} {lookout} />
+        <BubbleCheck {system} from={entry?.to} to={exit?.to} {distance} {lookout} gear={exit?.gear} />
         {#if reference}<p class="dim small"><Rich text={t.explore.interior.distancesFrom(reference.kind === 'gate' ? t.explore.interior.gate(reference.name) : reference.name)} /></p>{/if}
         <div class="list">
           {#each rows as b (b.key)}
@@ -169,7 +172,7 @@
               <svg viewBox="-9 -9 18 18" width="16" height="16" aria-hidden="true">{@render glyph(b)}</svg>
               <span class="grow">{b.name}
                 {#if b.role}<span class="tag route-tag">{b.role === 'out' ? t.explore.interior.nextJump : t.explore.interior.arriveHere}</span>{/if}
-                {#if b.kills.length}<br /><span class="small bad">{t.explore.interior.kills(b.kills.length, ago(b.kills[0]))}</span>{/if}{#if b.pirates}<br /><span class="small dim">{t.explore.interior.pirates(b.pirates)}</span>{/if}</span>
+                {#if b.kills.length}<br /><span class="small bad">{t.explore.interior.kills(b.kills.length, ago(b.kills[0]))}</span>{/if}{#if b.pirates}<br /><span class="small dim">{t.explore.interior.pirates(b.pirates)}</span>{/if}{#if b.gear?.length}<br /><span class="small bad">{t.explore.interior.gear(b.gear.map((g) => t.explore.gear[g.gear]).join(', '), ago(b.gear[0].time))}</span>{/if}</span>
               <span class={['num small', away(b) <= DSCAN_AU ? 'bright' : 'dim']}>{b === reference ? '' : `${dec(away(b))} AU`}</span>
             </button>
           {/each}

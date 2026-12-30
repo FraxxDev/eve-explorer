@@ -7,6 +7,8 @@ export const domain = {
   pvpDay: (n: number) => `${n} kill PvP nelle ultime 24 ore`,
   explorersLost: (n: number) => `${n} ${n === 1 ? 'nave' : 'navi'} da exploration perse in 24 ore`,
   camp: 'Possibile camp: più kill allo stesso gate',
+  smartbombCamp: 'Possibile camp: smartbomb usate a un gate',
+  bubblers: (hours: number) => `Avviso: dictor o HIC a un gate nelle ultime ${hours} ore, possibili bolle`,
   traffic: (jumps: number) => `Traffico: ${jumps} salti nell'ultima ora`,
   residents: (npcs: number) => `Residenti attivi: ${npcs} NPC uccisi nell'ultima ora`,
   pilotsSeen: (n: number) => `${n} piloti visti sulla mappa in gioco`,

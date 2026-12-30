@@ -28,7 +28,11 @@ export const explore: typeof it = {
     noPlanet: 'No planet is close enough to check it',
     noPlanetLeaving: ': without your own bookmark you arrive blind. If someone is in local, consider another exit',
     guide: 'How to: nullsec guide',
+    smartbomb: (ago) => `**Smartbombs** used here ${ago}: they also catch pods and ships that warp off instantly. Do not pass with expensive implants.`,
+    bubbler: (what, ago) => `**${what}** here ${ago}: a bubble is likely. Arrive from your own bookmark, not straight onto the gate.`,
   },
+  /** Nomi del gioco, uguali nelle due lingue. */
+  gear: { dictor: 'Dictor', hic: 'HIC', smartbomb: 'Smartbomb' },
   home: {
     title: 'Return home',
     homeSystem: 'Home system',
@@ -109,6 +113,15 @@ export const explore: typeof it = {
     security: 'Security status',
     jumps: 'Jumps (last hour)',
     kills: 'Recent PvP kills',
+    alliance: 'Alliances (nullsec)',
+  },
+  alliances: {
+    note: 'Colour of the player alliance that holds each nullsec system: an alliance always gets the same colour. Grey: NPC nullsec or unclaimed. Highsec and lowsec stay dark.',
+    largest: 'Largest alliances',
+    systems: (n) => (n === 1 ? '1 system' : `${n} systems`),
+    others: (n) => (n === 1 ? 'and one more alliance' : `and ${n} more alliances`),
+    loading: 'Sovereignty not read from CCP yet.',
+    npc: 'NPC nullsec or unclaimed',
   },
   scales: {
     risk: {
@@ -291,6 +304,7 @@ export const explore: typeof it = {
     arriveHere: 'you arrive here',
     kills: (n, last) => `${count(n, 'kill')} in 24 h, latest ${last}`,
     pirates: (n) => `NPC pirates: ${count(n, 'recent loss', 'recent losses')}`,
+    gear: (list, last) => `Used here: ${list}, last ${last}`,
     waitingKills: 'Waiting for 24-hour kills from zKillboard…',
   },
   system: {

@@ -71,6 +71,8 @@ const DEFAULTS = {
   /** Giorni riassunti nel Portafoglio; 0 per tutto ciò che è salvato. */
   walletDays: 30,
   marketHub: 'Jita',
+  /** Vendi: percentuale del prezzo "subito" pagata da un buyback, per lo scambio tra giocatori. */
+  tradePercent: 90,
   /** Carrello del Mercato. */
   cart: [] as CartLine[],
   /** Dove cercare chi vende vicino: salti e tipo di sistemi. */

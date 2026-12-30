@@ -1,6 +1,7 @@
 /** Archivio dei dati fissi del gioco: stelle, oggetti, navi e moduli, con le ricerche per id e per nome. */
 import type { ChargeInfo, FitCatalog, GameData, HullInfo, ModuleInfo } from '../data/types.ts';
-import type { CatalogueItem, GroupRow } from './catalogue.ts';
+import { groupsAbove, type CatalogueItem, type GroupRow } from './catalogue.ts';
+import { kindOf, type DscanRow, type TypeFacts } from './dscan.ts';
 import { StarGraph } from './graph.ts';
 
 export class Archive {
@@ -20,12 +21,14 @@ export class Archive {
   private names = new Map<number, string>();
   private volumes = new Map<number, number>();
   private ids = new Map<string, number>();
+  private groupNames = new Map<number, string>();
 
   fill({ map, market, tree, fit }: GameData): void {
     this.graph = new StarGraph(map);
     this.build = map.build;
     this.released = map.released;
     this.groups = tree;
+    this.groupNames = new Map(tree.map(([group, name]) => [group, name]));
     this.items = market.map(([id, name, , group, meta]) => ({ id, name, group, meta }));
     for (const item of this.items) this.byId.set(item.id, item);
     for (const [id, name, volume] of market) {
@@ -52,4 +55,14 @@ export class Archive {
   loadOf = (moduleId: number, chargeId: number): number =>
     Math.max(1, Math.floor((this.modules.get(moduleId)?.capacity ?? 0) / (this.charges.get(chargeId)?.volume || Infinity) + 1e-6));
   typeId = (name: string): number | undefined => this.ids.get(name.toLowerCase());
+  /** Categorie del mercato sopra un oggetto, dalla più esterna, come "Drones > Combat Drones". */
+  marketPath = (id: number): string[] => {
+    const item = this.byId.get(id);
+    return item ? groupsAbove(this.groups, item.group).reverse().map((group) => this.groupNames.get(group) ?? '') : [];
+  };
+  /** Cosa è un oggetto visto dallo scanner direzionale: conta il nome del tipo, poi l'id della riga. */
+  describe = (row: DscanRow): TypeFacts => {
+    const id = this.typeId(row.type) ?? row.typeId ?? 0;
+    return kindOf(row.type, this.hulls.get(id)?.group, this.marketPath(id));
+  };
 }

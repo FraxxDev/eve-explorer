@@ -16,4 +16,14 @@
   .left-out ul { max-height: 180px; margin-top: var(--gap-1); overflow: auto; list-style: none; }
   /* Una riga dell'inventario resta una riga: altrimenti l'elenco sembra tagliato. */
   .loot textarea { min-height: 180px; white-space: pre; }
+
+  /* Subito, split e in vendita: in Vendi e nel calcolatore del Mercato. */
+  .trade-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0; }
+  .trade-prices > div { padding: var(--gap-1) var(--gap-2); background: var(--row); text-align: center; }
+  .trade-prices dt { font-size: var(--size-s); color: var(--text-dim); }
+  .trade-prices dd { margin: 0; color: var(--text); white-space: nowrap; }
+  .trade-prices .split dd { color: var(--text-bright); font-weight: 500; }
+  .trade-value { padding-top: var(--gap-3); border-top: 1px solid var(--line); }
+  .trade-value h3 { font-size: var(--size-m); }
+  .trade-value .percent { width: 110px; }
 }

@@ -4,6 +4,7 @@ import { game } from '../../lib/state/game.svelte.ts';
 import { intel } from '../../lib/state/intel.svelte.ts';
 import type { StarSystem } from '../../lib/domain/graph.ts';
 import type { Pose } from './map-camera.ts';
+import { allianceColor } from '../../lib/domain/sovereignty.ts';
 import { riskColor, SECURITY_COLORS, securityColor } from '../../lib/ui/format.ts';
 
 export const COLOR_MODES = t.explore.colorModes;
@@ -41,12 +42,18 @@ const heatColor = (heat: number) => `hsl(${(48 - heat * 44).toFixed(0)} 85% 58%)
 const HEAT = [0, 0.5, 1].map(heatColor);
 
 /** Scala dei colori di ogni modalità, spiegata nella legenda. */
-export const SCALES: Record<ColorMode, { colors: string[]; from: string; to: string; note: string }> = {
+export const SCALES: Record<Exclude<ColorMode, 'alliance'>, { colors: string[]; from: string; to: string; note: string }> = {
   risk: { colors: [0, 25, 50, 75, 100].map(riskColor), ...t.explore.scales.risk },
   security: { colors: SECURITY_COLORS, ...t.explore.scales.security },
   jumps: { colors: HEAT, ...t.explore.scales.jumps, to: t.explore.scales.jumps.to(BUSY_JUMPS) },
   kills: { colors: HEAT, ...t.explore.scales.kills },
 };
+/** Per alleanza non c'è una scala: la legenda elenca le alleanze più grandi. */
+export const scaleOf = (mode: ColorMode) => (mode === 'alliance' ? undefined : SCALES[mode]);
+
+/** Nullsec senza un'alleanza: NPC o senza padrone. */
+export const UNCLAIMED = '#6b767b';
+const OUTSIDE = '#262d31';
 
 export interface Dot {
   color: string;
@@ -55,6 +62,11 @@ export interface Dot {
 }
 
 export function dotOf(system: StarSystem, mode: ColorMode): Dot {
+  if (mode === 'alliance') {
+    const owner = intel.ownerOf(system.id);
+    if (owner) return { color: allianceColor(owner), size: 5 };
+    return system.band === 'null' ? { color: UNCLAIMED, size: 3 } : { color: OUTSIDE, size: 2 };
+  }
   if (mode === 'security') return { color: securityColor(system.security), size: 4 };
   if (mode === 'risk') {
     const { score } = intel.riskOf(system);

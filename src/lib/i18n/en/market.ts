@@ -62,6 +62,9 @@ export const market: typeof it = {
     wanted: 'Wanted',
     lowest: 'lowest',
     highest: 'highest',
+    split: 'Split',
+    gap: 'Gap',
+    wide: 'unreliable',
   },
   book: {
     count: (n) => `${n} units`,
@@ -101,6 +104,11 @@ export const market: typeof it = {
     noBuyers: 'Nobody buys it at a fair price. Try waiting longer.',
     comparing: 'Comparing markets…',
     roadElsewhere: 'You change it in "Buy nearby".',
+    trade: (hub, pieces) => `Between players, in ${hub} for ${pieces} units`,
+    now: 'At once, on average',
+    listed: 'On sale, on average',
+    short: (buy, sell) => `The orders cover ${buy} units from buyers and ${sell} from sellers: the averages only hold for those.`,
+    wide: 'Large gap: the split is unreliable, check the price trend too.',
   },
   buy: {
     quantity: 'How many you want to buy',
